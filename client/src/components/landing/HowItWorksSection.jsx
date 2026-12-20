@@ -120,23 +120,23 @@ export default function HowItWorksSection() {
             />
           </div>
 
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-2" style={{ perspective: '1000px' }}>
             {steps.map((s, i) => {
               const Icon = STEP_ICONS[i % STEP_ICONS.length]
               return (
                 <div
                   key={i}
                   ref={el => (stepRefs.current[i] = el)}
-                  className="flex-1 flex flex-col items-center text-center group"
+                  className="flex-1 flex flex-col items-center text-center group cursor-default"
                 >
-                  {/* Circle node */}
-                  <div className="relative z-10 w-14 h-14 rounded-full bg-[#1a1a1a] border-2 border-orange-500/40 group-hover:border-orange-400 flex items-center justify-center text-orange-400 mb-4 shadow-lg shadow-orange-900/20 transition-colors duration-300">
+                  {/* Circle node with 3D Y-axis flip on hover */}
+                  <div className="relative z-10 w-14 h-14 rounded-full bg-[#1a1a1a] border-2 border-orange-500/40 group-hover:border-orange-400 flex items-center justify-center text-orange-400 mb-4 shadow-lg shadow-orange-900/20 transition-all duration-700 group-hover:[transform:rotateY(360deg)_scale(1.12)] group-hover:shadow-orange-500/35">
                     <Icon className="w-6 h-6" />
                   </div>
                   <span className="text-orange-400 text-xs font-bold tracking-widest uppercase mb-1">
                     {t.howItWorks.tag === 'How It Works' ? `Step ${s.step}` : `चरण ${s.step}`}
                   </span>
-                  <p className="text-white/80 text-sm leading-snug font-medium max-w-[120px]">
+                  <p className="text-white/80 group-hover:text-white text-sm leading-snug font-medium max-w-[120px] transition-colors">
                     {s.label}
                   </p>
                 </div>

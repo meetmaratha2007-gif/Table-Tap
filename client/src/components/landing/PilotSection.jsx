@@ -124,19 +124,22 @@ export default function PilotSection() {
             {c.sub}
           </motion.p>
 
-          <motion.div {...fadeUp(0.15)} className="flex flex-col gap-4">
+          <motion.div {...fadeUp(0.15)} className="flex flex-col gap-4" style={{ perspective: '1000px' }}>
             {c.badges.map((badge, i) => {
               const Icon = BADGE_ICONS[i % BADGE_ICONS.length]
               return (
-                <div
+                <motion.div
                   key={badge.label}
-                  className="flex items-center gap-4 bg-white/4 border border-white/8 rounded-2xl px-5 py-4"
+                  whileHover={{ y: -3, rotateX: 6, rotateY: 3, scale: 1.015 }}
+                  transition={{ duration: 0.25 }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="flex items-center gap-4 bg-white/[0.04] border border-white/10 hover:border-orange-500/40 rounded-2xl px-5 py-4 transition-colors shadow-md shadow-black/30"
                 >
                   <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400 shrink-0" aria-hidden="true">
                     <Icon className="w-4 h-4" />
                   </div>
                   <span className="text-white/80 font-medium">{badge.label}</span>
-                </div>
+                </motion.div>
               )
             })}
           </motion.div>

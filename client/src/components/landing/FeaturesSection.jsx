@@ -1,6 +1,5 @@
-import React, { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import React from 'react'
+import { motion } from 'framer-motion'
 import {
   Bot,
   QrCode,
@@ -10,8 +9,10 @@ import {
   Radio,
   Gamepad2,
   CreditCard,
+  CheckCircle2,
 } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
+import FlipCard3D from './FlipCard3D'
 
 const FEATURE_ICONS = [
   Bot,
@@ -24,48 +25,37 @@ const FEATURE_ICONS = [
   CreditCard,
 ]
 
-gsap.registerPlugin(ScrollTrigger)
+const FEATURE_BACKS = {
+  en: [
+    { stat: '24/7 AI', detail: 'Never misses dinner-rush phone calls or takeaway orders.' },
+    { stat: '0 Apps', detail: 'Opens in 1 second inside any phone camera & browser.' },
+    { stat: '100% Clear', detail: 'Spice, portion size, extras & allergies shown cleanly.' },
+    { stat: '1-Tap', detail: 'Repeat drinks & starters boost average table bill by 20%.' },
+    { stat: 'Instant', detail: 'Veg filter, live search & photo-first dish cards.' },
+    { stat: 'Real-Time', detail: 'Toggle out-of-stock dishes off across every table instantly.' },
+    { stat: 'Fun Wait', detail: 'Engages guests while food is freshly cooked in the kitchen.' },
+    { stat: 'UPI + Split', detail: 'Table split billing, coupons, tips & auto Google Sheet log.' },
+  ],
+  hi: [
+    { stat: '24/7 AI', detail: 'भीड़भाड़ में भी कोई फ़ोन कॉल या ऑर्डर नहीं छूटता।' },
+    { stat: '0 ऐप्स', detail: 'सीधे मोबाइल कैमरा और ब्राउज़र में 1 सेकंड में खुलता है।' },
+    { stat: '100% साफ', detail: 'तीखापन, साइज, ऐड-ऑन और एलर्जी सीधे किचन तक पहुँचते हैं।' },
+    { stat: '1-टैप', detail: 'बिना वेटर बुलाए ड्रिंक्स व स्नैक्स रिऑर्डर — बिल बढ़ता है।' },
+    { stat: 'तुरंत खोज', detail: 'वेज फ़िल्टर, लाइव सर्च और फोटो वाले मेन्यू कार्ड्स।' },
+    { stat: 'रियल-टाइम', detail: 'खत्म हुई डिश 1 क्लिक में हर टेबल से तुरंत हाइड करें।' },
+    { stat: 'मजेदार वेट', detail: 'खाना बनने तक गेस्ट्स का मूड फ्रेश और एंगेज रहता है।' },
+    { stat: 'UPI + स्प्लिट', detail: 'कूपन, टिप, बिल स्प्लिट और गूगल शीट में ऑटो सेव।' },
+  ],
+}
 
 export default function FeaturesSection() {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const c = t.features
-  const sectionRef = useRef(null)
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray('.feature-card')
-      if (cards.length > 0) {
-        gsap.from(cards, {
-          opacity: 0,
-          y: 40,
-          scale: 0.96,
-          duration: 0.6,
-          ease: 'power2.out',
-          stagger: 0.07,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        })
-      }
-    }, sectionRef)
-
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh()
-    }, 100)
-
-    return () => {
-      clearTimeout(timer)
-      ctx.revert()
-    }
-  }, [t])
+  const backs = FEATURE_BACKS[lang === 'hi' ? 'hi' : 'en']
 
   return (
     <section
       id="features"
-      ref={sectionRef}
       className="relative py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden"
       style={{ scrollMarginTop: '64px' }}
     >
@@ -74,7 +64,14 @@ export default function FeaturesSection() {
       </div>
 
       <div className="relative max-w-7xl mx-auto">
-        <div className="text-center mb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 26, rotateX: 15 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          style={{ perspective: '1000px' }}
+          className="text-center mb-16"
+        >
           <span className="inline-block text-orange-400 text-sm font-semibold tracking-widest uppercase mb-3">
             {c.tag}
           </span>
@@ -82,25 +79,52 @@ export default function FeaturesSection() {
             {c.heading}
           </h2>
           <p className="text-white/60 text-lg max-w-2xl mx-auto">{c.sub}</p>
-        </div>
+        </motion.div>
 
-        {/* Feature cards: fully visible by default, animated via GSAP progressive enhancement */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+        {/* 3D Flip Feature Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
           {c.items.map((feature, i) => {
             const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length]
+            const backInfo = backs[i % backs.length]
+
             return (
-              <div
+              <FlipCard3D
                 key={i}
-                className="feature-card bg-glass rounded-2xl p-5 lg:p-6 flex flex-col gap-3 border border-white/5 hover:border-orange-500/30 transition-colors duration-300 group cursor-default"
-              >
-                <div className="w-11 h-11 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400" aria-hidden="true">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-display font-bold text-white text-base lg:text-lg leading-tight group-hover:text-orange-300 transition-colors duration-200">
-                  {feature.title}
-                </h3>
-                <p className="text-white/55 text-sm leading-relaxed">{feature.description}</p>
-              </div>
+                index={i}
+                minHeightClass="min-h-[235px]"
+                flipHint={lang === 'hi' ? 'फायदा देखें' : 'Flip'}
+                front={
+                  <div className="space-y-3">
+                    <div
+                      className="w-11 h-11 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400 shadow-md shadow-orange-500/10"
+                      aria-hidden="true"
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="font-display font-bold text-white text-base lg:text-lg leading-tight">
+                      {feature.title}
+                    </h3>
+                    <p className="text-white/55 text-sm leading-relaxed">{feature.description}</p>
+                  </div>
+                }
+                back={
+                  <>
+                    <div className="space-y-3">
+                      <span className="inline-block text-2xl font-display font-black bg-gradient-to-r from-amber-300 to-orange-500 bg-clip-text text-transparent">
+                        {backInfo.stat}
+                      </span>
+                      <h4 className="font-display font-bold text-white text-base">
+                        {feature.title}
+                      </h4>
+                      <p className="text-white/75 text-sm leading-relaxed">{backInfo.detail}</p>
+                    </div>
+                    <div className="pt-3 border-t border-white/10 flex items-center gap-1.5 text-[11px] font-semibold text-orange-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{lang === 'hi' ? 'TableTap में शामिल' : 'Included in TableTap'}</span>
+                    </div>
+                  </>
+                }
+              />
             )
           })}
         </div>

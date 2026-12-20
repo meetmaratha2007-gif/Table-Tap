@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Bot } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
@@ -48,6 +48,14 @@ const stats = [
 export default function ForOwnersSection() {
   const { t } = useLang()
   const c = t.forOwners
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
+
+  const handleCardMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    setTilt({ rx: -ny * 10, ry: nx * 12 })
+  }
 
   return (
     <section
@@ -99,19 +107,29 @@ export default function ForOwnersSection() {
             </ul>
           </motion.div>
 
-          {/* Right: dashboard mock */}
+          {/* Right: 3D Interactive Dashboard Mock */}
           <motion.div
-            initial={{ opacity: 0, x: 60 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, x: 50, rotateY: -12 }}
+            whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.1 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            style={{ perspective: '1200px' }}
           >
-            <div className="relative">
+            <div
+              onMouseMove={handleCardMove}
+              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="relative"
+            >
               {/* Glow behind card */}
-              <div className="absolute inset-0 bg-orange-500/10 blur-3xl rounded-3xl scale-95" aria-hidden="true" />
+              <div className="absolute inset-0 bg-orange-500/15 blur-3xl rounded-3xl scale-95" aria-hidden="true" />
 
               {/* Dashboard card */}
-              <div className="relative bg-[#111111] border border-white/8 rounded-2xl p-6 shadow-2xl">
+              <div className="relative bg-[#111111] border border-white/10 hover:border-orange-500/35 rounded-2xl p-6 shadow-2xl transition-colors">
                 {/* Card header */}
                 <div className="flex items-center justify-between mb-5">
                   <div>

@@ -150,7 +150,19 @@ export default function VideoShowcaseSection() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
+  const [frameTilt, setFrameTilt] = useState({ rx: 0, ry: 0 })
   const videoRef = useRef(null)
+
+  const handleFrameMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    setFrameTilt({ rx: -ny * 10, ry: nx * 12 })
+  }
+
+  const handleFrameMouseLeave = () => {
+    setFrameTilt({ rx: 0, ry: 0 })
+  }
 
   const activeVideo = DEMO_VIDEOS[activeIndex] || DEMO_VIDEOS[0]
   const resolved = useMemo(() => parseVideoSource(activeVideo?.url), [activeVideo?.url])
@@ -244,14 +256,20 @@ export default function VideoShowcaseSection() {
               </p>
             </div>
 
-            {/* Key Walkthrough Highlights */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            {/* Key Walkthrough Highlights with 3D Hover Tilt */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5" style={{ perspective: '1000px' }}>
               {highlights.map((item, i) => {
                 const Icon = item.icon
                 return (
-                  <div
+                  <motion.div
                     key={i}
-                    className="rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-orange-500/30 p-4 space-y-2 transition-colors"
+                    initial={{ opacity: 0, y: 20, rotateX: 16 }}
+                    whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                    whileHover={{ y: -5, rotateX: 6, rotateY: -5, scale: 1.02 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: i * 0.08 }}
+                    style={{ transformStyle: 'preserve-3d' }}
+                    className="rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-orange-500/40 p-4 space-y-2 transition-colors shadow-lg shadow-black/40"
                   >
                     <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400">
                       <Icon className="w-4 h-4" />
@@ -260,7 +278,7 @@ export default function VideoShowcaseSection() {
                       {item.title}
                     </h3>
                     <p className="text-white/55 text-xs leading-relaxed">{item.desc}</p>
-                  </div>
+                  </motion.div>
                 )
               })}
             </div>
@@ -332,15 +350,25 @@ export default function VideoShowcaseSection() {
             </div>
           </motion.div>
 
-          {/* ── Right Column: Royal Blended Golden Ornate Video Frame ── */}
+          {/* ── Right Column: Royal Blended Golden Ornate Video Frame (3D Tilt) ── */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 20 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.94, rotateY: -12, y: 20 }}
+            whileInView={{ opacity: 1, scale: 1, rotateY: 0, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.65, ease: 'easeOut' }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: '1200px' }}
             className="lg:col-span-5 flex flex-col items-center"
           >
-            <div className="relative w-full max-w-[315px] sm:max-w-[340px] flex flex-col items-center">
+            <div
+              onMouseMove={handleFrameMouseMove}
+              onMouseLeave={handleFrameMouseLeave}
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${frameTilt.rx}deg) rotateY(${frameTilt.ry}deg)`,
+                transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="relative w-full max-w-[315px] sm:max-w-[340px] flex flex-col items-center"
+            >
               {/* Warm Ambient Gold Halo Blended Smoothly Into Dark Canvas */}
               <div
                 className="absolute inset-x-2 inset-y-8 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.28)_0%,rgba(234,88,12,0.12)_48%,transparent_76%)] blur-2xl pointer-events-none"

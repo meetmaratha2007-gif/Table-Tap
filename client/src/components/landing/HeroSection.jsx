@@ -445,8 +445,8 @@ export default function HeroSection() {
               {t.hero.sub}
             </motion.p>
 
-            {/* Single Primary CTA */}
-            <motion.div variants={itemVariants}>
+            {/* Primary + Demo CTAs */}
+            <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-3.5">
               <a
                 href="#pilot"
                 onClick={(e) => handleNav(e, 'pilot')}
@@ -465,6 +465,17 @@ export default function HeroSection() {
                     clipRule="evenodd"
                   />
                 </svg>
+              </a>
+
+              <a
+                href="#demo-videos"
+                onClick={(e) => handleNav(e, 'demo-videos')}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 px-6 py-4 text-base font-semibold text-white/90 transition-all duration-200 hover:-translate-y-0.5"
+              >
+                <span className="w-6 h-6 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-xs">
+                  ▶
+                </span>
+                <span>{t.hero.cta2}</span>
               </a>
             </motion.div>
           </motion.div>

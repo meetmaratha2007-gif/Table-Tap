@@ -48,6 +48,7 @@ export default function Navbar() {
   }
 
   const links = [
+    { label: lang === 'hi' ? 'डेमो वीडियो' : 'Demo', href: '#demo-videos' },
     { label: t.nav.features, href: '#features' },
     { label: t.nav.howItWorks, href: '#how-it-works' },
     { label: t.nav.forOwners, href: '#for-owners' },

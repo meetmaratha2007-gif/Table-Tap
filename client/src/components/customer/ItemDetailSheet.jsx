@@ -65,6 +65,14 @@ export default function ItemDetailSheet({
 
   const totalPrice = unitPrice * quantity
 
+  const allergyChipChoices = useMemo(() => {
+    const base =
+      item?.allergens && item.allergens.length > 0
+        ? item.allergens
+        : ['Nuts', 'Dairy', 'Gluten', 'Soy']
+    return Array.from(new Set([...base, ...customAllergens]))
+  }, [item?.allergens, customAllergens])
+
   if (!item) return null
 
   const rawImg = item.image?.url || item.image?.thumbUrl || item.imageUrl
@@ -73,13 +81,6 @@ export default function ItemDetailSheet({
   const showAllergySection = Boolean(
     (item.allergens && item.allergens.length > 0) || item.allowAllergyNote
   )
-  const allergyChipChoices = useMemo(() => {
-    const base =
-      item.allergens && item.allergens.length > 0
-        ? item.allergens
-        : ['Nuts', 'Dairy', 'Gluten', 'Soy']
-    return Array.from(new Set([...base, ...customAllergens]))
-  }, [item.allergens, customAllergens])
 
   const handleAddCustomAllergen = () => {
     const clean = customAllergyText.trim().slice(0, 40)

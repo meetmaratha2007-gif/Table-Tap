@@ -16,6 +16,7 @@ import { useToast } from '../../components/ui/Toast'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
+import OrderItemCardRow, { buildMenuLookup } from '../../components/admin/OrderItemCardRow'
 
 function formatTableNum(num) {
   const n = String(num || '').trim()
@@ -38,6 +39,10 @@ export default function AdminServicePage() {
   const [orders, setOrders] = useState(
     () => api.getCached('/api/orders?active=true')?.data?.orders || []
   )
+  const [menuItems, setMenuItems] = useState(
+    () => api.getCached('/api/menu-items')?.data?.data || []
+  )
+  const menuLookup = useMemo(() => buildMenuLookup(menuItems), [menuItems])
   // Keep recently served orders visible so the waiter sees "Tap to Mark" -> "Served ✓"
   const [recentlyServedIds, setRecentlyServedIds] = useState(() => new Set())
   const [serviceRequests, setServiceRequests] = useState(
@@ -59,10 +64,16 @@ export default function AdminServicePage() {
     try {
       if (!silent && !hasCached) setLoading(true)
       setError(null)
-      const [ordersRes, reqsRes] = await Promise.all([
+      const [ordersRes, reqsRes, menuRes] = await Promise.all([
         api.get('/api/orders?active=true'),
         api.get('/api/service-requests'),
+        api.getCached('/api/menu-items')
+          ? Promise.resolve(api.getCached('/api/menu-items'))
+          : api.get('/api/menu-items').catch(() => null),
       ])
+      if (menuRes?.data?.data) {
+        setMenuItems(menuRes.data.data)
+      }
       const fetchedOrders = ordersRes.data?.orders || []
       setOrders((prev) => {
         // Preserve any order just marked served in this session so "Served ✓" remains visible
@@ -463,29 +474,14 @@ export default function AdminServicePage() {
                         )}
                       </div>
 
-                      {/* Order items summary */}
-                      <div className="flex flex-wrap gap-1.5">
+                      {/* Order items summary with dish thumbnails & structured details */}
+                      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2">
                         {ord.items.map((it, idx) => (
-                          <span
+                          <OrderItemCardRow
                             key={idx}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-800"
-                          >
-                            <span className="font-black text-orange-600 tabular-nums">
-                              {it.quantity}×
-                            </span>
-                            <span>
-                              {it.name}
-                              {it.selectedSize?.name ? ` (${it.selectedSize.name})` : ''}
-                            </span>
-                            {it.spiceLevel && (
-                              <span className="text-[10px] text-amber-700">({it.spiceLevel})</span>
-                            )}
-                            {it.allergyNote && (
-                              <span className="text-[10px] font-bold text-rose-600">
-                                • Allergy: {it.allergyNote}
-                              </span>
-                            )}
-                          </span>
+                            item={it}
+                            menuLookup={menuLookup}
+                          />
                         ))}
                       </div>
 

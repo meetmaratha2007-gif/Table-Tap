@@ -9,6 +9,7 @@ import {
   Loader2,
   X,
   CheckCircle2,
+  StickyNote,
 } from 'lucide-react'
 import api, { getTodayStartIso } from '../../services/api'
 import { useSocket } from '../../context/SocketContext'
@@ -16,6 +17,10 @@ import { isSoundEnabled, setSoundEnabled, playOrderChime } from '../../utils/aud
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
 import { useToast } from '../../components/ui/Toast'
+import OrderItemCardRow, {
+  buildMenuLookup,
+  calcOrderTotal,
+} from '../../components/admin/OrderItemCardRow'
 
 const formatWaitingLabel = (createdAt) => {
   if (!createdAt) return 'Just now'
@@ -41,6 +46,10 @@ export default function AdminOrdersPage() {
   const [servedOrders, setServedOrders] = useState(
     () => api.getCached(servedUrl)?.data?.orders || []
   )
+  const [menuItems, setMenuItems] = useState(
+    () => api.getCached('/api/menu-items')?.data?.data || []
+  )
+  const menuLookup = useMemo(() => buildMenuLookup(menuItems), [menuItems])
   const [loading, setLoading] = useState(
     () => !api.getCached('/api/orders?active=true')
   )
@@ -71,12 +80,18 @@ export default function AdminOrdersPage() {
       setError(null)
 
       const currentServedUrl = `/api/orders?status=served&since=${getTodayStartIso()}`
-      const [resActive, resServed] = await Promise.all([
+      const [resActive, resServed, resMenu] = await Promise.all([
         api.get('/api/orders?active=true'),
         api.get(currentServedUrl),
+        api.getCached('/api/menu-items')
+          ? Promise.resolve(api.getCached('/api/menu-items'))
+          : api.get('/api/menu-items').catch(() => null),
       ])
       setOrders(resActive.data?.orders || [])
       setServedOrders(resServed.data?.orders || [])
+      if (resMenu?.data?.data) {
+        setMenuItems(resMenu.data.data)
+      }
       setLoading(false)
     } catch (err) {
       console.error('Failed to load orders:', err)
@@ -423,16 +438,25 @@ export default function AdminOrdersPage() {
                         }`}
                       >
                         {/* Top Title + Metadata Row */}
-                        <div className="pb-3 border-b border-slate-100 space-y-1">
+                        <div className="pb-3 border-b border-slate-100 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
-                            <h4 className="font-bold text-sm text-slate-900 tracking-tight">
-                              Order #{ord.orderNumber} • Table {formatTableNum(ord.tableNumber)}
-                            </h4>
-                            {ord.isReorder && (
-                              <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded uppercase">
-                                Reorder
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-white font-extrabold text-[11px] tabular-nums shrink-0">
+                                #{ord.orderNumber}
                               </span>
-                            )}
+                              <h4 className="font-bold text-sm text-slate-900 tracking-tight truncate">
+                                Table {formatTableNum(ord.tableNumber)}
+                              </h4>
+                              {ord.isReorder && (
+                                <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded uppercase shrink-0">
+                                  Reorder
+                                </span>
+                              )}
+                            </div>
+
+                            <span className="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 font-extrabold text-[11px] tabular-nums shrink-0">
+                              ₹{calcOrderTotal(ord)}
+                            </span>
                           </div>
 
                           <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
@@ -454,12 +478,16 @@ export default function AdminOrdersPage() {
                                   <Clock className="w-3 h-3 text-slate-400" />
                                   {formatWaitingLabel(ord.createdAt)}
                                 </span>
+                                <span className="text-slate-300">•</span>
+                                <span className="tabular-nums">
+                                  {totalQty} {totalQty === 1 ? 'item' : 'items'}
+                                </span>
                                 {col.key === 'with_staff' && (
                                   <>
                                     <span className="text-slate-300">•</span>
                                     <span className="inline-flex items-center gap-1">
                                       <User className="w-3 h-3 text-slate-400" />
-                                      Staff: Kitchen
+                                      Kitchen
                                     </span>
                                   </>
                                 )}
@@ -468,61 +496,25 @@ export default function AdminOrdersPage() {
                           </div>
                         </div>
 
-                        {/* Items Count & Aligned 2-Column Dish Rows */}
-                        <div className="py-3 space-y-2">
-                          <p className="text-[11px] font-medium text-slate-400 tabular-nums">
-                            {totalQty} {totalQty === 1 ? 'item' : 'items'}
-                          </p>
-
-                          <div className="space-y-1.5">
+                        {/* Professional Item Rows with Thumbnails & Structured Option Pills */}
+                        <div className="py-3 space-y-2.5">
+                          <div className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/55 px-2.5 py-2">
                             {ord.items.map((it, idx) => (
-                              <div key={idx} className="space-y-0.5">
-                                <div className="flex items-baseline justify-between gap-3 text-xs">
-                                  <span className="font-medium text-slate-800 truncate">
-                                    {it.name}
-                                    {it.selectedSize?.name && (
-                                      <span className="text-[11px] text-slate-500 font-semibold ml-1">
-                                        [{it.selectedSize.name}]
-                                      </span>
-                                    )}
-                                    {it.spiceLevel && (
-                                      <span className="text-[11px] text-orange-600 font-normal ml-1.5 capitalize">
-                                        ({it.spiceLevel})
-                                      </span>
-                                    )}
-                                  </span>
-                                  <span className="font-bold text-slate-900 tabular-nums shrink-0">
-                                    x{it.quantity}
-                                  </span>
-                                </div>
-                                {it.allergyNote && (
-                                  <p className="text-[11px] font-bold text-rose-600">
-                                    Allergy: {it.allergyNote}
-                                  </p>
-                                )}
-                                {it.extras?.length > 0 && (
-                                  <p className="text-[11px] text-slate-400">
-                                    + {it.extras.map((e) => e.name).join(', ')}
-                                  </p>
-                                )}
-                                {it.selectedDeals?.length > 0 && (
-                                  <p className="text-[11px] font-semibold text-emerald-600">
-                                    Deal: {it.selectedDeals.map((d) => d.title).join(', ')}
-                                  </p>
-                                )}
-                                {it.notes && (
-                                  <p className="text-[11px] text-amber-700 italic">
-                                    Note: {it.notes}
-                                  </p>
-                                )}
-                              </div>
+                              <OrderItemCardRow
+                                key={idx}
+                                item={it}
+                                menuLookup={menuLookup}
+                              />
                             ))}
                           </div>
 
                           {ord.note && (
-                            <p className="pt-1 text-[11px] text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
-                              <span className="font-semibold">Note:</span> {ord.note}
-                            </p>
+                            <div className="flex items-start gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-2">
+                              <StickyNote className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                              <div className="min-w-0 leading-snug">
+                                <span className="font-bold">Kitchen Note:</span> {ord.note}
+                              </div>
+                            </div>
                           )}
                         </div>
 
@@ -608,45 +600,29 @@ export default function AdminOrdersPage() {
           <div className="space-y-4">
             <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
               {viewingOrder.items.map((it, idx) => (
-                <div key={idx} className="py-2 first:pt-0 last:pb-0 flex justify-between text-xs">
-                  <div>
-                    <p className="font-semibold text-slate-900">
-                      {it.name}
-                      {it.selectedSize?.name ? ` (${it.selectedSize.name})` : ''}
-                    </p>
-                    {it.spiceLevel && (
-                      <p className="text-[11px] text-orange-600 capitalize">
-                        Spice: {it.spiceLevel}
-                      </p>
-                    )}
-                    {it.allergyNote && (
-                      <p className="text-[11px] font-bold text-rose-600">
-                        Allergy: {it.allergyNote}
-                      </p>
-                    )}
-                    {it.extras?.length > 0 && (
-                      <p className="text-[11px] text-slate-500">
-                        + {it.extras.map((e) => e.name).join(', ')}
-                      </p>
-                    )}
-                    {it.selectedDeals?.length > 0 && (
-                      <p className="text-[11px] font-semibold text-emerald-600">
-                        Deal: {it.selectedDeals.map((d) => d.title).join(', ')}
-                      </p>
-                    )}
-                    {it.notes && (
-                      <p className="text-[11px] text-amber-700 italic">Note: {it.notes}</p>
-                    )}
-                  </div>
-                  <span className="font-bold text-slate-900 tabular-nums">x{it.quantity}</span>
-                </div>
+                <OrderItemCardRow
+                  key={idx}
+                  item={it}
+                  menuLookup={menuLookup}
+                  showPrice
+                />
               ))}
             </div>
 
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100/80 border border-slate-200/80 text-xs">
+              <span className="font-semibold text-slate-600">Order Total</span>
+              <span className="font-extrabold text-slate-900 tabular-nums">
+                ₹{calcOrderTotal(viewingOrder)}
+              </span>
+            </div>
+
             {viewingOrder.note && (
-              <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                <span className="font-bold">Order Note:</span> {viewingOrder.note}
-              </p>
+              <div className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <StickyNote className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">Kitchen Note:</span> {viewingOrder.note}
+                </div>
+              </div>
             )}
 
             <div className="flex items-center justify-between gap-2 pt-2">

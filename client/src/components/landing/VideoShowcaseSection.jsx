@@ -51,6 +51,100 @@ const HIGHLIGHTS = {
   ],
 }
 
+function OrnateGoldCrest({ flip = false }) {
+  return (
+    <svg
+      viewBox="0 0 420 96"
+      fill="none"
+      aria-hidden="true"
+      className={`w-[88%] max-w-[300px] mx-auto select-none pointer-events-none drop-shadow-[0_4px_14px_rgba(245,158,11,0.35)] ${
+        flip ? 'scale-y-[-1] -mt-1.5' : '-mb-1.5'
+      }`}
+    >
+      <defs>
+        <linearGradient id="tabletapGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#B45309" />
+          <stop offset="22%" stopColor="#FDE68A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="78%" stopColor="#FEF08A" />
+          <stop offset="100%" stopColor="#92400E" />
+        </linearGradient>
+      </defs>
+
+      {/* Center Crown Heart / Lotus Crest */}
+      <path
+        d="M210 18 C203 7, 188 10, 192 25 C195 34, 206 42, 210 49 C214 42, 225 34, 228 25 C232 10, 217 7, 210 18 Z"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="3.5"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="210" cy="59" r="3.2" fill="url(#tabletapGoldGrad)" />
+
+      {/* Inner Symmetrical Swirls (Left & Right) */}
+      <path
+        d="M201 66 C188 66, 182 54, 188 43 C194 33, 204 42, 198 51 C194 57, 182 56, 174 44 C166 32, 152 30, 146 42 C140 54, 152 67, 166 64 C174 62, 176 55, 170 52"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M219 66 C232 66, 238 54, 232 43 C226 33, 216 42, 222 51 C226 57, 238 56, 246 44 C254 32, 268 30, 274 42 C280 54, 268 67, 254 64 C246 62, 244 55, 250 52"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {/* Secondary Outer Flourish Vines */}
+      <path
+        d="M174 68 C154 74, 134 64, 118 53 C100 41, 80 44, 70 57 C62 68, 72 80, 86 76 C96 73, 96 63, 88 60"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M246 68 C266 74, 286 64, 302 53 C320 41, 340 44, 350 57 C358 68, 348 80, 334 76 C324 73, 324 63, 332 60"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+
+      {/* Outer Trailing Scrolls */}
+      <path
+        d="M116 70 C90 79, 58 76, 36 62 C20 52, 10 66, 22 79 C32 89, 48 84, 46 72"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M304 70 C330 79, 362 76, 384 62 C400 52, 410 66, 398 79 C388 89, 372 84, 374 72"
+        stroke="url(#tabletapGoldGrad)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+
+      {/* Accent Leaves & Dots */}
+      <path
+        d="M196 34 C190 26, 182 22, 174 22 C178 29, 185 33, 193 36"
+        fill="url(#tabletapGoldGrad)"
+        opacity="0.9"
+      />
+      <path
+        d="M224 34 C230 26, 238 22, 246 22 C242 29, 235 33, 227 36"
+        fill="url(#tabletapGoldGrad)"
+        opacity="0.9"
+      />
+      <circle cx="158" cy="24" r="2.2" fill="url(#tabletapGoldGrad)" />
+      <circle cx="262" cy="24" r="2.2" fill="url(#tabletapGoldGrad)" />
+      <circle cx="128" cy="40" r="2" fill="url(#tabletapGoldGrad)" />
+      <circle cx="292" cy="40" r="2" fill="url(#tabletapGoldGrad)" />
+      <circle cx="56" cy="54" r="2" fill="url(#tabletapGoldGrad)" />
+      <circle cx="364" cy="54" r="2" fill="url(#tabletapGoldGrad)" />
+    </svg>
+  )
+}
+
 export default function VideoShowcaseSection() {
   const { lang } = useLang()
   const [activeIndex, setActiveIndex] = useState(0)
@@ -238,7 +332,7 @@ export default function VideoShowcaseSection() {
             </div>
           </motion.div>
 
-          {/* ── Right Column: Sleek 9:16 Phone-Frame Video Player ── */}
+          {/* ── Right Column: Royal Blended Golden Ornate Video Frame ── */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 20 }}
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
@@ -246,84 +340,108 @@ export default function VideoShowcaseSection() {
             transition={{ duration: 0.65, ease: 'easeOut' }}
             className="lg:col-span-5 flex flex-col items-center"
           >
-            <div className="relative w-full max-w-[300px] sm:max-w-[320px]">
-              {/* Glow ring behind phone */}
+            <div className="relative w-full max-w-[315px] sm:max-w-[340px] flex flex-col items-center">
+              {/* Warm Ambient Gold Halo Blended Smoothly Into Dark Canvas */}
               <div
-                className="absolute -inset-3 rounded-[2.6rem] bg-gradient-to-b from-orange-500/25 via-amber-500/10 to-transparent blur-2xl pointer-events-none"
+                className="absolute inset-x-2 inset-y-8 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.28)_0%,rgba(234,88,12,0.12)_48%,transparent_76%)] blur-2xl pointer-events-none"
                 aria-hidden="true"
               />
 
-              {/* Titanium Phone Frame */}
-              <div className="relative rounded-[2.3rem] p-2.5 bg-gradient-to-b from-zinc-700/80 via-zinc-900 to-zinc-950 border border-white/15 shadow-2xl shadow-black/80">
-                {/* Speaker Notch Bar */}
-                <div className="w-20 h-1.5 rounded-full bg-zinc-700/70 mx-auto mb-2" />
+              {/* Top Ornate Golden Filigree Crown */}
+              <div className="relative z-20 w-full flex justify-center">
+                <OrnateGoldCrest />
+              </div>
 
-                <div className="relative aspect-[9/16] w-full rounded-[1.75rem] overflow-hidden bg-black">
-                  {resolved.type === 'iframe' ? (
-                    <iframe
-                      src={resolved.src}
-                      title={activeVideo.title}
-                      className="w-full h-full border-0"
-                      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                      allowFullScreen
-                    />
-                  ) : (
-                    <>
-                      <video
-                        ref={videoRef}
-                        key={resolved.src}
+              {/* Brushed Metallic Gold Double-Bevel Frame */}
+              <div className="relative z-10 w-full rounded-[26px] p-[2.5px] bg-gradient-to-br from-[#FEF08A] via-[#D97706] to-[#78350F] shadow-[0_0_55px_rgba(245,158,11,0.22),0_25px_50px_rgba(0,0,0,0.85)]">
+                {/* Dark Velvet Inner Bevel + Fine Gold Inner Line */}
+                <div className="relative rounded-[23.5px] p-2 bg-gradient-to-b from-[#17120b] via-[#0e0b08] to-[#17120b] border border-amber-300/20">
+                  {/* Subtle Gold Corner Brackets */}
+                  <span className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-amber-300/75 rounded-tl-md z-20" />
+                  <span className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-amber-300/75 rounded-tr-md z-20" />
+                  <span className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-amber-300/75 rounded-bl-md z-20" />
+                  <span className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-amber-300/75 rounded-br-md z-20" />
+
+                  <div className="relative aspect-[9/16] w-full rounded-[17px] overflow-hidden bg-[#090705] ring-1 ring-amber-400/25">
+                    {resolved.type === 'iframe' ? (
+                      <iframe
                         src={resolved.src}
-                        poster={resolved.poster || undefined}
-                        playsInline
-                        preload="metadata"
-                        controls={isPlaying}
-                        onPlay={() => setIsPlaying(true)}
-                        onPause={() => setIsPlaying(false)}
-                        onEnded={() => setIsPlaying(false)}
-                        className="w-full h-full object-cover"
+                        title={activeVideo.title}
+                        className="w-full h-full border-0"
+                        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                        allowFullScreen
                       />
+                    ) : (
+                      <>
+                        <video
+                          ref={videoRef}
+                          key={resolved.src}
+                          src={resolved.src}
+                          poster={resolved.poster || undefined}
+                          playsInline
+                          preload="metadata"
+                          controls={isPlaying}
+                          onPlay={() => setIsPlaying(true)}
+                          onPause={() => setIsPlaying(false)}
+                          onEnded={() => setIsPlaying(false)}
+                          className="w-full h-full object-cover"
+                        />
 
-                      {/* Initial Center Play Overlay (guarantees unmuted crystal-clear audio on tap) */}
-                      {!isPlaying && (
-                        <button
-                          type="button"
-                          onClick={handlePlayWithSound}
-                          aria-label={lang === 'hi' ? 'वीडियो चलाएं' : 'Play walkthrough video'}
-                          className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20 flex flex-col items-center justify-center gap-3 group cursor-pointer transition"
-                        >
-                          <span className="w-16 h-16 rounded-full bg-orange-500 group-hover:bg-orange-400 group-hover:scale-105 text-white flex items-center justify-center shadow-2xl shadow-orange-500/40 transition-all">
-                            <Play className="w-7 h-7 fill-current ml-0.5" />
-                          </span>
-                          <span className="px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                            <Volume2 className="w-3.5 h-3.5 text-orange-400" />
-                            <span>
-                              {lang === 'hi' ? 'आवाज़ के साथ चलाएं' : 'Tap to Play with Audio'}
+                        {/* Soft Edge Vignette Blending Video Into Golden Frame */}
+                        {!isPlaying && (
+                          <div
+                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,rgba(10,7,4,0.68)_100%)]"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        {/* Initial Center Play Overlay (guarantees unmuted crystal-clear audio on tap) */}
+                        {!isPlaying && (
+                          <button
+                            type="button"
+                            onClick={handlePlayWithSound}
+                            aria-label={lang === 'hi' ? 'वीडियो चलाएं' : 'Play walkthrough video'}
+                            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/25 flex flex-col items-center justify-center gap-3 group cursor-pointer transition"
+                          >
+                            <span className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 group-hover:scale-105 text-[#1a0e02] flex items-center justify-center shadow-[0_0_32px_rgba(245,158,11,0.55)] ring-2 ring-amber-200/60 transition-all">
+                              <Play className="w-7 h-7 fill-current ml-0.5" />
                             </span>
-                          </span>
-                        </button>
-                      )}
+                            <span className="px-3.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-amber-400/35 text-amber-100 text-xs font-semibold inline-flex items-center gap-1.5 shadow-lg">
+                              <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                              <span>
+                                {lang === 'hi' ? 'आवाज़ के साथ चलाएं' : 'Tap to Play with Audio'}
+                              </span>
+                            </span>
+                          </button>
+                        )}
 
-                      {/* Quick Mute / Unmute floating pill while playing */}
-                      {isPlaying && (
-                        <button
-                          type="button"
-                          onClick={handleToggleMute}
-                          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                          className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition cursor-pointer"
-                        >
-                          {isMuted ? (
-                            <VolumeX className="w-4 h-4 text-rose-400" />
-                          ) : (
-                            <Volume2 className="w-4 h-4 text-orange-400" />
-                          )}
-                        </button>
-                      )}
-                    </>
-                  )}
+                        {/* Quick Mute / Unmute floating pill while playing */}
+                        {isPlaying && (
+                          <button
+                            type="button"
+                            onClick={handleToggleMute}
+                            aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+                            className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-amber-400/35 text-white flex items-center justify-center transition cursor-pointer"
+                          >
+                            {isMuted ? (
+                              <VolumeX className="w-4 h-4 text-rose-400" />
+                            ) : (
+                              <Volume2 className="w-4 h-4 text-amber-400" />
+                            )}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <p className="text-center text-xs text-white/45 mt-3 font-medium">
+              {/* Bottom Ornate Golden Filigree Crest (Mirrored) */}
+              <div className="relative z-20 w-full flex justify-center">
+                <OrnateGoldCrest flip />
+              </div>
+
+              <p className="text-center text-xs text-amber-200/60 mt-2.5 font-medium tracking-wide">
                 {lang === 'hi' ? activeVideo.titleHi : activeVideo.title} · {activeVideo.duration}
               </p>
             </div>

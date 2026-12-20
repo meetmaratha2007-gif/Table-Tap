@@ -1,14 +1,284 @@
+import crypto from 'crypto'
 import { Restaurant } from '../models/Restaurant.js'
 
 export const DEFAULT_GOOGLE_SHEET_ID = '1BYTgY2gaCS69w_NJvQgUV2MwepA2lE8xLubx0w8m5zA'
 
 const KOLKATA_OFFSET_MS = 5.5 * 60 * 60 * 1000
 
+const ORDERS_HEADERS = [
+  'Order #',
+  'Date & Time',
+  'Table',
+  'Customer Name',
+  'Phone',
+  'Items',
+  'Subtotal (INR)',
+  'Discount (INR)',
+  'Total (INR)',
+  'Status',
+]
+
+const PAYMENTS_HEADERS = [
+  'Session ID',
+  'Paid At',
+  'Table',
+  'Customer Name',
+  'Phone',
+  'Payment Mode',
+  'Subtotal (INR)',
+  'Tax (INR)',
+  'Service Charge (INR)',
+  'Tip (INR)',
+  'Discount (INR)',
+  'Total Paid (INR)',
+]
+
 const METHOD_LABELS = {
   upi: 'UPI',
   card: 'Card',
   cash: 'Cash',
   bank_transfer: 'Bank Transfer',
+}
+
+/**
+ * Extract a Google Spreadsheet ID from either a full Google Sheets URL or a raw ID.
+ */
+export function extractGoogleSheetId(input) {
+  const raw = String(input || '').trim()
+  if (!raw) return ''
+  const urlMatch = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{15,})/i)
+  if (urlMatch?.[1]) return urlMatch[1]
+  if (/^[a-zA-Z0-9-_]{15,120}$/.test(raw)) return raw
+  return ''
+}
+
+let cachedToken = null
+let cachedTokenExp = 0
+
+function parseServiceAccount() {
+  const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
+  if (!raw || !raw.trim()) return null
+  try {
+    const parsed = JSON.parse(raw)
+    if (parsed?.client_email && parsed?.private_key) {
+      return {
+        client_email: parsed.client_email,
+        private_key: String(parsed.private_key).replace(/\\n/g, '\n'),
+      }
+    }
+  } catch (err) {
+    console.warn('[GoogleSheetsSync] Invalid GOOGLE_SERVICE_ACCOUNT_JSON:', err.message)
+  }
+  return null
+}
+
+export function getSheetsBridgeStatus() {
+  const sa = parseServiceAccount()
+  const globalWebhook = String(process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim()
+  return {
+    bridgeReady: Boolean(sa || /^https:\/\/[^\s]+$/i.test(globalWebhook)),
+    mode: sa ? 'service_account' : globalWebhook ? 'global_webhook' : 'none',
+    serviceAccountEmail: sa?.client_email || '',
+  }
+}
+
+async function getServiceAccountAccessToken(sa) {
+  const now = Math.floor(Date.now() / 1000)
+  if (cachedToken && cachedTokenExp - 60 > now) {
+    return cachedToken
+  }
+
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url')
+  const claims = Buffer.from(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      aud: 'https://oauth2.googleapis.com/token',
+      exp: now + 3600,
+      iat: now,
+    })
+  ).toString('base64url')
+
+  const signingInput = `${header}.${claims}`
+  const signer = crypto.createSign('RSA-SHA256')
+  signer.update(signingInput)
+  const signature = signer.sign(sa.private_key, 'base64url')
+  const assertion = `${signingInput}.${signature}`
+
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion,
+    }),
+  })
+  const json = await res.json()
+  if (!res.ok || !json?.access_token) {
+    throw new Error(json?.error_description || 'Google OAuth token exchange failed')
+  }
+  cachedToken = json.access_token
+  cachedTokenExp = now + (Number(json.expires_in) || 3600)
+  return cachedToken
+}
+
+async function sheetsApiFetch(url, token, options = {}) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 10000)
+  try {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+      signal: controller.signal,
+    })
+    clearTimeout(timer)
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      const msg = data?.error?.message || `Google Sheets HTTP ${res.status}`
+      throw new Error(msg)
+    }
+    return data
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function ensureTabsAndHeaders(sheetId, token) {
+  const meta = await sheetsApiFetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}?fields=sheets.properties.title`,
+    token
+  )
+  const existingTitles = new Set(
+    (meta.sheets || []).map((s) => s.properties?.title).filter(Boolean)
+  )
+
+  const addRequests = []
+  if (!existingTitles.has('Orders')) {
+    addRequests.push({ addSheet: { properties: { title: 'Orders' } } })
+  }
+  if (!existingTitles.has('Payments')) {
+    addRequests.push({ addSheet: { properties: { title: 'Payments' } } })
+  }
+
+  if (addRequests.length > 0) {
+    await sheetsApiFetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}:batchUpdate`,
+      token,
+      {
+        method: 'POST',
+        body: JSON.stringify({ requests: addRequests }),
+      }
+    )
+  }
+
+  const headerReads = await sheetsApiFetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+      sheetId
+    )}/values:batchGet?ranges=${encodeURIComponent('Orders!A1:J1')}&ranges=${encodeURIComponent(
+      'Payments!A1:L1'
+    )}`,
+    token
+  )
+
+  const headerWrites = []
+  const orderHeaderVals = headerReads?.valueRanges?.[0]?.values?.[0] || []
+  const paymentHeaderVals = headerReads?.valueRanges?.[1]?.values?.[0] || []
+
+  if (orderHeaderVals.length === 0) {
+    headerWrites.push({ range: 'Orders!A1:J1', values: [ORDERS_HEADERS] })
+  }
+  if (paymentHeaderVals.length === 0) {
+    headerWrites.push({ range: 'Payments!A1:L1', values: [PAYMENTS_HEADERS] })
+  }
+
+  if (headerWrites.length > 0) {
+    await sheetsApiFetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+        sheetId
+      )}/values:batchUpdate`,
+      token,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          valueInputOption: 'USER_ENTERED',
+          data: headerWrites,
+        }),
+      }
+    )
+  }
+}
+
+async function upsertRowsToTab(sheetId, tabName, rows, token) {
+  if (!rows || rows.length === 0) return
+
+  const colRes = await sheetsApiFetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+      sheetId
+    )}/values/${encodeURIComponent(`${tabName}!A:A`)}`,
+    token
+  )
+  const existingCol = (colRes.values || []).map((r) => String(r?.[0] || ''))
+  const keyToRowIndex = new Map()
+  for (let i = 1; i < existingCol.length; i++) {
+    if (existingCol[i]) keyToRowIndex.set(existingCol[i], i + 1)
+  }
+
+  const updates = []
+  const appends = []
+  for (const row of rows) {
+    const key = String(row?.[0] || '')
+    if (!key) continue
+    const existingRow = keyToRowIndex.get(key)
+    if (existingRow) {
+      updates.push({
+        range: `${tabName}!A${existingRow}`,
+        values: [row],
+      })
+    } else {
+      appends.push(row)
+    }
+  }
+
+  if (updates.length > 0) {
+    await sheetsApiFetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+        sheetId
+      )}/values:batchUpdate`,
+      token,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          valueInputOption: 'USER_ENTERED',
+          data: updates,
+        }),
+      }
+    )
+  }
+
+  if (appends.length > 0) {
+    await sheetsApiFetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+        sheetId
+      )}/values/${encodeURIComponent(`${tabName}!A:A`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+      token,
+      {
+        method: 'POST',
+        body: JSON.stringify({ values: appends }),
+      }
+    )
+  }
+}
+
+async function syncViaServiceAccount(sa, sheetId, orderRows = [], paymentRows = []) {
+  const token = await getServiceAccountAccessToken(sa)
+  await ensureTabsAndHeaders(sheetId, token)
+  await upsertRowsToTab(sheetId, 'Orders', orderRows, token)
+  await upsertRowsToTab(sheetId, 'Payments', paymentRows, token)
+  return { ok: true }
 }
 
 export function formatKolkataTimestamp(dateVal) {
@@ -96,7 +366,7 @@ async function postToAppsScript(webhookUrl, payload) {
   }
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8000)
+  const timer = setTimeout(() => controller.abort(), 10000)
 
   try {
     const res = await fetch(url, {
@@ -117,6 +387,58 @@ async function postToAppsScript(webhookUrl, payload) {
   }
 }
 
+async function dispatchSheetSync({ restaurant, action, orderRows = [], paymentRows = [] }) {
+  const sheetId =
+    extractGoogleSheetId(restaurant?.settings?.googleSheetsId) || DEFAULT_GOOGLE_SHEET_ID
+  if (!sheetId) {
+    return { ok: false, reason: 'Invalid Google Sheet link or ID.' }
+  }
+
+  const sa = parseServiceAccount()
+  if (sa) {
+    try {
+      return await syncViaServiceAccount(sa, sheetId, orderRows, paymentRows)
+    } catch (err) {
+      return {
+        ok: false,
+        reason:
+          err?.message?.includes('permission') || err?.message?.includes('403')
+            ? `Google Sheet access denied. Set Share -> "Anyone with the link: Editor" (or share with ${sa.client_email}).`
+            : err?.message || 'Google Sheets API sync failed',
+      }
+    }
+  }
+
+  const webhookUrl =
+    String(restaurant?.settings?.googleSheetsWebhookUrl || '').trim() ||
+    String(process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim()
+
+  if (!webhookUrl) {
+    return {
+      ok: false,
+      reason:
+        '1-time Google connection needed: add GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_SHEETS_WEBHOOK_URL on the server, or paste your Apps Script Web App URL in Sync Setup.',
+    }
+  }
+
+  if (action === 'upsertOrder') {
+    return postToAppsScript(webhookUrl, { action: 'upsertOrder', sheetId, row: orderRows[0] })
+  }
+  if (action === 'upsertPayment') {
+    return postToAppsScript(webhookUrl, {
+      action: 'upsertPayment',
+      sheetId,
+      row: paymentRows[0],
+    })
+  }
+  return postToAppsScript(webhookUrl, {
+    action: 'bulkSync',
+    sheetId,
+    orderRows,
+    paymentRows,
+  })
+}
+
 export async function syncOrderToGoogleSheet(restaurantOrId, order, session = null) {
   try {
     const restaurant =
@@ -125,15 +447,12 @@ export async function syncOrderToGoogleSheet(restaurantOrId, order, session = nu
         : await Restaurant.findById(restaurantOrId).select('settings').lean()
 
     if (!restaurant?.settings?.googleSheetsAutoSync) return
-    const webhookUrl = restaurant?.settings?.googleSheetsWebhookUrl
-    if (!webhookUrl) return
 
-    const sheetId = restaurant?.settings?.googleSheetsId || DEFAULT_GOOGLE_SHEET_ID
     const row = buildOrderSheetRow(order, session, restaurant)
-    const result = await postToAppsScript(webhookUrl, {
+    const result = await dispatchSheetSync({
+      restaurant,
       action: 'upsertOrder',
-      sheetId,
-      row,
+      orderRows: [row],
     })
 
     if (result.ok) {
@@ -155,15 +474,12 @@ export async function syncPaymentToGoogleSheet(restaurantOrId, session) {
         : await Restaurant.findById(restaurantOrId).select('settings').lean()
 
     if (!restaurant?.settings?.googleSheetsAutoSync) return
-    const webhookUrl = restaurant?.settings?.googleSheetsWebhookUrl
-    if (!webhookUrl) return
 
-    const sheetId = restaurant?.settings?.googleSheetsId || DEFAULT_GOOGLE_SHEET_ID
     const row = buildPaymentSheetRow(session)
-    const result = await postToAppsScript(webhookUrl, {
+    const result = await dispatchSheetSync({
+      restaurant,
       action: 'upsertPayment',
-      sheetId,
-      row,
+      paymentRows: [row],
     })
 
     if (result.ok) {
@@ -183,24 +499,15 @@ export async function syncBulkToGoogleSheet({
   sessions = [],
   sessionsMap = new Map(),
 }) {
-  const webhookUrl = restaurant?.settings?.googleSheetsWebhookUrl
-  if (!webhookUrl) {
-    return {
-      ok: false,
-      reason: 'Google Apps Script Web App URL is not configured yet.',
-    }
-  }
-
-  const sheetId = restaurant?.settings?.googleSheetsId || DEFAULT_GOOGLE_SHEET_ID
   const orderRows = orders.map((ord) => {
     const sess = sessionsMap.get(ord.sessionId?.toString()) || null
     return buildOrderSheetRow(ord, sess, restaurant)
   })
   const paymentRows = sessions.map((sess) => buildPaymentSheetRow(sess))
 
-  const result = await postToAppsScript(webhookUrl, {
+  const result = await dispatchSheetSync({
+    restaurant,
     action: 'bulkSync',
-    sheetId,
     orderRows,
     paymentRows,
   })

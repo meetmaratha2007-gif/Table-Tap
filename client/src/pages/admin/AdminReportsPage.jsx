@@ -25,6 +25,22 @@ import SegmentedControl from '../../components/ui/SegmentedControl'
 import ErrorState from '../../components/ui/ErrorState'
 import EmptyState from '../../components/ui/EmptyState'
 
+const DEFAULT_SHEET_ID = '1BYTgY2gaCS69w_NJvQgUV2MwepA2lE8xLubx0w8m5zA'
+
+function extractSheetIdFromInput(input) {
+  const raw = String(input || '').trim()
+  if (!raw) return ''
+  const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{15,})/i)
+  if (match?.[1]) return match[1]
+  if (/^[a-zA-Z0-9-_]{15,120}$/.test(raw)) return raw
+  return ''
+}
+
+function toSheetUrl(idOrUrl) {
+  const id = extractSheetIdFromInput(idOrUrl) || DEFAULT_SHEET_ID
+  return `https://docs.google.com/spreadsheets/d/${id}/edit`
+}
+
 function formatINR(value) {
   const num = Number(value) || 0
   return num.toLocaleString('en-IN', {
@@ -77,11 +93,15 @@ export default function AdminReportsPage() {
   // Separate Google Sheets Live Sync state (independent from CSV export)
   const [sheetSettings, setSheetSettings] = useState(() => {
     const cached = api.getCached('/api/restaurant/me')?.data?.restaurant?.settings
+    const id = cached?.googleSheetsId || DEFAULT_SHEET_ID
     return {
-      googleSheetsId: cached?.googleSheetsId || '1BYTgY2gaCS69w_NJvQgUV2MwepA2lE8xLubx0w8m5zA',
+      googleSheetsId: id,
+      googleSheetsLinkInput: cached?.googleSheetsUrl || toSheetUrl(id),
       googleSheetsWebhookUrl: cached?.googleSheetsWebhookUrl || '',
       googleSheetsAutoSync: cached?.googleSheetsAutoSync !== false,
       googleSheetsLastSyncedAt: cached?.googleSheetsLastSyncedAt || null,
+      googleSheetsBridgeReady: Boolean(cached?.googleSheetsBridgeReady),
+      googleSheetsServiceAccountEmail: cached?.googleSheetsServiceAccountEmail || '',
     }
   })
   const [syncingSheet, setSyncingSheet] = useState(false)
@@ -127,11 +147,15 @@ export default function AdminReportsPage() {
       .then((res) => {
         const s = res.data?.restaurant?.settings
         if (s) {
+          const id = s.googleSheetsId || DEFAULT_SHEET_ID
           setSheetSettings({
-            googleSheetsId: s.googleSheetsId || '1BYTgY2gaCS69w_NJvQgUV2MwepA2lE8xLubx0w8m5zA',
+            googleSheetsId: id,
+            googleSheetsLinkInput: s.googleSheetsUrl || toSheetUrl(id),
             googleSheetsWebhookUrl: s.googleSheetsWebhookUrl || '',
             googleSheetsAutoSync: s.googleSheetsAutoSync !== false,
             googleSheetsLastSyncedAt: s.googleSheetsLastSyncedAt || null,
+            googleSheetsBridgeReady: Boolean(s.googleSheetsBridgeReady),
+            googleSheetsServiceAccountEmail: s.googleSheetsServiceAccountEmail || '',
           })
         }
       })
@@ -174,18 +198,32 @@ export default function AdminReportsPage() {
   const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
   var data = JSON.parse(e.postData.contents || '{}');
   var ss = data.sheetId ? SpreadsheetApp.openById(data.sheetId) : SpreadsheetApp.getActiveSpreadsheet();
-  function upsertRow(sheetName, keyPrefixRow) {
-    var sheet = ss.getSheetByName(sheetName);
-    if (!sheet || !keyPrefixRow || !keyPrefixRow.length) return;
-    var key = String(keyPrefixRow[0]);
+  var HEADERS = {
+    Orders: ['Order #', 'Date & Time', 'Table', 'Customer Name', 'Phone', 'Items', 'Subtotal (INR)', 'Discount (INR)', 'Total (INR)', 'Status'],
+    Payments: ['Session ID', 'Paid At', 'Table', 'Customer Name', 'Phone', 'Payment Mode', 'Subtotal (INR)', 'Tax (INR)', 'Service Charge (INR)', 'Tip (INR)', 'Discount (INR)', 'Total Paid (INR)']
+  };
+  function getOrCreateTab(name) {
+    var sheet = ss.getSheetByName(name);
+    if (!sheet) {
+      sheet = ss.insertSheet(name);
+    }
+    if (sheet.getLastRow() === 0 && HEADERS[name]) {
+      sheet.appendRow(HEADERS[name]);
+    }
+    return sheet;
+  }
+  function upsertRow(sheetName, row) {
+    if (!row || !row.length) return;
+    var sheet = getOrCreateTab(sheetName);
+    var key = String(row[0]);
     var vals = sheet.getDataRange().getValues();
     for (var i = 1; i < vals.length; i++) {
       if (String(vals[i][0]) === key) {
-        sheet.getRange(i + 1, 1, 1, keyPrefixRow.length).setValues([keyPrefixRow]);
+        sheet.getRange(i + 1, 1, 1, row.length).setValues([row]);
         return;
       }
     }
-    sheet.appendRow(keyPrefixRow);
+    sheet.appendRow(row);
   }
   if (data.action === 'upsertOrder') upsertRow('Orders', data.row);
   if (data.action === 'upsertPayment') upsertRow('Payments', data.row);
@@ -196,21 +234,43 @@ export default function AdminReportsPage() {
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }`
 
+  const parsedSheetId = extractSheetIdFromInput(sheetSettings.googleSheetsLinkInput)
+  const syncReady = Boolean(
+    sheetSettings.googleSheetsBridgeReady || sheetSettings.googleSheetsWebhookUrl
+  )
+
+  const saveSheetLinkToServer = async () => {
+    const cleanInput = String(sheetSettings.googleSheetsLinkInput || '').trim()
+    if (cleanInput && !extractSheetIdFromInput(cleanInput)) {
+      toastError('Please paste a valid Google Sheet link (https://docs.google.com/spreadsheets/d/...)')
+      return null
+    }
+    const res = await api.patch('/api/restaurant/me', {
+      googleSheetsUrl: cleanInput,
+      googleSheetsWebhookUrl: sheetSettings.googleSheetsWebhookUrl,
+      googleSheetsAutoSync: sheetSettings.googleSheetsAutoSync,
+    })
+    const updated = res.data?.restaurant?.settings
+    if (updated) {
+      const id = updated.googleSheetsId || DEFAULT_SHEET_ID
+      setSheetSettings((prev) => ({
+        ...prev,
+        ...updated,
+        googleSheetsId: id,
+        googleSheetsLinkInput: updated.googleSheetsUrl || toSheetUrl(id),
+      }))
+    }
+    return updated
+  }
+
   const handleSaveSheetConfig = async () => {
     if (savingSheetConfig) return
     try {
       setSavingSheetConfig(true)
-      const res = await api.patch('/api/restaurant/me', {
-        googleSheetsId: sheetSettings.googleSheetsId,
-        googleSheetsWebhookUrl: sheetSettings.googleSheetsWebhookUrl,
-        googleSheetsAutoSync: sheetSettings.googleSheetsAutoSync,
-      })
-      const updated = res.data?.restaurant?.settings
-      if (updated) {
-        setSheetSettings((prev) => ({ ...prev, ...updated }))
+      const saved = await saveSheetLinkToServer()
+      if (saved) {
+        toastSuccess('Google Sheet link saved!')
       }
-      toastSuccess('Google Sheets sync settings saved')
-      setShowSheetSetup(false)
     } catch (err) {
       toastError(err.message || 'Failed to save Google Sheets settings')
     } finally {
@@ -220,13 +280,19 @@ export default function AdminReportsPage() {
 
   const handleSyncGoogleSheet = async () => {
     if (syncingSheet) return
-    if (!sheetSettings.googleSheetsWebhookUrl) {
-      setShowSheetSetup(true)
-      toastError('Paste your Google Apps Script Web App URL first to enable live sync')
-      return
-    }
     try {
       setSyncingSheet(true)
+      const saved = await saveSheetLinkToServer()
+      if (saved === null) return
+
+      if (!syncReady) {
+        setShowSheetSetup(true)
+        toastError(
+          'Google Sheet link saved! Complete the 1-time server/webhook connection below to enable writing rows.'
+        )
+        return
+      }
+
       const res = await api.post('/api/reports/sync-google-sheet', { range })
       setSheetSettings((prev) => ({
         ...prev,
@@ -533,28 +599,28 @@ export default function AdminReportsPage() {
                 </h3>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                    sheetSettings.googleSheetsWebhookUrl
+                    syncReady
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-amber-50 text-amber-700 border-amber-200'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      sheetSettings.googleSheetsWebhookUrl ? 'bg-emerald-500' : 'bg-amber-500'
+                      syncReady ? 'bg-emerald-500' : 'bg-amber-500'
                     }`}
                   />
-                  {sheetSettings.googleSheetsWebhookUrl ? 'Auto-Sync Active' : 'Webhook Setup Needed'}
+                  {syncReady ? 'Auto-Sync Ready' : '1-Time Connection Needed'}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Saves live Orders &amp; Payment records directly to your Google Sheet (separate from CSV export).
+                Paste your shared Google Sheet link below (set Share → Anyone with the link: Editor) to save live Orders &amp; Payments.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
             <a
-              href={`https://docs.google.com/spreadsheets/d/${sheetSettings.googleSheetsId}/edit`}
+              href={toSheetUrl(parsedSheetId || sheetSettings.googleSheetsId)}
               target="_blank"
               rel="noopener noreferrer"
               className="h-9 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition shadow-2xs"
@@ -569,7 +635,7 @@ export default function AdminReportsPage() {
               className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
             >
               <Settings2 className="w-3.5 h-3.5" />
-              <span>{showSheetSetup ? 'Hide Setup' : 'Setup'}</span>
+              <span>{showSheetSetup ? 'Hide Bridge' : '1-Time Bridge'}</span>
             </button>
 
             <button
@@ -579,51 +645,86 @@ export default function AdminReportsPage() {
               className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 transition shadow-xs cursor-pointer"
             >
               <CloudUpload className="w-3.5 h-3.5" />
-              <span>{syncingSheet ? 'Syncing...' : 'Sync Now'}</span>
+              <span>{syncingSheet ? 'Syncing...' : 'Save & Sync Now'}</span>
             </button>
           </div>
         </div>
 
-        {showSheetSetup && (
-          <div className="pt-4 border-t border-slate-100 space-y-3.5 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Google Spreadsheet ID
-                </label>
-                <input
-                  type="text"
-                  value={sheetSettings.googleSheetsId}
-                  onChange={(e) =>
-                    setSheetSettings((p) => ({ ...p, googleSheetsId: e.target.value }))
-                  }
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-mono text-[11px] focus:bg-white focus:border-orange-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Google Apps Script Web App URL
-                </label>
-                <input
-                  type="url"
-                  value={sheetSettings.googleSheetsWebhookUrl}
-                  onChange={(e) =>
-                    setSheetSettings((p) => ({ ...p, googleSheetsWebhookUrl: e.target.value }))
-                  }
-                  placeholder="https://script.google.com/macros/s/.../exec"
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs focus:bg-white focus:border-orange-500 focus:outline-none"
-                />
-              </div>
+        {/* Always-visible 1-Link Input Box */}
+        <div className="pt-3 border-t border-slate-100 space-y-2.5 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
+            <div className="flex-1 min-w-0">
+              <label className="block font-semibold text-slate-700 mb-1">
+                Google Sheet Link <span className="font-normal text-slate-400">(Anyone with link → Editor)</span>
+              </label>
+              <input
+                type="url"
+                value={sheetSettings.googleSheetsLinkInput}
+                onChange={(e) =>
+                  setSheetSettings((p) => ({
+                    ...p,
+                    googleSheetsLinkInput: e.target.value,
+                    googleSheetsId:
+                      extractSheetIdFromInput(e.target.value) || p.googleSheetsId,
+                  }))
+                }
+                placeholder="https://docs.google.com/spreadsheets/d/your-sheet-id/edit?usp=sharing"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs focus:bg-white focus:border-orange-500 focus:outline-none"
+              />
             </div>
 
+            <button
+              type="button"
+              onClick={handleSaveSheetConfig}
+              disabled={savingSheetConfig}
+              className="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              {savingSheetConfig ? 'Saving...' : 'Save Link'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={sheetSettings.googleSheetsAutoSync}
+                onChange={(e) =>
+                  setSheetSettings((p) => ({
+                    ...p,
+                    googleSheetsAutoSync: e.target.checked,
+                  }))
+                }
+                className="w-4 h-4 rounded text-orange-600 border-slate-300 focus:ring-orange-500"
+              />
+              <span>Auto-save every new Order &amp; Payment to this Google Sheet</span>
+            </label>
+
+            {sheetSettings.googleSheetsLastSyncedAt && (
+              <span className="text-slate-400">
+                Last synced:{' '}
+                {new Date(sheetSettings.googleSheetsLastSyncedAt).toLocaleString()}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {showSheetSetup && (
+          <div className="pt-3 border-t border-slate-100 space-y-3 text-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-              <div className="space-y-0.5 text-[11px] text-slate-600">
+              <div className="space-y-1 text-[11px] text-slate-600">
                 <p className="font-semibold text-slate-800">
-                  1-Time Live Sync Setup (30 sec):
+                  1-Time Google Writer Setup (Why needed? Google blocks anonymous writes without 1-time auth):
                 </p>
                 <p>
-                  Open your Google Sheet → <strong>Extensions → Apps Script</strong> → Paste copied code → <strong>Deploy → Web app (Anyone)</strong> → Paste URL above.
+                  Open any Google Sheet → <strong>Extensions → Apps Script</strong> → Paste copied code →{' '}
+                  <strong>Deploy → Web app (Execute as: Me, Who has access: Anyone)</strong> → Paste URL below (or set as{' '}
+                  <code className="px-1 py-0.5 bg-white rounded border border-slate-200">GOOGLE_SHEETS_WEBHOOK_URL</code> on Render so all public-edit sheet links work automatically).
                 </p>
+                {sheetSettings.googleSheetsServiceAccountEmail && (
+                  <p className="text-emerald-700 font-medium">
+                    Service Account active: {sheetSettings.googleSheetsServiceAccountEmail}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
@@ -644,26 +745,31 @@ export default function AdminReportsPage() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer select-none">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
+              <div className="flex-1 min-w-0">
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Master Apps Script Web App URL <span className="font-normal text-slate-400">(1-time)</span>
+                </label>
                 <input
-                  type="checkbox"
-                  checked={sheetSettings.googleSheetsAutoSync}
+                  type="url"
+                  value={sheetSettings.googleSheetsWebhookUrl}
                   onChange={(e) =>
-                    setSheetSettings((p) => ({ ...p, googleSheetsAutoSync: e.target.checked }))
+                    setSheetSettings((p) => ({
+                      ...p,
+                      googleSheetsWebhookUrl: e.target.value,
+                    }))
                   }
-                  className="w-4 h-4 rounded text-orange-600 border-slate-300 focus:ring-orange-500"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs focus:bg-white focus:border-orange-500 focus:outline-none"
                 />
-                <span>Auto-save every new Order &amp; Payment to Google Sheet</span>
-              </label>
-
+              </div>
               <button
                 type="button"
                 onClick={handleSaveSheetConfig}
                 disabled={savingSheetConfig}
-                className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="h-9 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
               >
-                {savingSheetConfig ? 'Saving...' : 'Save Sync Config'}
+                {savingSheetConfig ? 'Saving...' : 'Save Bridge'}
               </button>
             </div>
           </div>

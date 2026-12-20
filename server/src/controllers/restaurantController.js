@@ -5,45 +5,56 @@ import {
   processAndSaveLogoImage,
   deleteImageFiles,
 } from '../utils/imageService.js'
+import {
+  DEFAULT_GOOGLE_SHEET_ID,
+  extractGoogleSheetId,
+  getSheetsBridgeStatus,
+} from '../utils/googleSheetsService.js'
 
-const serializeSettings = (restaurant) => ({
-  currency: restaurant.settings?.currency || 'INR',
-  taxPercent: restaurant.settings?.taxPercent ?? 0,
-  serviceChargePercent: restaurant.settings?.serviceChargePercent ?? 0,
-  wifiName: restaurant.settings?.wifiName || '',
-  wifiPassword: restaurant.settings?.wifiPassword || '',
-  googleReviewUrl: restaurant.settings?.googleReviewUrl || '',
-  upiId: restaurant.settings?.upiId || '',
-  bankDetails: restaurant.settings?.bankDetails || '',
-  brandColor: restaurant.settings?.brandColor || '#f97316',
-  themeMode: restaurant.settings?.themeMode || 'light',
-  coupons: (restaurant.settings?.coupons || []).map((c) => ({
-    code: c.code,
-    type: c.type || 'percent',
-    value: c.value,
-    minOrder: c.minOrder || 0,
-    isActive: c.isActive !== false,
-  })),
-  paymentModes: {
-    upi: restaurant.settings?.paymentModes?.upi !== false,
-    card: restaurant.settings?.paymentModes?.card !== false,
-    cash: restaurant.settings?.paymentModes?.cash !== false,
-    bankTransfer: restaurant.settings?.paymentModes?.bankTransfer !== false,
-  },
-  googleSheetsId:
-    restaurant.settings?.googleSheetsId || '1BYTgY2gaCS69w_NJvQgUV2MwepA2lE8xLubx0w8m5zA',
-  googleSheetsWebhookUrl: restaurant.settings?.googleSheetsWebhookUrl || '',
-  googleSheetsAutoSync: restaurant.settings?.googleSheetsAutoSync !== false,
-  googleSheetsLastSyncedAt: restaurant.settings?.googleSheetsLastSyncedAt || null,
-  offerWhatsappTemplate:
-    restaurant.settings?.offerWhatsappTemplate ||
-    'Hi {name}! Special offer from {cafe}: Use coupon *{coupon}* for *{discount}* on your next visit. See you soon!',
-  offerCouponCode: restaurant.settings?.offerCouponCode || 'WELCOME20',
-  birthdayWishTemplate:
-    restaurant.settings?.birthdayWishTemplate ||
-    'Happy Birthday {name}! Wishing you a wonderful year ahead from {cafe}. Celebrate with us & enjoy *{discount}* off using coupon *{coupon}*!',
-  birthdayCouponCode: restaurant.settings?.birthdayCouponCode || 'BDAY25',
-})
+const serializeSettings = (restaurant) => {
+  const sheetId = restaurant.settings?.googleSheetsId || DEFAULT_GOOGLE_SHEET_ID
+  const bridge = getSheetsBridgeStatus()
+  return {
+    currency: restaurant.settings?.currency || 'INR',
+    taxPercent: restaurant.settings?.taxPercent ?? 0,
+    serviceChargePercent: restaurant.settings?.serviceChargePercent ?? 0,
+    wifiName: restaurant.settings?.wifiName || '',
+    wifiPassword: restaurant.settings?.wifiPassword || '',
+    googleReviewUrl: restaurant.settings?.googleReviewUrl || '',
+    upiId: restaurant.settings?.upiId || '',
+    bankDetails: restaurant.settings?.bankDetails || '',
+    brandColor: restaurant.settings?.brandColor || '#f97316',
+    themeMode: restaurant.settings?.themeMode || 'light',
+    coupons: (restaurant.settings?.coupons || []).map((c) => ({
+      code: c.code,
+      type: c.type || 'percent',
+      value: c.value,
+      minOrder: c.minOrder || 0,
+      isActive: c.isActive !== false,
+    })),
+    paymentModes: {
+      upi: restaurant.settings?.paymentModes?.upi !== false,
+      card: restaurant.settings?.paymentModes?.card !== false,
+      cash: restaurant.settings?.paymentModes?.cash !== false,
+      bankTransfer: restaurant.settings?.paymentModes?.bankTransfer !== false,
+    },
+    googleSheetsId: sheetId,
+    googleSheetsUrl: `https://docs.google.com/spreadsheets/d/${sheetId}/edit`,
+    googleSheetsWebhookUrl: restaurant.settings?.googleSheetsWebhookUrl || '',
+    googleSheetsAutoSync: restaurant.settings?.googleSheetsAutoSync !== false,
+    googleSheetsLastSyncedAt: restaurant.settings?.googleSheetsLastSyncedAt || null,
+    googleSheetsBridgeReady: bridge.bridgeReady,
+    googleSheetsServiceAccountEmail: bridge.serviceAccountEmail,
+    offerWhatsappTemplate:
+      restaurant.settings?.offerWhatsappTemplate ||
+      'Hi {name}! Special offer from {cafe}: Use coupon *{coupon}* for *{discount}* on your next visit. See you soon!',
+    offerCouponCode: restaurant.settings?.offerCouponCode || 'WELCOME20',
+    birthdayWishTemplate:
+      restaurant.settings?.birthdayWishTemplate ||
+      'Happy Birthday {name}! Wishing you a wonderful year ahead from {cafe}. Celebrate with us & enjoy *{discount}* off using coupon *{coupon}*!',
+    birthdayCouponCode: restaurant.settings?.birthdayCouponCode || 'BDAY25',
+  }
+}
 
 /**
  * @route   GET /api/restaurant/me
@@ -129,6 +140,7 @@ export const updateMyRestaurant = async (req, res, next) => {
       coupons,
       paymentModes,
       googleSheetsId,
+      googleSheetsUrl,
       googleSheetsWebhookUrl,
       googleSheetsAutoSync,
       offerWhatsappTemplate,
@@ -325,9 +337,23 @@ export const updateMyRestaurant = async (req, res, next) => {
       }
     }
 
-    // 11. Google Sheets Sync Config
-    if (googleSheetsId !== undefined) {
-      restaurant.settings.googleSheetsId = String(googleSheetsId).trim().slice(0, 120)
+    // 11. Google Sheets Sync Config (accepts full Google Sheet URL or raw ID)
+    const sheetInput = googleSheetsUrl !== undefined ? googleSheetsUrl : googleSheetsId
+    if (sheetInput !== undefined) {
+      const rawSheet = String(sheetInput).trim()
+      if (rawSheet === '') {
+        restaurant.settings.googleSheetsId = DEFAULT_GOOGLE_SHEET_ID
+      } else {
+        const extractedId = extractGoogleSheetId(rawSheet)
+        if (!extractedId) {
+          return res.status(400).json({
+            success: false,
+            message:
+              'Please paste a valid Google Sheet link (https://docs.google.com/spreadsheets/d/...)',
+          })
+        }
+        restaurant.settings.googleSheetsId = extractedId.slice(0, 120)
+      }
     }
     if (googleSheetsWebhookUrl !== undefined) {
       const trimmedHook = String(googleSheetsWebhookUrl).trim().slice(0, 400)

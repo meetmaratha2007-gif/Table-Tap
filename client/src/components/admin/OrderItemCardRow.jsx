@@ -110,7 +110,7 @@ export default function OrderItemCardRow({
             className="w-full h-full object-cover"
           />
         ) : (
-          <FoodPlaceholder isVeg={isVeg ?? true} dishName={item?.name} />
+          <FoodPlaceholder compact isVeg={isVeg ?? true} dishName={item?.name} />
         )}
       </div>
 

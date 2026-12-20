@@ -8,6 +8,7 @@ import React from 'react'
 export default function FoodPlaceholder({
   isVeg = true,
   dishName = '',
+  compact = false,
   className = '',
 }) {
   const isV = Boolean(isVeg)
@@ -91,7 +92,7 @@ export default function FoodPlaceholder({
       <div className="relative z-10 flex items-center justify-center transform transition-transform duration-300">
         {isDrink ? (
           // Cup / Beverage with steam
-          <svg className="w-8 h-8 opacity-90 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <svg className={`${compact ? 'w-5 h-5' : 'w-8 h-8'} opacity-90 drop-shadow-xs`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
             <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
             <line x1="6" y1="2" x2="6" y2="4" />
@@ -100,7 +101,7 @@ export default function FoodPlaceholder({
           </svg>
         ) : isSweet ? (
           // Ice cream / Dessert cup
-          <svg className="w-8 h-8 opacity-90 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <svg className={`${compact ? 'w-5 h-5' : 'w-8 h-8'} opacity-90 drop-shadow-xs`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="m7 11 4.3 8.6a1.5 1.5 0 0 0 2.7 0L18 11" />
             <path d="M5.5 11a4.5 4.5 0 1 1 9 0" />
             <path d="M9.5 11a4.5 4.5 0 1 1 9 0" />
@@ -108,7 +109,7 @@ export default function FoodPlaceholder({
           </svg>
         ) : isBread ? (
           // Naan / Bread
-          <svg className="w-8 h-8 opacity-90 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <svg className={`${compact ? 'w-5 h-5' : 'w-8 h-8'} opacity-90 drop-shadow-xs`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <ellipse cx="12" cy="12" rx="9" ry="6" />
             <path d="M8 11c1-1 3-1 4 0" />
             <path d="M12 13c1 1 3 1 4 0" />
@@ -118,7 +119,7 @@ export default function FoodPlaceholder({
           </svg>
         ) : isV ? (
           // Vegetarian Fresh Bowl & Herb
-          <svg className="w-8 h-8 opacity-90 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <svg className={`${compact ? 'w-5 h-5' : 'w-8 h-8'} opacity-90 drop-shadow-xs`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 11a8 8 0 0 0 16 0H4z" fill="currentColor" fillOpacity="0.15" />
             <path d="M7 19h10" />
             <path d="M12 11V5" />
@@ -127,7 +128,7 @@ export default function FoodPlaceholder({
           </svg>
         ) : (
           // Non-veg Sizzling Cloche Dome
-          <svg className="w-8 h-8 opacity-90 drop-shadow-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <svg className={`${compact ? 'w-5 h-5' : 'w-8 h-8'} opacity-90 drop-shadow-xs`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 18h18" />
             <path d="M4 18a8 8 0 0 1 16 0" fill="currentColor" fillOpacity="0.15" />
             <circle cx="12" cy="7" r="1.5" fill="currentColor" />
@@ -137,19 +138,21 @@ export default function FoodPlaceholder({
         )}
       </div>
 
-      {/* Fresh Food Badge */}
-      <div className="relative z-10 flex items-center gap-1 mt-1">
-        <span
-          className="w-1.5 h-1.5 rounded-full"
-          style={{ backgroundColor: accentColor }}
-        />
-        <span
-          className="text-[9px] font-extrabold uppercase tracking-wider opacity-85"
-          style={{ color: accentColor }}
-        >
-          {isDrink ? 'Fresh Drink' : isSweet ? 'Dessert' : isV ? 'Pure Veg' : 'Special'}
-        </span>
-      </div>
+      {/* Fresh Food Badge (hidden in compact 40px thumbnails so text never clips) */}
+      {!compact && (
+        <div className="relative z-10 flex items-center gap-1 mt-1">
+          <span
+            className="w-1.5 h-1.5 rounded-full"
+            style={{ backgroundColor: accentColor }}
+          />
+          <span
+            className="text-[9px] font-extrabold uppercase tracking-wider opacity-85"
+            style={{ color: accentColor }}
+          >
+            {isDrink ? 'Fresh Drink' : isSweet ? 'Dessert' : isV ? 'Pure Veg' : 'Special'}
+          </span>
+        </div>
+      )}
     </div>
   )
 }

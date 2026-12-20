@@ -1,0 +1,16 @@
+{
+  "name": "tabletap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TableTap - Smart QR Table Ordering & AI Call Assistant for Restaurants",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "start:server": "npm --prefix server start",
+    "preflight": "npm --prefix server run preflight",
+    "prod:setup": "npm --prefix server run prod:setup",
+    "seed:superadmin": "npm --prefix server run seed:superadmin",
+    "seed:demo": "npm --prefix server run seed:demo"
+  }
+}

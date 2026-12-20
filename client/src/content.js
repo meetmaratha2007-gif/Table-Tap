@@ -1,0 +1,236 @@
+// ─── TableTap Content Data ─────────────────────────────────────────────────────
+// All user-visible copy lives here, keyed by language ('en' | 'hi').
+// Replace API_PLACEHOLDER with your real endpoint when ready.
+
+export const WHATSAPP_NUMBER = '919876543210' // 91 + 10-digit number, no +
+export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`
+
+export const content = {
+  en: {
+    nav: {
+      features: 'Features',
+      howItWorks: 'How It Works',
+      forOwners: 'For Owners',
+      freePilot: 'Free Pilot',
+    },
+    hero: {
+      badge: 'Now in limited pilot — apply today',
+      headlineStart: 'Never lose a customer to a',
+      headlineAccent: 'missed call or a slow waiter.',
+      sub: 'QR table ordering + AI call assistant for restaurants and cafes.',
+      cta1: 'Get Free 1-Month Pilot',
+      cta2: 'See How It Works',
+      scroll: 'Scroll to explore',
+    },
+    problem: {
+      tag: 'The Problem',
+      heading: 'Running a restaurant is',
+      headingAccent: 'harder than it should be',
+      sub: 'Every day, restaurant owners lose revenue and guests to problems that technology can easily solve. Sound familiar?',
+      cards: [
+        {
+          title: 'Missed Calls During Rush Hours',
+          body: 'Your phone rings off the hook during dinner service. Staff are juggling tables — calls go unanswered and customers hang up frustrated.',
+        },
+        {
+          title: 'Waiters Too Busy to Take Orders',
+          body: 'Peak hours mean stretched staff. Guests sit waiting while waiters run between tables, leading to slow service and lost revenue.',
+        },
+        {
+          title: 'Wrong Spice Level = Unhappy Guests',
+          body: 'Verbal orders get lost in the chaos. A "medium spicy" becomes extra hot, and that one mistake can cost you a 5-star review.',
+        },
+        {
+          title: 'Menu Shows Sold-Out Dishes',
+          body: "Guests order their favourites, only to hear \"sorry, that's not available today.\" A live digital menu eliminates the awkward back-and-forth.",
+        },
+      ],
+    },
+    features: {
+      tag: 'Features',
+      heading: 'Everything your restaurant needs',
+      sub: 'Built for Indian restaurants and cafes who want to delight guests and grow revenue.',
+      items: [
+        { title: 'AI Call Assistant', description: 'Our AI answers your phone 24/7, takes orders, handles queries and sends a summary to your dashboard.' },
+        { title: 'QR Table Ordering', description: 'Guests scan a QR code at their table and order directly — no app download needed.' },
+        { title: 'Spice & Custom Choices', description: 'Guests choose their spice level, extras and preferences right from the menu.' },
+        { title: 'Reorder Without Staff', description: 'One tap to reorder a previous item without flagging a waiter.' },
+        { title: 'Tappable Menu Sections', description: 'Smart categorised menu: starters, mains, drinks, desserts — all instant.' },
+        { title: 'Live Dish Availability', description: "Toggle any dish on/off in real time. No more 'sorry, it's not available.'" },
+        { title: 'Games While Waiting', description: 'Keep guests happy and engaged while their order is being prepared.' },
+        { title: 'Easy Payments', description: 'Integrated bill & payment at the table. Split bills, tip, done.' },
+      ],
+    },
+    howItWorks: {
+      tag: 'How It Works',
+      heading: 'From scan to satisfied',
+      sub: 'Seven seamless steps — from the moment a guest sits down to the moment they leave happy.',
+      kitchenNote: 'Optional kitchen screen add-on for kitchens that want it.',
+      steps: [
+        { label: 'Guest scans the QR code at the table' },
+        { label: 'Guest browses the menu, picks spice level and places the order' },
+        { label: 'Reception instantly gets the order with the table number' },
+        { label: 'Reception passes it to staff, staff tells the chef, the chef cooks' },
+        { label: 'Staff serves the food to the table' },
+        { label: 'Guest scans again to reorder anything, no waiter needed' },
+        { label: 'Guest pays by UPI, card or cash' },
+      ],
+    },
+    forOwners: {
+      tag: 'For Owners',
+      heading: 'Your restaurant,',
+      headingAccent: 'fully in control.',
+      sub: 'Everything you need to run a smarter, more profitable restaurant — right at your fingertips.',
+      bullets: [
+        'Live dashboard showing all table orders',
+        'AI call summary: who called, what they wanted, what was done',
+        'Revenue reports, peak hours, top dishes',
+      ],
+    },
+    pilot: {
+      tag: 'Free Pilot',
+      heading: 'Start your',
+      headingAccent: 'free 1-month pilot',
+      headingEnd: 'today.',
+      sub: 'No credit card. No setup fees. Full features for 30 days. If you love it, we\'ll set up your permanent plan. If not, no questions asked.',
+      badges: [
+        { label: 'Setup in 30 mins' },
+        { label: 'No lock-in' },
+        { label: 'Dedicated onboarding support' },
+      ],
+      formTitle: 'Book a Demo',
+      formSub: 'Our team will reach out within 24 hours.',
+      fields: {
+        name: { label: 'Your Name', placeholder: 'Ravi Sharma' },
+        restaurant: { label: 'Restaurant Name', placeholder: 'Spice Garden' },
+        phone: { label: 'Phone Number', placeholder: '98765 43210' },
+        city: { label: 'City (Optional)', placeholder: 'Jaipur' },
+      },
+      submit: 'Book My Free Demo →',
+      whatsapp: 'Chat on WhatsApp',
+      successTitle: "We'll reach out within 24 hours!",
+      successSub: 'Check your phone — our team is on it.',
+      errors: {
+        name: 'Name is required.',
+        restaurant: 'Restaurant name is required.',
+        phone: 'Enter a valid 10-digit Indian mobile number.',
+      },
+    },
+    footer: {
+      tagline: 'QR table ordering + AI call assistant for restaurants and cafes.',
+      product: 'Product',
+      contact: 'Contact',
+      whatsapp: 'Chat on WhatsApp',
+      copyright: '© 2026 TableTap. All rights reserved.',
+      madeWith: 'Built for the Indian restaurant industry',
+    },
+  },
+
+  hi: {
+    nav: {
+      features: 'सुविधाएँ',
+      howItWorks: 'कैसे काम करता है',
+      forOwners: 'मालिकों के लिए',
+      freePilot: 'निःशुल्क पायलट',
+    },
+    hero: {
+      badge: 'सीमित पायलट में — आज ही आवेदन करें',
+      headlineStart: 'कोई भी ग्राहक न खोएँ',
+      headlineAccent: 'मिस्ड कॉल या धीमे वेटर की वजह से।',
+      sub: 'रेस्टोरेंट और कैफे के लिए QR टेबल ऑर्डरिंग + AI कॉल असिस्टेंट।',
+      cta1: 'निःशुल्क 1 महीने का पायलट पाएँ',
+      cta2: 'देखें कैसे काम करता है',
+      scroll: 'नीचे स्क्रॉल करें',
+    },
+    problem: {
+      tag: 'समस्या',
+      heading: 'रेस्टोरेंट चलाना',
+      headingAccent: 'उससे कहीं ज़्यादा मुश्किल है जितना होना चाहिए',
+      sub: 'हर दिन रेस्टोरेंट मालिक उन समस्याओं से राजस्व और ग्राहक खो देते हैं जिन्हें तकनीक आसानी से हल कर सकती है।',
+      cards: [
+        { title: 'भीड़ के समय मिस्ड कॉल', body: 'डिनर सर्विस के दौरान फोन बजता रहता है। स्टाफ टेबल संभाल रहा होता है — कॉल अनुत्तरित रह जाती हैं।' },
+        { title: 'व्यस्त वेटर, धीमी सेवा', body: 'पीक ऑवर में स्टाफ इधर-उधर भागता है। ग्राहक इंतज़ार करते रहते हैं और राजस्व कम होता है।' },
+        { title: 'गलत मसाला = नाराज़ ग्राहक', body: 'मौखिक ऑर्डर में गड़बड़ होती है। "थोड़ा तीखा" बन जाता है "बहुत तीखा" — और वो एक गलती 5-स्टार रिव्यू ले जाती है।' },
+        { title: 'मेनू में उपलब्ध न होने वाले व्यंजन', body: 'ग्राहक अपनी पसंद ऑर्डर करते हैं और सुनते हैं "माफ़ करें, वो आज उपलब्ध नहीं है।" डिजिटल मेनू इसे खत्म करता है।' },
+      ],
+    },
+    features: {
+      tag: 'सुविधाएँ',
+      heading: 'आपके रेस्टोरेंट को चाहिए सब कुछ',
+      sub: 'भारतीय रेस्टोरेंट और कैफे के लिए बनाया गया, जो ग्राहकों को खुश और कमाई को बढ़ाना चाहते हैं।',
+      items: [
+        { title: 'AI कॉल असिस्टेंट', description: 'हमारा AI 24/7 आपका फोन उठाता है, ऑर्डर लेता है और डैशबोर्ड पर सारांश भेजता है।' },
+        { title: 'QR टेबल ऑर्डरिंग', description: 'ग्राहक टेबल पर QR स्कैन करके सीधे ऑर्डर करते हैं — कोई ऐप डाउनलोड नहीं।' },
+        { title: 'मसाला और कस्टम विकल्प', description: 'ग्राहक मेनू से ही मसाले का स्तर, एक्स्ट्रा और पसंद चुन सकते हैं।' },
+        { title: 'वेटर के बिना दोबारा ऑर्डर', description: 'एक टैप में पिछला आइटम दोबारा ऑर्डर करें — वेटर की ज़रूरत नहीं।' },
+        { title: 'टैपेबल मेनू सेक्शन', description: 'स्टार्टर, मेन कोर्स, ड्रिंक्स, डेज़र्ट — सब तुरंत, स्मार्ट कैटेगरी में।' },
+        { title: 'लाइव डिश उपलब्धता', description: 'किसी भी व्यंजन को रियल टाइम में चालू/बंद करें। अब और "माफ़ करें, उपलब्ध नहीं" नहीं।' },
+        { title: 'इंतज़ार में गेम्स', description: 'ऑर्डर तैयार होने के दौरान ग्राहकों को खुश और व्यस्त रखें।' },
+        { title: 'आसान भुगतान', description: 'टेबल पर ही बिल और पेमेंट। बिल बाँटें, टिप दें, हो गया।' },
+      ],
+    },
+    howItWorks: {
+      tag: 'कैसे काम करता है',
+      heading: 'स्कैन से संतुष्टि तक',
+      sub: 'सात आसान कदम — ग्राहक के बैठने से लेकर खुश होकर जाने तक।',
+      kitchenNote: 'किचन स्क्रीन ऐड-ऑन — उन रसोइयों के लिए जो इसे चाहते हैं।',
+      steps: [
+        { label: 'ग्राहक टेबल पर QR कोड स्कैन करता है' },
+        { label: 'ग्राहक मेनू देखता है, मसाला चुनता है और ऑर्डर देता है' },
+        { label: 'रिसेप्शन को टेबल नंबर के साथ तुरंत ऑर्डर मिलता है' },
+        { label: 'रिसेप्शन स्टाफ को बताता है, स्टाफ शेफ को, शेफ पकाता है' },
+        { label: 'स्टाफ टेबल पर खाना परोसता है' },
+        { label: 'ग्राहक दोबारा ऑर्डर के लिए फिर स्कैन करता है — वेटर की ज़रूरत नहीं' },
+        { label: 'ग्राहक UPI, कार्ड या नकद से भुगतान करता है' },
+      ],
+    },
+    forOwners: {
+      tag: 'मालिकों के लिए',
+      heading: 'आपका रेस्टोरेंट,',
+      headingAccent: 'पूरी तरह आपके नियंत्रण में।',
+      sub: 'स्मार्ट और मुनाफेदार रेस्टोरेंट चलाने के लिए सब कुछ — आपकी उँगलियों पर।',
+      bullets: [
+        'सभी टेबल ऑर्डर दिखाने वाला लाइव डैशबोर्ड',
+        'AI कॉल सारांश: किसने कॉल किया, क्या चाहिए था, क्या हुआ',
+        'राजस्व रिपोर्ट, पीक आवर, टॉप व्यंजन',
+      ],
+    },
+    pilot: {
+      tag: 'निःशुल्क पायलट',
+      heading: 'शुरू करें अपना',
+      headingAccent: 'निःशुल्क 1 महीने का पायलट',
+      headingEnd: 'आज।',
+      sub: 'कोई क्रेडिट कार्ड नहीं। कोई सेटअप शुल्क नहीं। 30 दिन के लिए पूरी सुविधाएँ। पसंद आए तो आगे बढ़ें, नहीं तो कोई सवाल नहीं।',
+      badges: [
+        { label: '30 मिनट में सेटअप' },
+        { label: 'कोई बंधन नहीं' },
+        { label: 'समर्पित ऑनबोर्डिंग सहायता' },
+      ],
+      formTitle: 'डेमो बुक करें',
+      formSub: 'हमारी टीम 24 घंटे में संपर्क करेगी।',
+      fields: {
+        name: { label: 'आपका नाम', placeholder: 'रवि शर्मा' },
+        restaurant: { label: 'रेस्टोरेंट का नाम', placeholder: 'स्पाइस गार्डन' },
+        phone: { label: 'फोन नंबर', placeholder: '98765 43210' },
+        city: { label: 'शहर (वैकल्पिक)', placeholder: 'जयपुर' },
+      },
+      submit: 'मेरा निःशुल्क डेमो बुक करें →',
+      whatsapp: 'WhatsApp पर बात करें',
+      successTitle: '24 घंटे में हम आपसे संपर्क करेंगे!',
+      successSub: 'अपना फोन देखें — हमारी टीम काम पर है।',
+      errors: {
+        name: 'नाम आवश्यक है।',
+        restaurant: 'रेस्टोरेंट का नाम आवश्यक है।',
+        phone: 'वैध 10-अंकीय भारतीय मोबाइल नंबर दर्ज करें।',
+      },
+    },
+    footer: {
+      tagline: 'रेस्टोरेंट और कैफे के लिए QR टेबल ऑर्डरिंग + AI कॉल असिस्टेंट।',
+      product: 'उत्पाद',
+      contact: 'संपर्क',
+      whatsapp: 'WhatsApp पर बात करें',
+      copyright: '© 2026 TableTap. सर्वाधिकार सुरक्षित।',
+      madeWith: 'भारतीय रेस्टोरेंट उद्योग के लिए निर्मित',
+    },
+  },
+}

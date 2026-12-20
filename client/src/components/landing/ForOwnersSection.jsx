@@ -1,0 +1,190 @@
+import React from 'react'
+import { motion } from 'framer-motion'
+import { Bot } from 'lucide-react'
+import { useLang } from '../../context/LangContext'
+
+const tables = [
+  { num: 1, status: 'Occupied' },
+  { num: 2, status: 'Free' },
+  { num: 3, status: 'Ordering' },
+  { num: 4, status: 'Occupied' },
+  { num: 5, status: 'Free' },
+  { num: 6, status: 'Ordering' },
+  { num: 7, status: 'Occupied' },
+  { num: 8, status: 'Free' },
+]
+
+const statusColors = {
+  Occupied: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+  Free: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+  Ordering: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+}
+
+const statusDots = {
+  Occupied: 'bg-orange-400',
+  Free: 'bg-emerald-400',
+  Ordering: 'bg-blue-400',
+}
+
+const CheckIcon = () => (
+  <svg
+    className="w-5 h-5 text-orange-400 shrink-0 mt-0.5"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2.5}
+    aria-hidden="true"
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+  </svg>
+)
+
+const stats = [
+  { label: 'Orders Today', value: '142' },
+  { label: 'Revenue', value: '₹28,400' },
+  { label: 'Missed Calls Handled', value: '23' },
+]
+
+export default function ForOwnersSection() {
+  const { t } = useLang()
+  const c = t.forOwners
+
+  return (
+    <section
+      id="for-owners"
+      className="relative py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden"
+      style={{ scrollMarginTop: '64px' }}
+    >
+      {/* Background glow */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute top-1/2 -translate-y-1/2 left-0 w-[500px] h-[500px] bg-orange-600/5 blur-[120px] rounded-full" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          {/* Left: text content */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+          >
+            <span className="inline-block text-orange-400 text-sm font-semibold tracking-widest uppercase mb-4">
+              {c.tag}
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
+              {c.heading}{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">
+                {c.headingAccent}
+              </span>
+            </h2>
+            <p className="text-white/60 text-lg mb-8 leading-relaxed">
+              {c.sub}
+            </p>
+
+            <ul className="flex flex-col gap-4">
+              {c.bullets.map((text, i) => (
+                <motion.li
+                  key={i}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.5, delay: i * 0.12, ease: 'easeOut' }}
+                  className="flex items-start gap-3"
+                >
+                  <CheckIcon />
+                  <span className="text-white/80 text-base">{text}</span>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+
+          {/* Right: dashboard mock */}
+          <motion.div
+            initial={{ opacity: 0, x: 60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.1 }}
+          >
+            <div className="relative">
+              {/* Glow behind card */}
+              <div className="absolute inset-0 bg-orange-500/10 blur-3xl rounded-3xl scale-95" aria-hidden="true" />
+
+              {/* Dashboard card */}
+              <div className="relative bg-[#111111] border border-white/8 rounded-2xl p-6 shadow-2xl">
+                {/* Card header */}
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-white font-semibold text-sm">TableTap Dashboard</p>
+                      <span className="text-[10px] text-white/40 border border-white/10 rounded px-1.5 py-0.5 tracking-wide">
+                        Sample data
+                      </span>
+                    </div>
+                    <p className="text-white/40 text-xs mt-0.5">Live — Today</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-emerald-400 text-xs font-medium">Live</span>
+                  </div>
+                </div>
+
+                {/* Stats row */}
+                <div className="grid grid-cols-3 gap-3 mb-5">
+                  {stats.map((s) => (
+                    <div
+                      key={s.label}
+                      className="bg-white/5 border border-white/5 rounded-xl p-3 text-center"
+                    >
+                      <p className="text-orange-300 font-bold text-lg leading-none">{s.value}</p>
+                      <p className="text-white/40 text-[10px] mt-1 leading-tight">{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Table grid */}
+                <div className="mb-5">
+                  <p className="text-white/50 text-xs font-semibold uppercase tracking-wider mb-2">
+                    Tables
+                  </p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {tables.map((t) => (
+                      <div
+                        key={t.num}
+                        className={`flex flex-col items-center justify-center rounded-lg border px-2 py-2 text-center ${statusColors[t.status]}`}
+                      >
+                        <span className="text-white/60 text-[10px] font-medium">T{t.num}</span>
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <span className={`w-1.5 h-1.5 rounded-full ${statusDots[t.status]}`} />
+                          <span className="text-[9px] font-semibold">{t.status}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* AI summary */}
+                <div className="bg-gradient-to-br from-orange-500/10 to-amber-500/5 border border-orange-500/20 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Bot className="w-4 h-4 text-orange-400 shrink-0" aria-hidden="true" />
+                    <span className="text-orange-300 text-xs font-bold uppercase tracking-widest">
+                      AI Summary
+                    </span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">
+                    AI handled{' '}
+                    <span className="text-orange-300 font-semibold">23 calls</span> today.
+                    Top request:{' '}
+                    <span className="text-white font-semibold">Butter Chicken</span>.
+                    Suggested follow-up:{' '}
+                    <span className="text-amber-300 font-semibold">4 customers</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  )
+}

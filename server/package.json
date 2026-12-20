@@ -1,0 +1,42 @@
+{
+  "name": "tabletap-server",
+  "version": "1.0.0",
+  "description": "TableTap Backend API",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "preflight": "node src/scripts/preflightProd.js",
+    "prod:setup": "node src/scripts/syncIndexes.js && node src/scripts/seedSuperadmin.js",
+    "seed:superadmin": "node src/scripts/seedSuperadmin.js",
+    "seed:demo": "node src/scripts/seedDemo.js",
+    "migrate:qr-tokens": "node src/scripts/migrateQrTokens.js",
+    "reset-superadmin-password": "node src/scripts/resetSuperadminPassword.js",
+    "sync-indexes": "node src/scripts/syncIndexes.js",
+    "smoke": "node src/scripts/smokeTest.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.9.2",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5",
+    "socket.io": "^4.8.4",
+    "tabletap": "file:.."
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.3.0",
+    "nodemon": "^3.1.9",
+    "socket.io-client": "^4.8.4"
+  }
+}

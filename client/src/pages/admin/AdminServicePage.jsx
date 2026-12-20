@@ -474,8 +474,8 @@ export default function AdminServicePage() {
                         )}
                       </div>
 
-                      {/* Order items summary with dish thumbnails & structured details */}
-                      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2">
+                      {/* Order items summary with dish thumbnails & simple details */}
+                      <div className="divide-y divide-slate-100">
                         {ord.items.map((it, idx) => (
                           <OrderItemCardRow
                             key={idx}

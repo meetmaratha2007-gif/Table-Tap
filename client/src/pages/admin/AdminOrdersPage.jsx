@@ -9,7 +9,6 @@ import {
   Loader2,
   X,
   CheckCircle2,
-  StickyNote,
 } from 'lucide-react'
 import api, { getTodayStartIso } from '../../services/api'
 import { useSocket } from '../../context/SocketContext'
@@ -438,23 +437,20 @@ export default function AdminOrdersPage() {
                         }`}
                       >
                         {/* Top Title + Metadata Row */}
-                        <div className="pb-3 border-b border-slate-100 space-y-1.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-white font-extrabold text-[11px] tabular-nums shrink-0">
-                                #{ord.orderNumber}
-                              </span>
+                        <div className="pb-3 border-b border-slate-100 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <div className="flex items-baseline gap-2 min-w-0">
                               <h4 className="font-bold text-sm text-slate-900 tracking-tight truncate">
-                                Table {formatTableNum(ord.tableNumber)}
+                                Order #{ord.orderNumber} • Table {formatTableNum(ord.tableNumber)}
                               </h4>
                               {ord.isReorder && (
-                                <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded uppercase shrink-0">
+                                <span className="text-[10px] font-bold text-orange-600 uppercase shrink-0">
                                   Reorder
                                 </span>
                               )}
                             </div>
 
-                            <span className="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 font-extrabold text-[11px] tabular-nums shrink-0">
+                            <span className="text-xs font-bold text-slate-900 tabular-nums shrink-0">
                               ₹{calcOrderTotal(ord)}
                             </span>
                           </div>
@@ -496,9 +492,9 @@ export default function AdminOrdersPage() {
                           </div>
                         </div>
 
-                        {/* Professional Item Rows with Thumbnails & Structured Option Pills */}
-                        <div className="py-3 space-y-2.5">
-                          <div className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/55 px-2.5 py-2">
+                        {/* Clean Item Rows with Thumbnails & Simple Details */}
+                        <div className="py-2.5 space-y-2">
+                          <div className="divide-y divide-slate-100">
                             {ord.items.map((it, idx) => (
                               <OrderItemCardRow
                                 key={idx}
@@ -509,12 +505,10 @@ export default function AdminOrdersPage() {
                           </div>
 
                           {ord.note && (
-                            <div className="flex items-start gap-2 text-[11px] text-amber-900 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-2">
-                              <StickyNote className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                              <div className="min-w-0 leading-snug">
-                                <span className="font-bold">Kitchen Note:</span> {ord.note}
-                              </div>
-                            </div>
+                            <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-snug">
+                              <span className="font-semibold text-amber-700">Kitchen Note:</span>{' '}
+                              {ord.note}
+                            </p>
                           )}
                         </div>
 
@@ -617,12 +611,9 @@ export default function AdminOrdersPage() {
             </div>
 
             {viewingOrder.note && (
-              <div className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                <StickyNote className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">Kitchen Note:</span> {viewingOrder.note}
-                </div>
-              </div>
+              <p className="text-xs text-slate-700 pt-2 border-t border-slate-100">
+                <span className="font-bold text-amber-700">Kitchen Note:</span> {viewingOrder.note}
+              </p>
             )}
 
             <div className="flex items-center justify-between gap-2 pt-2">

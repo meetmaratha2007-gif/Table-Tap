@@ -485,7 +485,7 @@ export default function AdminLayout() {
         />
       </div>
 
-      <div className="admin-shell-row flex flex-1 min-h-0 relative overflow-hidden z-10">
+      <div className="admin-shell-row flex flex-1 min-h-0 relative overflow-hidden">
         {/* Desktop & Tablet Glass Sidebar */}
         <aside
           className={`hidden md:flex flex-col min-h-0 transition-all duration-300 ease-in-out shrink-0 z-30 relative overflow-hidden ${
@@ -766,9 +766,9 @@ export default function AdminLayout() {
             </div>
           </header>
 
-          {/* Page Body with Route Change Animation */}
+          {/* Page Body */}
           <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
-            <div key={location.pathname} className="animate-fade-in-up duration-200 max-w-7xl mx-auto">
+            <div key={location.pathname} className="animate-fade-in max-w-7xl mx-auto">
               <Outlet />
             </div>
           </main>

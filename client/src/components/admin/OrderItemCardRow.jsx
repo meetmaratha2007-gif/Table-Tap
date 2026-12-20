@@ -132,22 +132,35 @@ export default function OrderItemCardRow({
           </div>
         </div>
 
-        {detailParts.length > 0 && (
-          <p className="text-[11px] text-slate-500 leading-snug">
-            {detailParts.join(' · ')}
-          </p>
-        )}
+        {(detailParts.length > 0 || allergyText || item?.notes) && (
+          <ul className="space-y-1 pt-0.5">
+            {detailParts.length > 0 && (
+              <li className="flex items-start gap-1.5 text-[11px] text-slate-500 leading-snug">
+                <span className="mt-1.5 w-1 h-1 rounded-full bg-slate-400 shrink-0" />
+                <span className="underline decoration-slate-300 underline-offset-[3px]">
+                  {detailParts.join(' · ')}
+                </span>
+              </li>
+            )}
 
-        {allergyText && (
-          <p className="text-[11px] font-semibold text-rose-600 leading-snug">
-            Allergy: {allergyText}
-          </p>
-        )}
+            {allergyText && (
+              <li className="flex items-start gap-1.5 text-[11px] font-semibold text-rose-600 leading-snug">
+                <span className="mt-1.5 w-1 h-1 rounded-full bg-rose-500 shrink-0" />
+                <span className="underline decoration-rose-300 underline-offset-[3px]">
+                  Allergy: {allergyText}
+                </span>
+              </li>
+            )}
 
-        {item?.notes && (
-          <p className="text-[11px] text-amber-700 leading-snug">
-            Note: {item.notes}
-          </p>
+            {item?.notes && (
+              <li className="flex items-start gap-1.5 text-[11px] text-amber-700 leading-snug">
+                <span className="mt-1.5 w-1 h-1 rounded-full bg-amber-500 shrink-0" />
+                <span className="underline decoration-amber-300 underline-offset-[3px]">
+                  Note: {item.notes}
+                </span>
+              </li>
+            )}
+          </ul>
         )}
       </div>
     </div>

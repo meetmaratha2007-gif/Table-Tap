@@ -505,9 +505,13 @@ export default function AdminOrdersPage() {
                           </div>
 
                           {ord.note && (
-                            <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-snug">
-                              <span className="font-semibold text-amber-700">Kitchen Note:</span>{' '}
-                              {ord.note}
+                            <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-700 leading-snug">
+                              <span className="font-semibold text-amber-700 underline decoration-amber-500/75 underline-offset-[3px]">
+                                Kitchen Note:
+                              </span>{' '}
+                              <span className="underline decoration-slate-400 underline-offset-[3px]">
+                                {ord.note}
+                              </span>
                             </p>
                           )}
                         </div>
@@ -612,7 +616,12 @@ export default function AdminOrdersPage() {
 
             {viewingOrder.note && (
               <p className="text-xs text-slate-700 pt-2 border-t border-slate-100">
-                <span className="font-bold text-amber-700">Kitchen Note:</span> {viewingOrder.note}
+                <span className="font-bold text-amber-700 underline decoration-amber-500/75 underline-offset-[3px]">
+                  Kitchen Note:
+                </span>{' '}
+                <span className="underline decoration-slate-400 underline-offset-[3px]">
+                  {viewingOrder.note}
+                </span>
               </p>
             )}
 

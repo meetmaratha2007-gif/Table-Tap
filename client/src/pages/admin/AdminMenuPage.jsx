@@ -49,6 +49,84 @@ const resolveImageUrl = (imgObj, fallbackUrl) => {
   return resolveAssetUrl(url)
 }
 
+function InlineQuickCategory({ hasCategories, onCreated, toastError }) {
+  const [open, setOpen] = useState(!hasCategories)
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!hasCategories) {
+      setOpen(true)
+    }
+  }, [hasCategories])
+
+  const handleQuickCreate = async () => {
+    const trimmed = name.trim()
+    if (!trimmed || saving) return
+    setSaving(true)
+    try {
+      const res = await api.post('/api/categories', { name: trimmed, isActive: true })
+      const created = res.data?.category || res.data?.data
+      if (created?._id) {
+        onCreated(created)
+        setName('')
+        setOpen(false)
+      }
+    } catch (err) {
+      toastError?.(err.message || 'Failed to create category')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-slate-500">
+          {!hasCategories
+            ? 'No categories found — create your first category below:'
+            : 'Need another section for this dish?'}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          className="text-xs font-bold text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 cursor-pointer shrink-0"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>{open ? 'Hide' : 'New Category'}</span>
+        </button>
+      </div>
+
+      {open && (
+        <div className="p-2.5 rounded-xl bg-orange-50/70 border border-orange-200/80 flex items-center gap-2">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                handleQuickCreate()
+              }
+            }}
+            placeholder="e.g. Beverages, Starters, Pizza"
+            disabled={saving}
+            className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+          />
+          <button
+            type="button"
+            onClick={handleQuickCreate}
+            disabled={saving || !name.trim()}
+            className="h-9 px-3.5 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold transition cursor-pointer shrink-0"
+          >
+            {saving ? 'Adding...' : 'Add'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function AdminMenuPage() {
   const { user } = useAuth()
   const { subscribe } = useSocket()
@@ -583,7 +661,7 @@ export default function AdminMenuPage() {
           Digital Menu
         </h2>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
@@ -591,6 +669,15 @@ export default function AdminMenuPage() {
           >
             <Eye className="w-3.5 h-3.5 text-slate-500" />
             <span>Preview Menu</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openAddCategory}
+            className="h-9 px-3.5 rounded-xl bg-white hover:bg-orange-50 border border-orange-200 text-orange-600 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Category</span>
           </button>
 
           <button
@@ -658,11 +745,11 @@ export default function AdminMenuPage() {
         <button
           type="button"
           onClick={openAddCategory}
-          className="pb-3 text-xs font-semibold text-slate-400 hover:text-orange-600 inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+          className="pb-3 text-xs font-bold text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
           title="Add Category"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Category</span>
+          <span>Add Category</span>
         </button>
       </div>
 
@@ -675,13 +762,23 @@ export default function AdminMenuPage() {
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-card">
-          <EmptyState
-            icon={Layers}
-            title="No items in this category"
-            description="Create delicious menu items with photos, descriptions and customizable options."
-            actionLabel="Add Item"
-            onAction={openAddItem}
-          />
+          {categories.length === 0 ? (
+            <EmptyState
+              icon={Layers}
+              title="First, create a menu category"
+              description="Categories organize your menu (e.g. Beverages, Starters, Main Course). Add a category first, then add dishes inside it."
+              actionLabel="Add Category"
+              onAction={openAddCategory}
+            />
+          ) : (
+            <EmptyState
+              icon={Layers}
+              title="No items in this category"
+              description="Create delicious menu items with photos, descriptions and customizable options."
+              actionLabel="Add Item"
+              onAction={openAddItem}
+            />
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -853,16 +950,38 @@ export default function AdminMenuPage() {
               }}
               placeholder="e.g. पनीर बटर मसाला"
             />
-            <Select
-              label="Category"
-              required
-              value={itemFormData.categoryId}
-              onChange={(e) => {
-                setItemFormData({ ...itemFormData, categoryId: e.target.value })
-                setIsDirty(true)
-              }}
-              options={categories.map((c) => ({ label: c.name, value: c._id }))}
-            />
+            <div className="space-y-2">
+              <Select
+                label="Category"
+                required
+                value={itemFormData.categoryId}
+                onChange={(e) => {
+                  setItemFormData({ ...itemFormData, categoryId: e.target.value })
+                  setItemError('')
+                  setIsDirty(true)
+                }}
+                options={
+                  categories.length > 0
+                    ? [
+                        { label: '-- Select Category --', value: '' },
+                        ...categories.map((c) => ({ label: c.name, value: c._id })),
+                      ]
+                    : [{ label: 'No categories yet — create one below', value: '' }]
+                }
+              />
+
+              <InlineQuickCategory
+                hasCategories={categories.length > 0}
+                toastError={toastError}
+                onCreated={(newCat) => {
+                  setCategories((prev) => [...prev, newCat])
+                  setItemFormData((prev) => ({ ...prev, categoryId: newCat._id }))
+                  setItemError('')
+                  setIsDirty(true)
+                  toastSuccess(`Category "${newCat.name}" created and selected!`)
+                }}
+              />
+            </div>
             <Textarea
               label="Description"
               rows={3}

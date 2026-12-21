@@ -1,5 +1,5 @@
-import React, { useState, useRef, useMemo } from 'react'
-import { motion } from 'framer-motion'
+import React, { useState, useRef, useMemo, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   Play,
   Pause,
@@ -7,46 +7,168 @@ import {
   VolumeX,
   QrCode,
   ChefHat,
-  BellRing,
-  Sparkles,
+  FileSpreadsheet,
   ArrowRight,
+  BellRing,
+  CheckCircle2,
+  Sparkles,
 } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 import { DEMO_VIDEOS, parseVideoSource } from '../../config/demoVideos'
 
-const HIGHLIGHTS = {
+const JOURNEY_STAGES = {
   en: [
     {
+      id: 'qr-menu',
+      step: '01',
+      tab: 'QR Scan & Order',
+      banner: '/landing/cafe-banner.webp',
+      tag: 'Table 02 · Live Menu',
+      headline: 'Guests scan, customize & order in 15 seconds',
+      sub: 'No app download. Full photo menu with spice level, sizes, add-ons & allergy tags.',
+      badge: 'Zero Wait Time',
       icon: QrCode,
-      title: 'Instant Table QR Menu',
-      desc: 'Guests scan and browse live dishes, photos, combos & offers without any app download.',
+      items: [
+        {
+          img: '/landing/veggie-burger.webp',
+          name: 'Veggie Cheese Burger',
+          meta: 'Medium Spice · No Cabbage',
+          price: '₹69',
+        },
+        {
+          img: '/landing/classic-cold-coffee.webp',
+          name: 'Classic Cold Coffee',
+          meta: 'Regular · + Chocolate · Avoid Nuts',
+          price: '₹79',
+        },
+      ],
     },
     {
-      icon: Sparkles,
-      title: 'Custom Spice, Size & Allergies',
-      desc: 'Every preference goes straight to the kitchen ticket cleanly — zero verbal confusion.',
-    },
-    {
+      id: 'kitchen-waiter',
+      step: '02',
+      tab: 'Kitchen & Waiter',
+      banner: '/landing/cafe-banner-2.webp',
+      tag: 'Order #1 · Kitchen Live',
+      headline: 'Instant sound alert reaches Kitchen & Waiter together',
+      sub: 'Zero verbal mistakes. Staff marks Preparing → Ready → Served in 1 tap.',
+      badge: 'Real-Time Bell',
       icon: ChefHat,
-      title: 'Live Kitchen & Waiter Sync',
-      desc: 'Real-time sound alerts, dish status updates, table bell requests, and Google Sheet sync.',
+      items: [
+        {
+          img: '/landing/paneer-butter-masala.webp',
+          name: 'Paneer Butter Masala',
+          meta: 'Full Plate · Mild Spice · Preparing',
+          price: 'Table 02',
+        },
+        {
+          img: '/landing/classic-cold-coffee.webp',
+          name: 'Waiter Call — Table 02',
+          meta: 'Alert ringing until attended',
+          price: 'Live Bell',
+        },
+      ],
+    },
+    {
+      id: 'billing-sheets',
+      step: '03',
+      tab: 'Bill & Sheet Sync',
+      banner: '/landing/cafe-banner-3.webp',
+      tag: 'Auto Sync · Reports',
+      headline: 'UPI / Card / Cash bill + auto Google Sheet backup',
+      sub: 'Discount coupons, GST, service charge & live payment split saved straight to your Sheet.',
+      badge: '1-Click CSV & Sheet',
+      icon: FileSpreadsheet,
+      items: [
+        {
+          img: '/landing/chocolate-brownie.webp',
+          name: 'Bill Settled · Table 02',
+          meta: 'UPI Paid · Coupon WELCOME20 Applied',
+          price: '₹236',
+        },
+        {
+          img: '/landing/cafe-banner-3.webp',
+          name: 'Google Sheets Synced',
+          meta: 'Orders & Payments tabs updated live',
+          price: 'Saved ✓',
+        },
+      ],
     },
   ],
   hi: [
     {
+      id: 'qr-menu',
+      step: '01',
+      tab: 'QR स्कैन और ऑर्डर',
+      banner: '/landing/cafe-banner.webp',
+      tag: 'टेबल 02 · लाइव मेन्यू',
+      headline: '15 सेकंड में ग्राहक खुद स्कैन कर ऑर्डर भेजें',
+      sub: 'बिना किसी ऐप के — डिश की फोटो, तीखापन, साइज और एलर्जी चॉइस सीधे मोबाइल पर।',
+      badge: 'जीरो वेट टाइम',
       icon: QrCode,
-      title: 'तुरंत टेबल QR मेनू',
-      desc: 'बिना किसी ऐप के ग्राहक तुरंत मेन्यू, फोटो, डील और ऑफर्स देख सकते हैं।',
+      items: [
+        {
+          img: '/landing/veggie-burger.webp',
+          name: 'वेज चीज़ बर्गर',
+          meta: 'मीडियम स्पाइस · नो कैबेज',
+          price: '₹69',
+        },
+        {
+          img: '/landing/classic-cold-coffee.webp',
+          name: 'क्लासिक कोल्ड कॉफी',
+          meta: 'रेगुलर · + चॉकलेट · Avoid Nuts',
+          price: '₹79',
+        },
+      ],
     },
     {
-      icon: Sparkles,
-      title: 'तीखापन, साइज और एलर्जी चॉइस',
-      desc: 'हर कस्टमाइजेशन साफ-साफ किचन टिकट पर दिखता है — गलत ऑर्डर की कोई गुंजाइश नहीं।',
-    },
-    {
+      id: 'kitchen-waiter',
+      step: '02',
+      tab: 'किचन और वेटर अलर्ट',
+      banner: '/landing/cafe-banner-2.webp',
+      tag: 'ऑर्डर #1 · किचन लाइव',
+      headline: 'किचन और वेटर के पास तुरंत साउंड अलर्ट',
+      sub: 'बोलकर बताने की गलती खत्म — 1 टैप में Preparing → Ready → Served अपडेट करें।',
+      badge: 'रियल-टाइम बेल',
       icon: BellRing,
-      title: 'लाइव किचन, वेटर और बिलिंग सिंक',
-      desc: 'तुरंत साउंड अलर्ट, वेटर कॉल, बिलिंग और गूगल शीट में ऑटो सेव।',
+      items: [
+        {
+          img: '/landing/paneer-butter-masala.webp',
+          name: 'पनीर बटर मसाला',
+          meta: 'फुल प्लेट · हल्का तीखा · बन रहा है',
+          price: 'टेबल 02',
+        },
+        {
+          img: '/landing/classic-cold-coffee.webp',
+          name: 'वेटर कॉल — टेबल 02',
+          meta: 'अटेंड करने तक लगातार अलर्ट साउंड',
+          price: 'लाइव कॉल',
+        },
+      ],
+    },
+    {
+      id: 'billing-sheets',
+      step: '03',
+      tab: 'बिल और गूगल शीट',
+      banner: '/landing/cafe-banner-3.webp',
+      tag: 'ऑटो सिंक · रिपोर्ट',
+      headline: 'UPI / Card / Cash बिलिंग और गूगल शीट में ऑटो सेव',
+      sub: 'डिस्काउंट कूपन, GST, सर्विस चार्ज और हर पेमेंट सीधे आपकी Google Sheet में।',
+      badge: 'ऑटो बैकअप',
+      icon: FileSpreadsheet,
+      items: [
+        {
+          img: '/landing/chocolate-brownie.webp',
+          name: 'बिल पेड · टेबल 02',
+          meta: 'UPI पेमेंट · कूपन WELCOME20 लागू',
+          price: '₹236',
+        },
+        {
+          img: '/landing/cafe-banner-3.webp',
+          name: 'Google Sheet सिंक हो गया',
+          meta: 'Orders और Payments टैब तुरंत अपडेट',
+          price: 'सेव ✓',
+        },
+      ],
     },
   ],
 }
@@ -71,7 +193,6 @@ function OrnateGoldCrest({ flip = false }) {
         </linearGradient>
       </defs>
 
-      {/* Center Crown Heart / Lotus Crest */}
       <path
         d="M210 18 C203 7, 188 10, 192 25 C195 34, 206 42, 210 49 C214 42, 225 34, 228 25 C232 10, 217 7, 210 18 Z"
         stroke="url(#tabletapGoldGrad)"
@@ -82,7 +203,6 @@ function OrnateGoldCrest({ flip = false }) {
       />
       <circle cx="210" cy="59" r="3.2" fill="url(#tabletapGoldGrad)" />
 
-      {/* Inner Symmetrical Swirls (Left & Right) */}
       <path
         d="M201 66 C188 66, 182 54, 188 43 C194 33, 204 42, 198 51 C194 57, 182 56, 174 44 C166 32, 152 30, 146 42 C140 54, 152 67, 166 64 C174 62, 176 55, 170 52"
         stroke="url(#tabletapGoldGrad)"
@@ -96,7 +216,6 @@ function OrnateGoldCrest({ flip = false }) {
         strokeLinecap="round"
       />
 
-      {/* Secondary Outer Flourish Vines */}
       <path
         d="M174 68 C154 74, 134 64, 118 53 C100 41, 80 44, 70 57 C62 68, 72 80, 86 76 C96 73, 96 63, 88 60"
         stroke="url(#tabletapGoldGrad)"
@@ -110,7 +229,6 @@ function OrnateGoldCrest({ flip = false }) {
         strokeLinecap="round"
       />
 
-      {/* Outer Trailing Scrolls */}
       <path
         d="M116 70 C90 79, 58 76, 36 62 C20 52, 10 66, 22 79 C32 89, 48 84, 46 72"
         stroke="url(#tabletapGoldGrad)"
@@ -124,7 +242,6 @@ function OrnateGoldCrest({ flip = false }) {
         strokeLinecap="round"
       />
 
-      {/* Accent Leaves & Dots */}
       <path
         d="M196 34 C190 26, 182 22, 174 22 C178 29, 185 33, 193 36"
         fill="url(#tabletapGoldGrad)"
@@ -151,7 +268,25 @@ export default function VideoShowcaseSection() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [frameTilt, setFrameTilt] = useState({ rx: 0, ry: 0 })
+
+  // Interactive 3D Product Journey Stage
+  const [stageIdx, setStageIdx] = useState(0)
+  const [stagePaused, setStagePaused] = useState(false)
+  const [stageTilt, setStageTilt] = useState({ rx: 0, ry: 0 })
+
   const videoRef = useRef(null)
+
+  const stages = JOURNEY_STAGES[lang === 'hi' ? 'hi' : 'en']
+  const currentStage = stages[stageIdx % stages.length]
+  const StageIcon = currentStage.icon
+
+  useEffect(() => {
+    if (stagePaused) return undefined
+    const timer = setInterval(() => {
+      setStageIdx((prev) => (prev + 1) % stages.length)
+    }, 4500)
+    return () => clearInterval(timer)
+  }, [stagePaused, stages.length])
 
   const handleFrameMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -160,13 +295,15 @@ export default function VideoShowcaseSection() {
     setFrameTilt({ rx: -ny * 10, ry: nx * 12 })
   }
 
-  const handleFrameMouseLeave = () => {
-    setFrameTilt({ rx: 0, ry: 0 })
+  const handleStageMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    setStageTilt({ rx: -ny * 7, ry: nx * 8 })
   }
 
   const activeVideo = DEMO_VIDEOS[activeIndex] || DEMO_VIDEOS[0]
   const resolved = useMemo(() => parseVideoSource(activeVideo?.url), [activeVideo?.url])
-  const highlights = HIGHLIGHTS[lang === 'hi' ? 'hi' : 'en']
 
   const handlePlayWithSound = () => {
     const vid = videoRef.current
@@ -176,7 +313,6 @@ export default function VideoShowcaseSection() {
     setIsMuted(false)
     if (vid.paused) {
       vid.play().catch(() => {
-        // Fallback if browser blocks unmuted programmatic play
         vid.muted = true
         setIsMuted(true)
         vid.play().catch(() => {})
@@ -219,15 +355,15 @@ export default function VideoShowcaseSection() {
 
       <div className="relative max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* ── Left Column: Explanation, Highlights & Video Switcher ── */}
+          {/* ── Left Column: Heading + Interactive 3D Product Journey with Real Photos ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="lg:col-span-7 space-y-7"
+            className="lg:col-span-7 space-y-6"
           >
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/12 border border-orange-500/30 text-orange-400 text-xs font-bold tracking-widest uppercase">
                 <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
                 {lang === 'hi' ? activeVideo.badgeHi : activeVideo.badge}
@@ -256,31 +392,142 @@ export default function VideoShowcaseSection() {
               </p>
             </div>
 
-            {/* Key Walkthrough Highlights with 3D Hover Tilt */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5" style={{ perspective: '1000px' }}>
-              {highlights.map((item, i) => {
-                const Icon = item.icon
+            {/* Interactive 3-Stage Tab Selector */}
+            <div className="flex flex-wrap items-center gap-2">
+              {stages.map((st, idx) => {
+                const active = idx === stageIdx
+                const TabIcon = st.icon
                 return (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 20, rotateX: 16 }}
-                    whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                    whileHover={{ y: -5, rotateX: 6, rotateY: -5, scale: 1.02 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.45, delay: i * 0.08 }}
-                    style={{ transformStyle: 'preserve-3d' }}
-                    className="rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-orange-500/40 p-4 space-y-2 transition-colors shadow-lg shadow-black/40"
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      setStageIdx(idx)
+                      setStagePaused(true)
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-2 ${
+                      active
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-amber-300/60 shadow-lg shadow-orange-500/25'
+                        : 'bg-white/[0.04] text-white/65 border-white/10 hover:border-orange-500/35 hover:text-white'
+                    }`}
                   >
-                    <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <h3 className="font-display font-bold text-white text-sm leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-white/55 text-xs leading-relaxed">{item.desc}</p>
-                  </motion.div>
+                    <TabIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="tabular-nums opacity-80">{st.step}</span>
+                    <span>{st.tab}</span>
+                  </button>
                 )
               })}
+            </div>
+
+            {/* 3D Interactive Product Showcase Visual (Real Cafe & Dish Photos + Live Flow) */}
+            <div
+              style={{ perspective: '1200px' }}
+              onMouseEnter={() => setStagePaused(true)}
+              onMouseLeave={() => {
+                setStagePaused(false)
+                setStageTilt({ rx: 0, ry: 0 })
+              }}
+              onMouseMove={handleStageMouseMove}
+            >
+              <div
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: `rotateX(${stageTilt.rx}deg) rotateY(${stageTilt.ry}deg)`,
+                  transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="relative rounded-3xl overflow-hidden border border-amber-400/25 bg-[#120e0a] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentStage.id}
+                    initial={{ opacity: 0, rotateX: 12, scale: 0.98 }}
+                    animate={{ opacity: 1, rotateX: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotateX: -10, scale: 0.98 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative"
+                  >
+                    {/* Cafe Hero Backdrop Image Blended Seamlessly */}
+                    <div className="relative h-40 sm:h-44 overflow-hidden">
+                      <img
+                        src={currentStage.banner}
+                        alt={currentStage.tab}
+                        className="w-full h-full object-cover scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#120e0a] via-[#120e0a]/65 to-black/30" />
+
+                      {/* Top Live Pill + Step Tag */}
+                      <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <span>{currentStage.tag}</span>
+                        </span>
+
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold">
+                          <Sparkles className="w-3 h-3 text-amber-300" />
+                          <span>{currentStage.badge}</span>
+                        </span>
+                      </div>
+
+                      {/* Headline Inside Blended Hero Strip */}
+                      <div className="absolute bottom-3 left-4 right-4">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <StageIcon className="w-4 h-4 text-orange-400 shrink-0" />
+                          <h3 className="font-display font-bold text-white text-base sm:text-lg leading-snug">
+                            {currentStage.headline}
+                          </h3>
+                        </div>
+                        <p className="text-white/70 text-xs line-clamp-1">{currentStage.sub}</p>
+                      </div>
+                    </div>
+
+                    {/* Floating 3D Real Dish & Live Status Cards */}
+                    <div className="p-4 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {currentStage.items.map((item, idx) => (
+                        <motion.div
+                          key={item.name}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.35, delay: idx * 0.08 }}
+                          whileHover={{ y: -3, scale: 1.02 }}
+                          className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-amber-400/35 transition-all shadow-md"
+                        >
+                          <img
+                            src={item.img}
+                            alt={item.name}
+                            className="w-12 h-12 rounded-xl object-cover shrink-0 border border-white/15"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-white font-semibold text-xs truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-white/55 text-[11px] truncate mt-0.5">
+                              {item.meta}
+                            </p>
+                          </div>
+                          <span className="px-2 py-1 rounded-lg bg-orange-500/15 border border-orange-400/30 text-amber-300 font-bold text-[11px] tabular-nums shrink-0">
+                            {item.price}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </div>
+
+                    {/* Subtle Auto-Progress Bar */}
+                    <div className="px-4 pb-3 flex items-center justify-between text-[11px] text-white/45">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>
+                          {lang === 'hi'
+                            ? 'रेस्टोरेंट के असली फ्लो पर आधारित लाइव प्रीव्यू'
+                            : 'Live workflow preview of your cafe system'}
+                        </span>
+                      </span>
+                      <span className="tabular-nums font-semibold text-amber-300/80">
+                        {currentStage.step} / 0{stages.length}
+                      </span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Multi-Video Switcher (Automatically shown when 2+ videos are added) */}
@@ -361,7 +608,7 @@ export default function VideoShowcaseSection() {
           >
             <div
               onMouseMove={handleFrameMouseMove}
-              onMouseLeave={handleFrameMouseLeave}
+              onMouseLeave={() => setFrameTilt({ rx: 0, ry: 0 })}
               style={{
                 transformStyle: 'preserve-3d',
                 transform: `rotateX(${frameTilt.rx}deg) rotateY(${frameTilt.ry}deg)`,

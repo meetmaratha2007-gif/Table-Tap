@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Search,
   RefreshCw,
@@ -776,13 +777,13 @@ export default function AdminGuestsPage() {
         </>
       )}
 
-      {/* ── Admin Offer & Birthday Coupon Setup Modal ── */}
-      {isSetupOpen && (
+      {/* ── Admin Offer & Birthday Coupon Setup Modal (Portaled to body for mobile safety) ── */}
+      {isSetupOpen && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label="WhatsApp Offer and Birthday Setup"
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] h-[100dvh] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsSetupOpen(false)
           }}
@@ -941,7 +942,8 @@ export default function AdminGuestsPage() {
               </Button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

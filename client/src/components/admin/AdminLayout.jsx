@@ -55,6 +55,32 @@ export default function AdminLayout() {
   // Mobile "More" sheet
   const [showMobileMore, setShowMobileMore] = useState(false)
 
+  // Optional PWA "Add to Home Screen" install prompt
+  const [installPromptEvent, setInstallPromptEvent] = useState(null)
+
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault()
+      setInstallPromptEvent(e)
+    }
+    const onInstalled = () => setInstallPromptEvent(null)
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  const handleInstallApp = async () => {
+    if (!installPromptEvent) return
+    installPromptEvent.prompt()
+    try {
+      await installPromptEvent.userChoice
+    } catch {}
+    setInstallPromptEvent(null)
+  }
+
   // User menu dropdown
   const [showUserMenu, setShowUserMenu] = useState(false)
   const userMenuRef = useRef(null)
@@ -93,11 +119,24 @@ export default function AdminLayout() {
   })
   const isDark = theme === 'dark'
 
-  // Mirror dark mode class onto body so portaled Drawer/Modal/BottomSheet inherit theme
+  // Mirror dark mode class onto body (for portaled dialogs) + lock mobile app viewport + sync status-bar theme color
   useEffect(() => {
     document.body.classList.toggle('admin-dark', isDark)
+    document.documentElement.classList.add('admin-app-locked')
+    document.body.classList.add('admin-app-locked')
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]')
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isDark ? '#0f172a' : '#f5f4f0')
+    }
+
     return () => {
       document.body.classList.remove('admin-dark')
+      document.documentElement.classList.remove('admin-app-locked')
+      document.body.classList.remove('admin-app-locked')
+      if (themeMeta) {
+        themeMeta.setAttribute('content', '#0d0d0d')
+      }
     }
   }, [isDark])
 
@@ -460,7 +499,7 @@ export default function AdminLayout() {
 
   return (
     <div
-      className={`admin-shell-root h-screen h-[100dvh] overflow-hidden flex flex-col antialiased selection:bg-orange-100 selection:text-orange-900 transition-colors duration-300 relative ${
+      className={`admin-shell-root h-full md:h-screen h-[100dvh] w-full overflow-hidden flex flex-col antialiased selection:bg-orange-100 selection:text-orange-900 transition-colors duration-300 relative ${
         isDark
           ? 'admin-dark bg-[#090F1D] text-slate-100'
           : 'bg-[#F5F4F0] text-slate-900'
@@ -623,14 +662,14 @@ export default function AdminLayout() {
           </div>
         </aside>
 
-        {/* Main Content Area */}
-        <div className="admin-shell-col flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-          {/* Top Bar */}
+        {/* Main Content Area — Locked 3-row Native App Shell on Mobile */}
+        <div className="admin-shell-col flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          {/* Top App Bar */}
           <header
-            className={`h-16 backdrop-blur-xl border-b px-3.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20 transition-colors ${
+            className={`min-h-[58px] pt-[env(safe-area-inset-top)] md:pt-0 md:h-16 backdrop-blur-xl border-b px-3.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20 transition-colors ${
               isDark
-                ? 'bg-slate-900/70 border-white/10'
-                : 'bg-white/75 border-slate-200/70'
+                ? 'bg-slate-900/85 border-white/10'
+                : 'bg-white/90 border-slate-200/75'
             }`}
           >
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -778,12 +817,62 @@ export default function AdminLayout() {
             </div>
           </header>
 
-          {/* Page Body */}
-          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-6 lg:p-8">
+          {/* Page Body — ONLY this region scrolls inside the locked mobile app shell */}
+          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-3.5 sm:p-6 lg:p-8">
             <div key={location.pathname} className="animate-fade-in max-w-7xl mx-auto">
               <Outlet />
             </div>
           </main>
+
+          {/* Phone Bottom App Navigation Bar (shrink-0 real layout row — never overlaps content!) */}
+          <nav
+            aria-label="Mobile Navigation"
+            className={`md:hidden shrink-0 backdrop-blur-xl border-t z-30 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] transition-colors ${
+              isDark
+                ? 'bg-slate-900/95 border-white/10'
+                : 'bg-white/95 border-slate-200/80'
+            }`}
+          >
+            <div className="flex items-center justify-around">
+              {mobileNavItems.map((item) => {
+                const Icon = item.icon
+                const isActive = location.pathname === item.path
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none ${
+                      isActive
+                        ? 'text-orange-500 font-bold bg-orange-500/10'
+                        : isDark
+                        ? 'text-slate-400 hover:text-white font-medium'
+                        : 'text-slate-500 hover:text-slate-900 font-medium'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" />
+                    <span className="text-[10px] leading-none">{item.label}</span>
+                  </Link>
+                )
+              })}
+
+              {/* More Button */}
+              <button
+                type="button"
+                onClick={() => setShowMobileMore(true)}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none cursor-pointer ${
+                  showMobileMore || isOnMorePage
+                    ? 'text-orange-500 font-bold bg-orange-500/10'
+                    : isDark
+                    ? 'text-slate-400 hover:text-white font-medium'
+                    : 'text-slate-500 hover:text-slate-900 font-medium'
+                }`}
+                aria-label="More navigation items"
+              >
+                <MoreHorizontal className="w-5 h-5 shrink-0" />
+                <span className="text-[10px] leading-none">More</span>
+              </button>
+            </div>
+          </nav>
 
           {/* Floating Waiter Call Alert Banner (Rings until Attend is clicked) */}
           {activeWaiterAlerts.length > 0 && (
@@ -825,56 +914,6 @@ export default function AdminLayout() {
           )}
         </div>
       </div>
-
-      {/* Phone Bottom Navigation (max 5 items including 'More') */}
-      <nav
-        aria-label="Mobile Navigation"
-        className={`md:hidden fixed bottom-0 left-0 right-0 backdrop-blur-xl border-t z-40 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] transition-colors ${
-          isDark
-            ? 'bg-slate-900/90 border-white/10'
-            : 'bg-white/90 border-slate-200/80'
-        }`}
-      >
-        <div className="flex items-center justify-around">
-          {mobileNavItems.map((item) => {
-            const Icon = item.icon
-            const isActive = location.pathname === item.path
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none ${
-                  isActive
-                    ? 'text-orange-500 font-bold bg-orange-500/10'
-                    : isDark
-                    ? 'text-slate-400 hover:text-white font-medium'
-                    : 'text-slate-500 hover:text-slate-900 font-medium'
-                }`}
-              >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span className="text-[10px] leading-none">{item.label}</span>
-              </Link>
-            )
-          })}
-
-          {/* More Button */}
-          <button
-            type="button"
-            onClick={() => setShowMobileMore(true)}
-            className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none cursor-pointer ${
-              showMobileMore || isOnMorePage
-                ? 'text-orange-500 font-bold bg-orange-500/10'
-                : isDark
-                ? 'text-slate-400 hover:text-white font-medium'
-                : 'text-slate-500 hover:text-slate-900 font-medium'
-            }`}
-            aria-label="More navigation items"
-          >
-            <MoreHorizontal className="w-5 h-5 shrink-0" />
-            <span className="text-[10px] leading-none">More</span>
-          </button>
-        </div>
-      </nav>
 
       {/* Mobile "More" BottomSheet */}
       <BottomSheet
@@ -1010,12 +1049,56 @@ export default function AdminLayout() {
             </div>
           )}
 
-          {/* Account & Sign out */}
+          {/* Account, App Preferences & Sign out */}
           <div>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Personal
+              App & Account
             </p>
             <div className="space-y-2">
+              {/* Quick Preferences Row: Dark Mode + Order Chime */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition cursor-pointer"
+                >
+                  {isDark ? (
+                    <Sun className="w-4 h-4 text-amber-400 shrink-0" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                  <span className="text-xs font-semibold text-slate-800">
+                    {isDark ? 'Light Mode' : 'Dark Mode'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleSound}
+                  className="flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition cursor-pointer"
+                >
+                  {soundOn ? (
+                    <Volume2 className="w-4 h-4 text-orange-500 shrink-0" />
+                  ) : (
+                    <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
+                  )}
+                  <span className="text-xs font-semibold text-slate-800">
+                    {soundOn ? 'Sound On' : 'Sound Off'}
+                  </span>
+                </button>
+              </div>
+
+              {installPromptEvent && (
+                <button
+                  type="button"
+                  onClick={handleInstallApp}
+                  className="w-full flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-orange-300 bg-orange-50 text-orange-700 font-bold text-xs hover:bg-orange-100 transition cursor-pointer"
+                >
+                  <Compass className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span>Install TableTap App on Home Screen</span>
+                </button>
+              )}
+
               <Link
                 to="/admin/account"
                 onClick={() => setShowMobileMore(false)}

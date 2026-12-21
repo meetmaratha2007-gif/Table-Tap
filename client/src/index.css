@@ -609,13 +609,42 @@
   }
 }
 
-/* Mobile admin usability: stop iOS Safari auto-zoom on inputs < 16px */
+/* Mobile admin app-screen lock: removes rubber-band web bounce & horizontal drift */
 @media screen and (max-width: 767px) {
+  html.admin-app-locked,
+  body.admin-app-locked {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
   .admin-shell-root input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
   .admin-shell-root select,
   .admin-shell-root textarea {
     font-size: 16px;
   }
+}
+
+/* Native-app interaction feel across the admin shell */
+.admin-shell-root {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.admin-shell-main {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-shell-root button,
+.admin-shell-root a {
+  touch-action: manipulation;
 }
 
 /* Extend dark theme to BottomSheet/Modal/Drawer dialogs rendered outside <main> */

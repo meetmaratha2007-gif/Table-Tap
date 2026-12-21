@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Search, ArrowRight, Image as ImageIcon } from 'lucide-react'
 import { FoodMark } from '../ui/StatusPill'
 import { resolveImageUrl } from '../../utils/imageUrl'
@@ -76,17 +77,17 @@ export default function GuestMenuPreviewDrawer({
     selectedTableObj?.qrToken ? `?k=${encodeURIComponent(selectedTableObj.qrToken)}` : ''
   }`
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Guest Menu Preview"
-      className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex justify-end animate-fade-in"
+      className="fixed inset-0 z-[100] h-[100dvh] bg-slate-900/45 backdrop-blur-xs flex justify-end animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.()
       }}
     >
-      <div className="w-full max-w-[400px] bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 animate-slide-left">
+      <div className="w-full max-w-[400px] bg-white h-full max-h-[100dvh] min-h-0 shadow-2xl flex flex-col border-l border-slate-200 animate-slide-left">
         {/* Top Drawer Header */}
         <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
           <h3 className="text-base font-bold text-slate-900">Guest Menu Preview</h3>
@@ -256,6 +257,7 @@ export default function GuestMenuPreviewDrawer({
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

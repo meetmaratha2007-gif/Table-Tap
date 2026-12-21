@@ -1,0 +1,19 @@
+{
+  "name": "TableTap Admin",
+  "short_name": "TableTap",
+  "description": "Manage live cafe orders, tables, menu, billing, and reports from your phone.",
+  "start_url": "/admin/orders",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F4F0",
+  "theme_color": "#f97316",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

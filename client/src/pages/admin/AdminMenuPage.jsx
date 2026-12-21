@@ -661,37 +661,39 @@ export default function AdminMenuPage() {
 
   return (
     <div className="space-y-5 pb-12">
-      {/* ── Exact Digital Menu Header: Title + Preview Menu & + Add Item ── */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">
+      {/* ── Exact Digital Menu Header: Title + Balanced 1-Row Actions on Mobile ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 tracking-tight">
           Digital Menu
         </h2>
 
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="grid grid-cols-3 sm:flex sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+            className="min-h-[40px] sm:h-9 px-2 sm:px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5 text-slate-500" />
-            <span>Preview Menu</span>
+            <Eye className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <span className="sm:hidden">Preview</span>
+            <span className="hidden sm:inline">Preview Menu</span>
           </button>
 
           <button
             type="button"
             onClick={openAddCategory}
-            className="h-9 px-3.5 rounded-xl bg-white hover:bg-orange-50 border border-orange-200 text-orange-600 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+            className="min-h-[40px] sm:h-9 px-2 sm:px-3.5 rounded-xl bg-white hover:bg-orange-50 border border-orange-200 text-orange-600 text-xs font-bold inline-flex items-center justify-center gap-1 shadow-2xs transition cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Category</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Category</span>
+            <span className="hidden sm:inline">Add Category</span>
           </button>
 
           <button
             type="button"
             onClick={openAddItem}
-            className="h-9 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+            className="min-h-[40px] sm:h-9 px-2 sm:px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1 shadow-xs transition cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 shrink-0" />
             <span>Add Item</span>
           </button>
         </div>

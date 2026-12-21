@@ -136,7 +136,6 @@ export default function AppleCafeScrollShowcase() {
   const ch3BgScale = useTransform(p, [0.54, 0.77], [1.12, 1.0])
   const ch3BgRotX = useTransform(p, [0.54, 0.77], [4, 0])
   const ch3TitleY = useTransform(p, [0.54, 0.62, 0.71], [24, 0, -16])
-  const ch3PillY = useTransform(p, [0.57, 0.66], [28, 0])
 
   // Chapter 4: Balanced Revenue Finale & Impact Estimator (0.79 -> 1.00)
   const ch4Opacity = useTransform(p, [0.79, 0.87, 1], [0, 1, 1])
@@ -325,7 +324,7 @@ export default function AppleCafeScrollShowcase() {
            ════════════════════════════════════════════════════════════════════ */}
         <motion.div
           style={{ opacity: ch3Opacity, willChange: 'opacity' }}
-          className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-between px-4 sm:px-8 py-20 sm:py-24"
+          className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-start px-4 sm:px-8 pt-24 sm:pt-28"
         >
           {/* Full-Bleed Michelin Dark-Steel Kitchen Pass Photograph */}
           <motion.div
@@ -372,25 +371,6 @@ export default function AppleCafeScrollShowcase() {
                 ? 'तुरंत किचन बेल, सटीक तीखापन नोट्स और Google Sheet में ऑटो बिलिंग।'
                 : 'Instant kitchen chimes, exact spice notes, and live Google Sheet billing.'}
             </p>
-          </motion.div>
-
-          {/* Single Ultra-Clean Floating Dynamic-Island Status Pill */}
-          <motion.div
-            style={{ y: ch3PillY, willChange: 'transform' }}
-            className="relative z-10 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-6 py-3 rounded-full bg-black/70 backdrop-blur-xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.8)] text-xs sm:text-sm"
-          >
-            <span className="inline-flex items-center gap-2 font-semibold text-white">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Order #01 · Table 02</span>
-            </span>
-            <span className="text-white/25 hidden sm:inline">•</span>
-            <span className="text-amber-300 font-semibold">
-              {isHi ? 'किचन अलर्ट चालू' : 'Kitchen Ready'}
-            </span>
-            <span className="text-white/25 hidden sm:inline">•</span>
-            <span className="text-emerald-400 font-semibold tabular-nums">
-              {isHi ? '₹236 शीट में सेव' : '₹236 Auto Synced'}
-            </span>
           </motion.div>
         </motion.div>
 

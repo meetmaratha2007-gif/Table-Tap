@@ -1,0 +1,6 @@
+export { default as ChefProductShowcaseSection } from './ChefProductShowcaseSection'
+export { default as ChefShowcaseCanvas } from './ChefShowcaseCanvas'
+export { default as ChefCharacterModel } from './ChefCharacterModel'
+export { CHEF_PRODUCTS, CHEF_POSES } from './chefConfig'
+export { createChefMaterials, disposeChefMaterials } from './chefMaterials'
+export { updateChefRig } from './ChefAnimations'

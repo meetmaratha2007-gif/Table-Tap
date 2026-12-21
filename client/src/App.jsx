@@ -4,6 +4,7 @@ import Navbar from './components/landing/Navbar'
 import HeroSection from './components/landing/HeroSection'
 import VideoShowcaseSection from './components/landing/VideoShowcaseSection'
 import ProblemSection from './components/landing/ProblemSection'
+import { ChefProductShowcaseSection } from './components/landing/chef3d'
 import FeaturesSection from './components/landing/FeaturesSection'
 import HowItWorksSection from './components/landing/HowItWorksSection'
 import ForOwnersSection from './components/landing/ForOwnersSection'
@@ -17,6 +18,7 @@ export default function App() {
       <HeroSection />
       <VideoShowcaseSection />
       <ProblemSection />
+      <ChefProductShowcaseSection />
       <FeaturesSection />
       <HowItWorksSection />
       <ForOwnersSection />

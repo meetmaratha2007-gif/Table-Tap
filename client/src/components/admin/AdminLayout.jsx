@@ -93,6 +93,14 @@ export default function AdminLayout() {
   })
   const isDark = theme === 'dark'
 
+  // Mirror dark mode class onto body so portaled Drawer/Modal/BottomSheet inherit theme
+  useEffect(() => {
+    document.body.classList.toggle('admin-dark', isDark)
+    return () => {
+      document.body.classList.remove('admin-dark')
+    }
+  }, [isDark])
+
   const toggleTheme = () => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark'

@@ -502,20 +502,26 @@ export default function AdminMenuPage() {
   }
 
   const handleSaveItem = async (e) => {
-    e.preventDefault()
+    e?.preventDefault?.()
 
     // Form Validation
     if (!itemFormData.name.trim()) {
-      setItemError('Dish name is required')
+      const msg = 'Dish name is required'
+      setItemError(msg)
+      toastError(msg)
       return
     }
     const parsedPrice = parseFloat(itemFormData.price)
     if (isNaN(parsedPrice) || parsedPrice < 0) {
-      setItemError('Please enter a valid price')
+      const msg = 'Please enter a valid price'
+      setItemError(msg)
+      toastError(msg)
       return
     }
     if (!itemFormData.categoryId) {
-      setItemError('Please select a category')
+      const msg = 'Please select a category'
+      setItemError(msg)
+      toastError(msg)
       return
     }
 
@@ -883,6 +889,17 @@ export default function AdminMenuPage() {
         title={editingItem ? `Edit "${editingItem.name}"` : 'Create New Dish'}
         subtitle="Manage dish details, high-res photo, pricing and options"
         width="lg"
+        headerAction={
+          <Button
+            variant="primary"
+            size="sm"
+            loading={itemSubmitting || photoUploading}
+            onClick={handleSaveItem}
+            className="sm:hidden min-h-[36px] px-3 font-bold"
+          >
+            {editingItem ? 'Save' : 'Save Dish'}
+          </Button>
+        }
         footer={
           <div className="flex items-center justify-between gap-2 flex-wrap w-full">
             <div>
@@ -908,9 +925,10 @@ export default function AdminMenuPage() {
               </Button>
               <Button
                 variant="primary"
-                size="sm"
+                size="md"
                 loading={itemSubmitting || photoUploading}
                 onClick={handleSaveItem}
+                className="min-h-[42px] px-5 font-bold"
               >
                 {editingItem ? 'Save Changes' : 'Create Dish'}
               </Button>
@@ -1632,6 +1650,25 @@ export default function AdminMenuPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Mobile inline Save bar at end of form (extra safety when scrolling with keyboard open) */}
+          <div className="sm:hidden pt-4 border-t border-slate-100 space-y-2.5">
+            {itemError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{itemError}</span>
+              </div>
+            )}
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              loading={itemSubmitting || photoUploading}
+              className="w-full min-h-[48px] font-bold"
+            >
+              {editingItem ? 'Save Changes' : 'Create & Save Dish'}
+            </Button>
           </div>
         </form>
       </Drawer>

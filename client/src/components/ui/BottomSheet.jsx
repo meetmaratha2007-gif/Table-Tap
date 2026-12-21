@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 export default function BottomSheet({
   isOpen = false,
@@ -37,12 +38,12 @@ export default function BottomSheet({
 
   if (!isOpen) return null
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'sheet-title' : undefined}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[100] h-[100dvh] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.()
       }}
@@ -87,6 +88,7 @@ export default function BottomSheet({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

@@ -308,11 +308,11 @@ export default function AppleCafeScrollShowcase() {
             <motion.div
               style={{
                 scale: ch2CenterScale,
-                rotateY: ch2CenterRotateY,
+                rotateY: isMobile ? 0 : ch2CenterRotateY,
                 rotateX: ch2CenterRotateX,
                 transformStyle: 'preserve-3d',
               }}
-              className="relative z-20 w-[250px] sm:w-[375px] lg:w-[430px] rounded-3xl p-[2px] bg-gradient-to-br from-amber-300/80 via-orange-500/60 to-amber-900/50 shadow-[0_30px_90px_rgba(249,115,22,0.28),0_0_80px_rgba(0,0,0,0.9)]"
+              className="relative z-20 w-[290px] sm:w-[375px] lg:w-[430px] rounded-3xl p-[2px] bg-gradient-to-br from-amber-300/80 via-orange-500/60 to-amber-900/50 shadow-[0_30px_90px_rgba(249,115,22,0.28),0_0_80px_rgba(0,0,0,0.9)]"
             >
               <div className="relative rounded-[22px] overflow-hidden bg-[#0e0b08] aspect-[16/10]">
                 <img
@@ -320,17 +320,17 @@ export default function AppleCafeScrollShowcase() {
                   alt="Signature gourmet burger and creamy paneer bowl"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+                <div className="absolute bottom-2.5 sm:bottom-3 left-3.5 sm:left-4 right-3.5 sm:right-4 flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider text-amber-300">
                       {isHi ? 'सिग्नेचर कैफ़े मेन्यू' : 'Live QR Menu Preview'}
                     </span>
-                    <p className="text-white font-display font-bold text-sm sm:text-base leading-tight">
+                    <p className="text-white font-display font-bold text-xs sm:text-base leading-tight truncate">
                       {isHi ? 'अपना लोगो, ब्रांड कलर और कूपन' : 'Your Logo, Brand Color & Offers'}
                     </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[11px] font-bold shrink-0">
+                  <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[11px] font-bold shrink-0">
                     {isHi ? '10 सेकंड अपडेट' : '10s Updates'}
                   </span>
                 </div>

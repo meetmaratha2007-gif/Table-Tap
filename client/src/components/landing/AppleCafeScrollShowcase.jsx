@@ -8,14 +8,8 @@ import {
   ArrowRight,
   Sparkles,
   CheckCircle2,
-  ChevronDown,
 } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
-
-const CHAPTERS = {
-  en: ['Online Cafe', '3D Menu', 'Live Kitchen', 'Growth & ROI'],
-  hi: ['ऑनलाइन कैफ़े', '3D मेन्यू', 'लाइव किचन', 'कमाई और ROI'],
-}
 
 // 6 real cafe & dish photo cards that explode radially in 3D during Chapter 2
 const EXPLODING_DISHES = [
@@ -125,21 +119,11 @@ export default function AppleCafeScrollShowcase() {
     })
   }, [scrollYProgress])
 
-  const jumpToChapter = (idx) => {
-    const el = sectionRef.current
-    if (!el) return
-    const targets = [0.04, 0.38, 0.65, 0.94]
-    const scrollable = el.offsetHeight - window.innerHeight
-    const top = el.offsetTop + scrollable * targets[idx]
-    window.scrollTo({ top, behavior: 'smooth' })
-  }
-
   // ── Chapter 1: Hero Studio Cafe Table Zoom (0.00 -> 0.28) ──
   const ch1Opacity = useTransform(p, [0, 0.18, 0.29], [1, 1, 0])
   const ch1Scale = useTransform(p, [0, 0.29], [1.14, 1.0])
   const ch1RotateX = useTransform(p, [0, 0.29], [8, 0])
   const ch1TextY = useTransform(p, [0, 0.22, 0.29], [16, 0, -48])
-  const ch1BadgeY = useTransform(p, [0, 0.26], [30, -35])
 
   // ── Chapter 2: Exploding 3D Menu Gallery (0.20 -> 0.57) ──
   const ch2Opacity = useTransform(p, [0.20, 0.29, 0.48, 0.57], [0, 1, 1, 0])
@@ -174,7 +158,6 @@ export default function AppleCafeScrollShowcase() {
 
   const estExtraRevenue = (tableCount * 1800).toLocaleString('en-IN')
   const estHoursSaved = Math.round(tableCount * 4.2)
-  const chapters = CHAPTERS[isHi ? 'hi' : 'en']
 
   return (
     <section
@@ -248,29 +231,6 @@ export default function AppleCafeScrollShowcase() {
                 ? 'नीचे स्क्रॉल करें और देखें — टेबल QR स्कैन से लेकर किचन अलर्ट और ऑटो गूगल शीट बिलिंग तक हर लेयर।'
                 : 'Scroll to explore every layer — from table QR scan and sizzling dishes to instant kitchen alerts and auto billing.'}
             </p>
-
-            {/* Floating QR Active Chip */}
-            <motion.div
-              style={{ y: ch1BadgeY }}
-              className="pt-4 inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/65 backdrop-blur-xl border border-white/15 shadow-2xl"
-            >
-              <div className="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-orange-400">
-                <QrCode className="w-5 h-5" />
-              </div>
-              <div className="text-left">
-                <p className="text-white text-xs font-bold leading-tight">
-                  {isHi ? 'टेबल 02 · QR लाइव' : 'Table 02 · QR Active'}
-                </p>
-                <p className="text-emerald-400 text-[11px] font-medium">
-                  {isHi ? '0 ऐप डाउनलोड • 100% वेब' : 'Zero app download • Instant menu'}
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="pt-3 flex items-center justify-center gap-1.5 text-xs text-white/45 font-medium">
-              <span>{isHi ? 'स्क्रॉल करते रहें' : 'Scroll to animate'}</span>
-              <ChevronDown className="w-4 h-4 animate-bounce text-orange-400" />
-            </div>
           </motion.div>
         </motion.div>
 
@@ -661,30 +621,6 @@ export default function AppleCafeScrollShowcase() {
             </div>
           </div>
         </motion.div>
-
-        {/* ── Bottom Persistent Chapter Dock (Apple-Style Pill Switcher) ── */}
-        <div className="mt-auto relative z-50 pb-5 px-4 flex justify-center pointer-events-none">
-          <div className="pointer-events-auto inline-flex items-center gap-1 p-1 rounded-full bg-black/75 backdrop-blur-xl border border-white/12 shadow-2xl">
-            {chapters.map((label, idx) => {
-              const active = idx === activeChapter
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => jumpToChapter(idx)}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30'
-                      : 'text-white/55 hover:text-white'
-                  }`}
-                >
-                  <span className="hidden sm:inline opacity-70 mr-1">0{idx + 1}</span>
-                  <span>{label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
       </div>
     </section>
   )

@@ -537,14 +537,14 @@ export default function AdminOrdersPage() {
                           </div>
 
                           {ord.note && (
-                            <p className="pt-2 border-t border-slate-100 text-[11px] text-slate-700 leading-snug">
-                              <span className="font-semibold text-amber-700 underline decoration-amber-500/75 underline-offset-[3px]">
-                                Kitchen Note:
-                              </span>{' '}
-                              <span className="underline decoration-slate-400 underline-offset-[3px]">
-                                {ord.note}
+                            <div className="pt-2.5 border-t border-slate-100 space-y-0.5">
+                              <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                                Kitchen Note
                               </span>
-                            </p>
+                              <p className="text-[12px] font-medium text-slate-800 leading-snug break-words">
+                                {ord.note}
+                              </p>
+                            </div>
                           )}
                         </div>
 
@@ -647,14 +647,14 @@ export default function AdminOrdersPage() {
             </div>
 
             {viewingOrder.note && (
-              <p className="text-xs text-slate-700 pt-2 border-t border-slate-100">
-                <span className="font-bold text-amber-700 underline decoration-amber-500/75 underline-offset-[3px]">
-                  Kitchen Note:
-                </span>{' '}
-                <span className="underline decoration-slate-400 underline-offset-[3px]">
-                  {viewingOrder.note}
+              <div className="pt-2.5 border-t border-slate-100 space-y-0.5">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                  Kitchen Note
                 </span>
-              </p>
+                <p className="text-[12px] font-medium text-slate-800 leading-snug break-words">
+                  {viewingOrder.note}
+                </p>
+              </div>
             )}
 
             <div className="flex items-center justify-between gap-2 pt-2">

@@ -78,91 +78,130 @@ export default function OrderItemCardRow({
       ? menuDoc.isVeg
       : null
 
-  // Build one clean, plain summary line for Size · Spice · Add-ons · Deals
-  const detailParts = []
+  // Build clean one-detail-per-row specification lines (zero boxes, zero run-on text!)
+  const detailRows = []
   if (item?.selectedSize?.name) {
-    detailParts.push(item.selectedSize.name)
+    detailRows.push({
+      label: 'Size',
+      value: item.selectedSize.name,
+      tone: 'default',
+    })
   }
   if (item?.spiceLevel) {
-    detailParts.push(`${capitalizeWord(item.spiceLevel)} spice`)
+    detailRows.push({
+      label: 'Spice',
+      value: capitalizeWord(item.spiceLevel),
+      tone: 'default',
+    })
   }
   if (item?.extras?.length > 0) {
-    detailParts.push(item.extras.map((ex) => `+ ${ex.name}`).join(', '))
+    detailRows.push({
+      label: 'Add-ons',
+      value: item.extras.map((ex) => ex.name).filter(Boolean).join(', '),
+      tone: 'default',
+    })
   }
   if (item?.selectedDeals?.length > 0) {
-    detailParts.push(item.selectedDeals.map((dl) => `Deal: ${dl.title}`).join(', '))
+    detailRows.push({
+      label: 'Combo',
+      value: item.selectedDeals.map((dl) => dl.title).filter(Boolean).join(', '),
+      tone: 'combo',
+    })
   }
 
   const allergyText = formatAllergyLabel(item?.allergyNote)
+  if (allergyText) {
+    detailRows.push({
+      label: 'Allergy',
+      value: allergyText,
+      tone: 'danger',
+    })
+  }
+  if (item?.notes) {
+    detailRows.push({
+      label: 'Note',
+      value: item.notes,
+      tone: 'warn',
+    })
+  }
+
   const lineTotal = showPrice ? calcOrderItemLineTotal(item) : 0
 
-  return (
-    <div className={`flex items-start gap-3 py-2.5 first:pt-0 last:pb-0 ${className}`}>
-      {/* Dish Photo / Logo Thumbnail */}
-      <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200/80 bg-slate-100 shrink-0">
-        {imgSrc ? (
-          <img
-            src={imgSrc}
-            alt={item?.name || 'Dish'}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <FoodPlaceholder compact isVeg={isVeg ?? true} dishName={item?.name} />
-        )}
-      </div>
+  const labelToneClass = {
+    default: 'text-slate-400',
+    combo: 'text-emerald-600/90',
+    danger: 'text-rose-600',
+    warn: 'text-amber-600',
+  }
+  const valueToneClass = {
+    default: 'text-slate-700 font-medium',
+    combo: 'text-emerald-700 font-semibold',
+    danger: 'text-rose-600 font-semibold',
+    warn: 'text-amber-800 font-semibold',
+  }
 
-      {/* Simple Clean Text Hierarchy */}
-      <div className="flex-1 min-w-0 space-y-0.5">
-        <div className="flex items-baseline justify-between gap-2">
+  return (
+    <div className={`py-2.5 first:pt-0 last:pb-0 space-y-2 ${className}`}>
+      {/* Row 1: Thumbnail + Dish Name + Quantity */}
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200/80 bg-slate-100 shrink-0">
+          {imgSrc ? (
+            <img
+              src={imgSrc}
+              alt={item?.name || 'Dish'}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <FoodPlaceholder compact isVeg={isVeg ?? true} dishName={item?.name} />
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             {isVeg !== null && <FoodMark isVeg={isVeg} size="sm" />}
-            <h5 className="font-semibold text-[13px] text-slate-900 leading-snug truncate">
+            <h5 className="font-bold text-[14px] text-slate-900 leading-snug truncate">
               {item?.name}
             </h5>
           </div>
 
-          <div className="flex items-baseline gap-2 shrink-0 text-xs tabular-nums">
+          <div className="flex items-baseline gap-2 shrink-0 tabular-nums">
             {showPrice && (
-              <span className="font-medium text-slate-500">₹{lineTotal}</span>
+              <span className="text-xs font-medium text-slate-500">₹{lineTotal}</span>
             )}
-            <span className="font-bold text-slate-900">×{item?.quantity || 1}</span>
+            <span className="text-sm font-black text-slate-900">×{item?.quantity || 1}</span>
           </div>
         </div>
-
-        {(detailParts.length > 0 || allergyText || item?.notes) && (
-          <ul className="space-y-1 pt-0.5">
-            {detailParts.length > 0 && (
-              <li className="flex items-start gap-1.5 text-[11px] text-slate-500 leading-snug">
-                <span className="mt-1.5 w-1 h-1 rounded-full bg-slate-400 shrink-0" />
-                <span className="underline decoration-slate-300 underline-offset-[3px]">
-                  {detailParts.join(' · ')}
-                </span>
-              </li>
-            )}
-
-            {allergyText && (
-              <li className="flex items-start gap-1.5 text-[11px] font-semibold text-rose-600 leading-snug">
-                <span className="mt-1.5 w-1 h-1 rounded-full bg-rose-500 shrink-0" />
-                <span className="underline decoration-rose-300 underline-offset-[3px]">
-                  Allergy: {allergyText}
-                </span>
-              </li>
-            )}
-
-            {item?.notes && (
-              <li className="flex items-start gap-1.5 text-[11px] text-amber-700 leading-snug">
-                <span className="mt-1.5 w-1 h-1 rounded-full bg-amber-500 shrink-0" />
-                <span className="underline decoration-amber-300 underline-offset-[3px]">
-                  Note: {item.notes}
-                </span>
-              </li>
-            )}
-          </ul>
-        )}
       </div>
+
+      {/* Row 2: Clean aligned 1-detail-per-line customer demands (no boxes, no underlines) */}
+      {detailRows.length > 0 && (
+        <dl className="pl-[52px] space-y-1">
+          {detailRows.map((row) => (
+            <div
+              key={row.label}
+              className="grid grid-cols-[58px_1fr] gap-2 items-baseline text-[12px] leading-snug"
+            >
+              <dt
+                className={`text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                  labelToneClass[row.tone] || labelToneClass.default
+                }`}
+              >
+                {row.label}
+              </dt>
+              <dd
+                className={`min-w-0 break-words ${
+                  valueToneClass[row.tone] || valueToneClass.default
+                }`}
+              >
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   )
 }

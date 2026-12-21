@@ -15,9 +15,9 @@ const EXPLODING_DISHES = [
     ty: -125,
     rotZ: -6,
     rotY: 16,
-    mtx: -108,
-    mty: -158,
-    mrotZ: -4,
+    mtx: -114,
+    mty: -176,
+    mrotZ: -3,
   },
   {
     img: '/landing/classic-cold-coffee.webp',
@@ -29,7 +29,7 @@ const EXPLODING_DISHES = [
     rotZ: 6,
     rotY: -16,
     mtx: 0,
-    mty: -168,
+    mty: -182,
     mrotZ: 0,
   },
   {
@@ -41,9 +41,9 @@ const EXPLODING_DISHES = [
     ty: 8,
     rotZ: -3,
     rotY: 12,
-    mtx: 108,
-    mty: -158,
-    mrotZ: 4,
+    mtx: 114,
+    mty: -176,
+    mrotZ: 3,
   },
   {
     img: '/landing/iced-caramel-macchiato.webp',
@@ -54,9 +54,9 @@ const EXPLODING_DISHES = [
     ty: 12,
     rotZ: 3,
     rotY: -12,
-    mtx: -108,
-    mty: 158,
-    mrotZ: 4,
+    mtx: -114,
+    mty: 176,
+    mrotZ: 3,
   },
   {
     img: '/landing/chocolate-brownie.webp',
@@ -68,7 +68,7 @@ const EXPLODING_DISHES = [
     rotZ: 4,
     rotY: 14,
     mtx: 0,
-    mty: 168,
+    mty: 182,
     mrotZ: 0,
   },
   {
@@ -80,9 +80,9 @@ const EXPLODING_DISHES = [
     ty: 132,
     rotZ: -4,
     rotY: -14,
-    mtx: 108,
-    mty: 158,
-    mrotZ: -4,
+    mtx: 114,
+    mty: 176,
+    mrotZ: -3,
   },
 ]
 
@@ -258,7 +258,7 @@ export default function AppleCafeScrollShowcase() {
           {/* Top Chapter Heading */}
           <motion.div
             style={{ y: ch2TitleY, willChange: 'transform' }}
-            className="relative z-30 text-center max-w-2xl mx-auto mb-6 sm:mb-8 pt-16"
+            className="relative z-30 text-center max-w-2xl mx-auto mb-3 sm:mb-8 pt-14 sm:pt-16"
           >
             <span className="text-orange-400 text-xs font-bold uppercase tracking-[0.2em]">
               {isHi ? '02 · ब्रांडेड 3D डिजिटल मेन्यू' : '02 · BRANDED DIGITAL MENU'}
@@ -290,7 +290,7 @@ export default function AppleCafeScrollShowcase() {
           {/* Exploding 3D Product Centerpiece + 6 Orbiting Dish Cards */}
           <div
             style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-            className="relative z-20 w-full max-w-5xl h-[440px] sm:h-[360px] flex items-center justify-center"
+            className="relative z-20 w-full max-w-5xl h-[468px] sm:h-[360px] flex items-center justify-center"
           >
             {/* 6 Floating Real Dish Cards Exploding Outward in 3D */}
             {EXPLODING_DISHES.map((dish) => (
@@ -312,21 +312,22 @@ export default function AppleCafeScrollShowcase() {
                 rotateX: ch2CenterRotateX,
                 transformStyle: 'preserve-3d',
               }}
-              className="relative z-20 w-[290px] sm:w-[375px] lg:w-[430px] rounded-3xl p-[2px] bg-gradient-to-br from-amber-300/80 via-orange-500/60 to-amber-900/50 shadow-[0_30px_90px_rgba(249,115,22,0.28),0_0_80px_rgba(0,0,0,0.9)]"
+              className="relative z-20 w-[300px] sm:w-[375px] lg:w-[430px] rounded-3xl p-[2px] bg-gradient-to-br from-amber-300/80 via-orange-500/60 to-amber-900/50 shadow-[0_30px_90px_rgba(249,115,22,0.28),0_0_80px_rgba(0,0,0,0.9)]"
             >
-              <div className="relative rounded-[22px] overflow-hidden bg-[#0e0b08] aspect-[16/10]">
-                <img
-                  src="/landing/studio-dish-hero.webp"
-                  alt="Signature gourmet burger and creamy paneer bowl"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-                <div className="absolute bottom-2.5 sm:bottom-3 left-3.5 sm:left-4 right-3.5 sm:right-4 flex items-end justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <div className="rounded-[22px] overflow-hidden bg-[#0e0b08]">
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src="/landing/studio-dish-hero.webp"
+                    alt="Signature gourmet burger and creamy paneer bowl"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="px-3.5 sm:px-4 py-2 sm:py-2.5 border-t border-white/10 bg-[#0e0b08] flex items-center justify-center sm:justify-between gap-2">
+                  <div className="min-w-0 text-center sm:text-left">
+                    <span className="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-amber-300">
                       {isHi ? 'सिग्नेचर कैफ़े मेन्यू' : 'Live QR Menu Preview'}
                     </span>
-                    <p className="text-white font-display font-bold text-xs sm:text-base leading-tight truncate">
+                    <p className="text-white font-display font-bold text-[11px] sm:text-base leading-tight whitespace-nowrap truncate">
                       {isHi ? 'अपना लोगो, ब्रांड कलर और कूपन' : 'Your Logo, Brand Color & Offers'}
                     </p>
                   </div>
@@ -526,19 +527,26 @@ function ExplodingDishCard({ dish, explode, opacity, spreadScale, isMobile }) {
         transformStyle: 'preserve-3d',
         willChange: 'transform, opacity',
       }}
-      className="absolute z-10 w-[98px] sm:w-[162px] rounded-xl sm:rounded-2xl p-1 sm:p-2 bg-[#14100c]/95 backdrop-blur-xl border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.85)]"
+      className="absolute z-10 w-[106px] sm:w-[162px] rounded-xl sm:rounded-2xl p-1 sm:p-2 bg-[#14100c]/95 backdrop-blur-xl border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.85)]"
     >
-      <img
-        src={dish.img}
-        alt={dish.name}
-        className="w-full h-12 sm:h-[78px] rounded-lg sm:rounded-xl object-cover"
-      />
-      <div className="pt-1.5 sm:pt-2 px-0.5 flex items-center justify-between gap-1">
-        <div className="min-w-0">
-          <p className="text-white text-[9px] sm:text-xs font-bold truncate">{dish.name}</p>
+      <div className="relative rounded-lg sm:rounded-xl overflow-hidden">
+        <img
+          src={dish.img}
+          alt={dish.name}
+          className="w-full h-[54px] sm:h-[78px] object-cover"
+        />
+        <span className="sm:hidden absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 text-amber-300 font-display font-black text-[9px] leading-none tabular-nums">
+          {dish.price}
+        </span>
+      </div>
+      <div className="pt-1.5 sm:pt-2 pb-0.5 sm:pb-0 px-0.5 flex items-center justify-center sm:justify-between gap-1">
+        <div className="min-w-0 text-center sm:text-left">
+          <p className="text-white text-[10px] sm:text-xs font-bold leading-tight whitespace-nowrap truncate">
+            {dish.name}
+          </p>
           <p className="hidden sm:block text-amber-300/80 text-[10px] truncate">{dish.tag}</p>
         </div>
-        <span className="text-amber-300 sm:text-white font-display font-black text-[9px] sm:text-xs tabular-nums shrink-0">
+        <span className="hidden sm:inline-block text-white font-display font-black text-xs tabular-nums shrink-0">
           {dish.price}
         </span>
       </div>

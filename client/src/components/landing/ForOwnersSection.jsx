@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import React, { useState, useRef } from 'react'
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import { Bot } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 
@@ -49,6 +49,17 @@ export default function ForOwnersSection() {
   const { t } = useLang()
   const c = t.forOwners
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
+  const sectionRef = useRef(null)
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.35 })
+  const dashRotX = useTransform(p, [0, 0.45, 0.72, 1], [24, 0, 0, -6])
+  const dashScale = useTransform(p, [0, 0.45, 0.72, 1], [0.88, 1, 1, 0.96])
+  const dashY = useTransform(p, [0, 0.45, 1], [70, 0, -24])
+  const bgY = useTransform(p, [0, 1], [-40, 50])
 
   const handleCardMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -60,13 +71,20 @@ export default function ForOwnersSection() {
   return (
     <section
       id="for-owners"
-      className="relative py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden"
-      style={{ scrollMarginTop: '64px' }}
+      ref={sectionRef}
+      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
-      {/* Background glow */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-1/2 -translate-y-1/2 left-0 w-[500px] h-[500px] bg-orange-600/5 blur-[120px] rounded-full" />
-      </div>
+      {/* Background Parallax Studio Glow */}
+      <motion.div style={{ y: bgY }} className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <img
+          src="/landing/cafe-banner-3.webp"
+          alt=""
+          className="w-full h-full object-cover opacity-10"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070707] via-[#070707]/80 to-[#070707]" />
+        <div className="absolute top-1/2 -translate-y-1/2 left-0 w-[560px] h-[560px] bg-amber-500/8 blur-[140px] rounded-full" />
+      </motion.div>
 
       <div className="relative max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -107,13 +125,15 @@ export default function ForOwnersSection() {
             </ul>
           </motion.div>
 
-          {/* Right: 3D Interactive Dashboard Mock */}
+          {/* Right: Apple Keynote 3D Tilt-Up Live Dashboard Mock */}
           <motion.div
-            initial={{ opacity: 0, x: 50, rotateY: -12 }}
-            whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-            style={{ perspective: '1200px' }}
+            style={{
+              perspective: '1300px',
+              rotateX: dashRotX,
+              scale: dashScale,
+              y: dashY,
+              transformStyle: 'preserve-3d',
+            }}
           >
             <div
               onMouseMove={handleCardMove}
@@ -126,10 +146,10 @@ export default function ForOwnersSection() {
               className="relative"
             >
               {/* Glow behind card */}
-              <div className="absolute inset-0 bg-orange-500/15 blur-3xl rounded-3xl scale-95" aria-hidden="true" />
+              <div className="absolute inset-0 bg-amber-500/18 blur-3xl rounded-3xl scale-95" aria-hidden="true" />
 
               {/* Dashboard card */}
-              <div className="relative bg-[#111111] border border-white/10 hover:border-orange-500/35 rounded-2xl p-6 shadow-2xl transition-colors">
+              <div className="relative bg-gradient-to-b from-[#16120d] to-[#0e0c0a] border border-amber-400/25 rounded-3xl p-6 shadow-[0_30px_90px_rgba(0,0,0,0.85)] transition-colors">
                 {/* Card header */}
                 <div className="flex items-center justify-between mb-5">
                   <div>

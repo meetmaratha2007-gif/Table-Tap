@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState, useRef } from 'react'
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion'
 import { Zap, Lock, Handshake, CheckCircle2 } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 
@@ -54,6 +54,16 @@ export default function PilotSection() {
   const { t } = useLang()
   const c = t.pilot
 
+  const sectionRef = useRef(null)
+  const { scrollYProgress: pilotScroll } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+  const pp = useSpring(pilotScroll, { stiffness: 90, damping: 24, mass: 0.35 })
+  const formRotX = useTransform(pp, [0, 0.45, 1], [16, 0, -4])
+  const formScale = useTransform(pp, [0, 0.42, 1], [0.92, 1, 0.98])
+  const bgScale = useTransform(pp, [0, 1], [1.0, 1.14])
+
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState(EMPTY_ERRORS)
   const [apiError, setApiError] = useState('')
@@ -99,12 +109,23 @@ export default function PilotSection() {
   return (
     <section
       id="pilot"
-      className="relative w-full bg-[#0d0d0d] py-24 px-4 sm:px-6 lg:px-8 overflow-hidden"
-      style={{ scrollMarginTop: '64px' }}
+      ref={sectionRef}
+      className="relative w-full bg-[#070707] text-white py-24 sm:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden border-t border-white/[0.04]"
+      style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
+      {/* Parallax Studio Backdrop */}
+      <motion.div style={{ scale: bgScale }} aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <img
+          src="/landing/studio-cafe-hero.webp"
+          alt=""
+          className="w-full h-full object-cover opacity-15"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070707] via-[#070707]/80 to-[#070707]" />
+      </motion.div>
+
       {/* Orange glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="w-[700px] h-[700px] rounded-full bg-orange-500/8 blur-[130px]" />
+        <div className="w-[700px] h-[700px] rounded-full bg-amber-500/10 blur-[140px]" />
       </div>
 
       <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -158,13 +179,14 @@ export default function PilotSection() {
           </motion.div>
         </div>
 
-        {/* ── Right Column: Form card ── */}
+        {/* ── Right Column: 3D Scroll-Elevated Form card ── */}
         <motion.div
-          initial={{ opacity: 0, x: 48 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
-          className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl"
+          style={{
+            rotateX: formRotX,
+            scale: formScale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="bg-gradient-to-b from-[#17120c]/95 to-[#0e0c0a]/95 backdrop-blur-2xl border border-amber-400/25 rounded-3xl p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_50px_rgba(249,115,22,0.12)]"
         >
           <h3 className="text-2xl font-bold mb-1">{c.formTitle}</h3>
           <p className="text-white/40 text-sm mb-6">{c.formSub}</p>

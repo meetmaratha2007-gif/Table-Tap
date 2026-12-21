@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, Suspense } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { PerspectiveCamera } from '@react-three/drei'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import * as THREE from 'three'
 import { useLang } from '../../context/LangContext'
 
@@ -384,7 +384,21 @@ const itemVariants = {
 // ─── Main HeroSection ───────────────────────────────────────────────────────────
 export default function HeroSection() {
   const mousePos = useRef({ x: 0, y: 0 })
+  const heroRef = useRef(null)
   const { t } = useLang()
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+  const heroP = useSpring(heroScroll, { stiffness: 100, damping: 28, mass: 0.35 })
+  const heroTextY = useTransform(heroP, [0, 1], [0, -68])
+  const heroTextOpacity = useTransform(heroP, [0, 0.72, 1], [1, 0.55, 0])
+  const heroCanvasScale = useTransform(heroP, [0, 1], [1, 0.88])
+  const heroCanvasY = useTransform(heroP, [0, 1], [0, -40])
+  const heroCanvasRotY = useTransform(heroP, [0, 1], [0, -14])
+  const heroBgScale = useTransform(heroP, [0, 1], [1.02, 1.16])
+  const heroBgY = useTransform(heroP, [0, 1], [0, 70])
 
   useEffect(() => {
     if (prefersReducedMotion) return
@@ -406,21 +420,37 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[#0d0d0d] flex flex-col justify-between"
-      style={{ minHeight: '100svh' }}
+      ref={heroRef}
+      className="relative w-full overflow-hidden bg-[#070707] flex flex-col justify-between"
+      style={{ minHeight: '100svh', perspective: '1400px' }}
       aria-label="Hero"
     >
+      {/* Subtle Studio Backdrop Parallax Layer */}
+      <motion.div
+        style={{ scale: heroBgScale, y: heroBgY }}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <img
+          src="/landing/studio-cafe-hero.webp"
+          alt=""
+          className="w-full h-full object-cover opacity-20"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070707]/85 via-[#070707]/60 to-[#070707]" />
+      </motion.div>
+
       {/* Background ambient lighting */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-1/4 left-10 w-[500px] h-[500px] bg-orange-600/10 blur-[140px] rounded-full" />
-        <div className="absolute top-1/3 right-10 w-[600px] h-[600px] bg-amber-600/8 blur-[160px] rounded-full" />
+        <div className="absolute top-1/4 left-10 w-[500px] h-[500px] bg-orange-600/12 blur-[140px] rounded-full" />
+        <div className="absolute top-1/3 right-10 w-[600px] h-[600px] bg-amber-600/10 blur-[160px] rounded-full" />
       </div>
 
       {/* Main 2-Column Hero Grid: Left (Text & Buttons) / Right (3D Scene) */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 lg:pt-28 pb-16 my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* ── Left Column: One Headline, Clean Subtext, One Primary CTA ── */}
+          {/* ── Left Column: One Headline, Clean Subtext, Primary + Demo CTA ── */}
           <motion.div
+            style={{ y: heroTextY, opacity: heroTextOpacity }}
             className="flex flex-col items-start z-20 max-w-xl"
             variants={overlayVariants}
             initial="hidden"
@@ -480,8 +510,16 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* ── Right Column: 3D Scene (or 2D fallback) ── */}
-          <div className="relative w-full h-[360px] sm:h-[460px] lg:h-[580px] xl:h-[620px] rounded-3xl overflow-hidden bg-gradient-to-b from-white/[0.03] to-transparent border border-white/5 shadow-2xl">
+          {/* ── Right Column: 3D Scene with Scroll-Linked Depth ── */}
+          <motion.div
+            style={{
+              scale: heroCanvasScale,
+              y: heroCanvasY,
+              rotateY: heroCanvasRotY,
+              transformStyle: 'preserve-3d',
+            }}
+            className="relative w-full h-[360px] sm:h-[460px] lg:h-[580px] xl:h-[620px] rounded-3xl overflow-hidden bg-gradient-to-b from-amber-500/[0.06] to-transparent border border-amber-400/15 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+          >
             {prefersReducedMotion || isLowPower ? (
               <FallbackIllustration />
             ) : (
@@ -528,7 +566,7 @@ export default function HeroSection() {
                 </Canvas>
               </Suspense>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -1,6 +1,5 @@
-import React, { useRef, useEffect } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import React, { useRef, useState, useEffect } from 'react'
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import {
   QrCode,
   UtensilsCrossed,
@@ -22,165 +21,184 @@ const STEP_ICONS = [
   Wallet,
 ]
 
-gsap.registerPlugin(ScrollTrigger)
-
 export default function HowItWorksSection() {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const steps = t.howItWorks.steps.map((s, i) => ({ ...s, step: i + 1 }))
-
   const sectionRef = useRef(null)
-  const stepRefs = useRef([])
-  const lineProgressRef = useRef(null)
+  const [activeStepIdx, setActiveStepIdx] = useState(0)
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 75%', 'end 45%'],
+  })
+  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.35 })
+
+  const lineScale = useTransform(p, [0, 1], [0, 1])
+  const bgScale = useTransform(p, [0, 1], [1.02, 1.14])
+  const titleY = useTransform(p, [0, 0.3], [28, 0])
 
   useEffect(() => {
-    stepRefs.current = stepRefs.current.slice(0, steps.length)
-    const ctx = gsap.context(() => {
-      const validStepEls = stepRefs.current.filter(Boolean)
-      if (validStepEls.length > 0) {
-        gsap.from(validStepEls, {
-          opacity: 0,
-          y: 40,
-          scale: 0.95,
-          duration: 0.55,
-          ease: 'power2.out',
-          stagger: 0.08,
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        })
-      }
-
-      if (lineProgressRef.current) {
-        gsap.fromTo(
-          lineProgressRef.current,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            transformOrigin: 'left center',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top 65%',
-              end: 'bottom 65%',
-              scrub: 1,
-            },
-          }
-        )
-      }
-    }, sectionRef)
-
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh()
-    }, 100)
-
-    return () => {
-      clearTimeout(timer)
-      ctx.revert()
-    }
-  }, [t])
+    return scrollYProgress.on('change', (v) => {
+      const idx = Math.min(steps.length - 1, Math.max(0, Math.floor(v * steps.length)))
+      setActiveStepIdx(idx)
+    })
+  }, [scrollYProgress, steps.length])
 
   return (
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="relative py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden"
-      style={{ scrollMarginTop: '64px' }}
+      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
-      {/* Background glow */}
+      {/* Parallax Cafe Atmosphere Backdrop */}
+      <motion.div
+        style={{ scale: bgScale }}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <img
+          src="/landing/cafe-banner.webp"
+          alt=""
+          className="w-full h-full object-cover opacity-12 blur-[1px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070707] via-[#070707]/80 to-[#070707]" />
+      </motion.div>
+
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute bottom-0 right-1/4 w-[600px] h-[400px] bg-orange-600/5 blur-[100px] rounded-full" />
+        <div className="absolute bottom-0 right-1/4 w-[620px] h-[420px] bg-amber-500/8 blur-[130px] rounded-full" />
       </div>
 
       <div className="relative max-w-7xl mx-auto">
-        {/* Section header */}
-        <div className="text-center mb-20">
-          <span className="inline-block text-orange-400 text-sm font-semibold tracking-widest uppercase mb-3">
+        <motion.div style={{ y: titleY }} className="text-center mb-16 sm:mb-20">
+          <span className="inline-block text-amber-400 text-xs font-bold tracking-[0.2em] uppercase mb-3">
             {t.howItWorks.tag}
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+          <h2 className="font-display text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
             {t.howItWorks.heading}
           </h2>
-          <p className="text-white/60 text-lg max-w-xl mx-auto">
+          <p className="text-white/60 text-base sm:text-lg max-w-xl mx-auto">
             {t.howItWorks.sub}
           </p>
-        </div>
+        </motion.div>
 
-        {/* Desktop: horizontal timeline */}
-        <div className="hidden lg:block">
-          {/* Connector track */}
-          <div className="relative mx-8 mb-8">
+        {/* Desktop: Scroll-Scrubbed 3D Horizontal Energy Rail */}
+        <div className="hidden lg:block relative">
+          <div className="relative mx-10 mb-8">
             <div className="absolute top-[28px] left-0 right-0 h-[2px] bg-white/10 rounded-full" />
-            <div
-              ref={lineProgressRef}
-              className="absolute top-[28px] left-0 right-0 h-[2px] bg-gradient-to-r from-orange-500 to-orange-300 rounded-full"
-              style={{ transformOrigin: 'left center' }}
+            <motion.div
+              style={{ scaleX: lineScale, transformOrigin: 'left center' }}
+              className="absolute top-[28px] left-0 right-0 h-[2px] bg-gradient-to-r from-orange-500 via-amber-300 to-emerald-400 rounded-full shadow-[0_0_16px_rgba(245,158,11,0.75)]"
             />
           </div>
 
-          <div className="flex items-start justify-between gap-2" style={{ perspective: '1000px' }}>
+          <div
+            style={{ perspective: '1200px' }}
+            className="grid grid-cols-7 gap-3 items-stretch"
+          >
             {steps.map((s, i) => {
               const Icon = STEP_ICONS[i % STEP_ICONS.length]
+              const reached = i <= activeStepIdx
+
               return (
-                <div
+                <motion.div
                   key={i}
-                  ref={el => (stepRefs.current[i] = el)}
-                  className="flex-1 flex flex-col items-center text-center group cursor-default"
+                  initial={{ opacity: 0, y: 36, rotateY: -18 }}
+                  whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: i * 0.06,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="flex flex-col items-center text-center group"
                 >
-                  {/* Circle node with 3D Y-axis flip on hover */}
-                  <div className="relative z-10 w-14 h-14 rounded-full bg-[#1a1a1a] border-2 border-orange-500/40 group-hover:border-orange-400 flex items-center justify-center text-orange-400 mb-4 shadow-lg shadow-orange-900/20 transition-all duration-700 group-hover:[transform:rotateY(360deg)_scale(1.12)] group-hover:shadow-orange-500/35">
+                  <div
+                    className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center mb-5 transition-all duration-500 group-hover:[transform:rotateY(360deg)_scale(1.12)] border-2 ${
+                      reached
+                        ? 'bg-[#1a120a] border-amber-400 text-amber-300 shadow-[0_0_28px_rgba(245,158,11,0.45)] scale-105'
+                        : 'bg-[#111111] border-white/15 text-white/45'
+                    }`}
+                  >
                     <Icon className="w-6 h-6" />
                   </div>
-                  <span className="text-orange-400 text-xs font-bold tracking-widest uppercase mb-1">
-                    {t.howItWorks.tag === 'How It Works' ? `Step ${s.step}` : `चरण ${s.step}`}
-                  </span>
-                  <p className="text-white/80 group-hover:text-white text-sm leading-snug font-medium max-w-[120px] transition-colors">
-                    {s.label}
-                  </p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
 
-        {/* Mobile: vertical timeline */}
-        <div className="lg:hidden relative pl-8">
-          <div className="absolute left-[22px] top-0 bottom-0 w-[2px] bg-white/10 rounded-full" />
-          <div
-            className="absolute left-[22px] top-0 w-[2px] bg-gradient-to-b from-orange-500 to-orange-300/0 rounded-full"
-            style={{ height: '100%' }}
-          />
-
-          <div className="flex flex-col gap-8">
-            {steps.map((s, i) => {
-              const Icon = STEP_ICONS[i % STEP_ICONS.length]
-              return (
-                <div
-                  key={i}
-                  ref={el => (stepRefs.current[i] = el)}
-                  className="relative flex items-start gap-5"
-                >
-                  <div className="absolute -left-8 z-10 w-11 h-11 rounded-full bg-[#1a1a1a] border-2 border-orange-500/40 flex items-center justify-center text-orange-400 shadow-md shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="bg-white/4 backdrop-blur border border-white/5 rounded-xl px-5 py-4 flex-1">
-                    <span className="text-orange-400 text-xs font-bold tracking-widest uppercase">
-                      {t.howItWorks.tag === 'How It Works' ? `Step ${s.step}` : `चरण ${s.step}`}
+                  <div
+                    className={`w-full flex-1 rounded-2xl p-3.5 border transition-all duration-500 ${
+                      reached
+                        ? 'bg-gradient-to-b from-white/[0.06] to-white/[0.02] border-amber-400/35 shadow-[0_14px_30px_rgba(0,0,0,0.5)]'
+                        : 'bg-white/[0.02] border-white/[0.06]'
+                    }`}
+                  >
+                    <span className="text-amber-400 text-[10px] font-bold tracking-[0.18em] uppercase block mb-1.5">
+                      {lang === 'hi' ? `चरण ${s.step}` : `Step 0${s.step}`}
                     </span>
-                    <p className="text-white/85 text-sm font-medium mt-1 leading-snug">
+                    <p
+                      className={`text-xs leading-snug font-medium transition-colors ${
+                        reached ? 'text-white/90' : 'text-white/50'
+                      }`}
+                    >
                       {s.label}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
         </div>
 
-        {/* Kitchen screen note */}
-        <p className="mt-10 text-center text-white/35 text-sm italic">
+        {/* Mobile: Vertical Scroll-Scrubbed 3D Timeline */}
+        <div className="lg:hidden relative pl-10">
+          <div className="absolute left-[22px] top-0 bottom-0 w-[2px] bg-white/10 rounded-full" />
+          <motion.div
+            style={{ scaleY: lineScale, transformOrigin: 'top center' }}
+            className="absolute left-[22px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-orange-500 via-amber-300 to-emerald-400 rounded-full"
+          />
+
+          <div className="flex flex-col gap-5">
+            {steps.map((s, i) => {
+              const Icon = STEP_ICONS[i % STEP_ICONS.length]
+              const reached = i <= activeStepIdx
+              return (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: 24, rotateY: 12 }}
+                  whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: i * 0.04 }}
+                  className="relative flex items-start gap-4"
+                >
+                  <div
+                    className={`absolute -left-10 z-10 w-11 h-11 rounded-full flex items-center justify-center border-2 transition-colors ${
+                      reached
+                        ? 'bg-[#1a120a] border-amber-400 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.4)]'
+                        : 'bg-[#111111] border-white/15 text-white/45'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div
+                    className={`rounded-2xl px-4 py-3.5 flex-1 border transition-colors ${
+                      reached
+                        ? 'bg-white/[0.05] border-amber-400/30'
+                        : 'bg-white/[0.02] border-white/[0.07]'
+                    }`}
+                  >
+                    <span className="text-amber-400 text-[10px] font-bold tracking-widest uppercase">
+                      {lang === 'hi' ? `चरण ${s.step}` : `Step 0${s.step}`}
+                    </span>
+                    <p className="text-white/85 text-sm font-medium mt-0.5 leading-snug">
+                      {s.label}
+                    </p>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+
+        <p className="mt-10 text-center text-white/40 text-sm italic">
           {t.howItWorks.kitchenNote}
         </p>
       </div>

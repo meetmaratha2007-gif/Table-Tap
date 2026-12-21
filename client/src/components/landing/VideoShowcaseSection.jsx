@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion'
 import {
   Play,
   Pause,
@@ -275,6 +275,20 @@ export default function VideoShowcaseSection() {
   const [stageTilt, setStageTilt] = useState({ rx: 0, ry: 0 })
 
   const videoRef = useRef(null)
+  const sectionRef = useRef(null)
+
+  // Continuous Apple-style scroll-linked 3D depth for Video Showcase
+  const { scrollYProgress: vidScroll } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+  const vp = useSpring(vidScroll, { stiffness: 90, damping: 26, mass: 0.35 })
+  const leftStageY = useTransform(vp, [0, 0.5, 1], [54, 0, -32])
+  const leftStageRotX = useTransform(vp, [0, 0.45, 1], [10, 0, -5])
+  const rightFrameRotY = useTransform(vp, [0, 0.5, 1], [-16, 0, 12])
+  const rightFrameScale = useTransform(vp, [0, 0.45, 0.65, 1], [0.9, 1, 1, 0.94])
+  const rightFrameY = useTransform(vp, [0, 0.5, 1], [44, 0, -28])
+  const glowY = useTransform(vp, [0, 1], [-50, 60])
 
   const stages = JOURNEY_STAGES[lang === 'hi' ? 'hi' : 'en']
   const currentStage = stages[stageIdx % stages.length]
@@ -344,23 +358,21 @@ export default function VideoShowcaseSection() {
   return (
     <section
       id="demo-videos"
-      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden border-t border-white/[0.04]"
-      style={{ scrollMarginTop: '72px' }}
+      ref={sectionRef}
+      className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
-      {/* Subtle Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[520px] h-[520px] bg-orange-500/10 blur-[140px] rounded-full" />
-        <div className="absolute bottom-0 left-1/4 w-[420px] h-[420px] bg-amber-500/5 blur-[130px] rounded-full" />
-      </div>
+      {/* Subtle Ambient Glow with Counter-Parallax */}
+      <motion.div style={{ y: glowY }} className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[560px] h-[560px] bg-amber-500/12 blur-[150px] rounded-full" />
+        <div className="absolute bottom-0 left-1/4 w-[440px] h-[440px] bg-orange-500/8 blur-[130px] rounded-full" />
+      </motion.div>
 
       <div className="relative max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* ── Left Column: Clean Typography + Segmented Tabs + Spacious Visual Stage ── */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
+            style={{ y: leftStageY, rotateX: leftStageRotX, transformStyle: 'preserve-3d' }}
             className="lg:col-span-7 space-y-5"
           >
             <div className="space-y-3">
@@ -596,13 +608,15 @@ export default function VideoShowcaseSection() {
             </div>
           </motion.div>
 
-          {/* ── Right Column: Royal Blended Golden Ornate Video Frame (3D Tilt) ── */}
+          {/* ── Right Column: Royal Blended Golden Ornate Video Frame (3D Scroll + Mouse Tilt) ── */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, rotateY: -12, y: 20 }}
-            whileInView={{ opacity: 1, scale: 1, rotateY: 0, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            style={{ perspective: '1200px' }}
+            style={{
+              perspective: '1300px',
+              rotateY: rightFrameRotY,
+              scale: rightFrameScale,
+              y: rightFrameY,
+              transformStyle: 'preserve-3d',
+            }}
             className="lg:col-span-5 flex flex-col items-center"
           >
             <div

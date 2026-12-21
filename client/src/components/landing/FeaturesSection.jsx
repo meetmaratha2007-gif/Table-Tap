@@ -1,5 +1,5 @@
-import React from 'react'
-import { motion } from 'framer-motion'
+import React, { useRef } from 'react'
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import {
   Bot,
   QrCode,
@@ -52,37 +52,71 @@ export default function FeaturesSection() {
   const { lang, t } = useLang()
   const c = t.features
   const backs = FEATURE_BACKS[lang === 'hi' ? 'hi' : 'en']
+  const sectionRef = useRef(null)
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.35 })
+
+  const bgScale = useTransform(p, [0, 1], [1.0, 1.18])
+  const bgY = useTransform(p, [0, 1], [-60, 70])
+  const gridRotX = useTransform(p, [0, 0.42, 0.72, 1], [14, 0, 0, -6])
+  const gridScale = useTransform(p, [0, 0.38, 0.78, 1], [0.92, 1, 1, 0.96])
 
   return (
     <section
       id="features"
-      className="relative py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden"
-      style={{ scrollMarginTop: '64px' }}
+      ref={sectionRef}
+      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
+      {/* Scroll-Parallax Dark Studio Backdrop */}
+      <motion.div
+        style={{ scale: bgScale, y: bgY }}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <img
+          src="/landing/studio-coffee-splash.webp"
+          alt=""
+          className="w-full h-full object-cover opacity-20 mix-blend-screen"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070707] via-[#070707]/65 to-[#070707]" />
+      </motion.div>
+
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-orange-500/5 blur-[120px] rounded-full" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[820px] h-[420px] bg-orange-500/8 blur-[130px] rounded-full" />
       </div>
 
       <div className="relative max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 26, rotateX: 15 }}
+          initial={{ opacity: 0, y: 28, rotateX: 16 }}
           whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           style={{ perspective: '1000px' }}
           className="text-center mb-16"
         >
-          <span className="inline-block text-orange-400 text-sm font-semibold tracking-widest uppercase mb-3">
+          <span className="inline-block text-amber-400 text-xs font-bold tracking-[0.2em] uppercase mb-3">
             {c.tag}
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+          <h2 className="font-display text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
             {c.heading}
           </h2>
-          <p className="text-white/60 text-lg max-w-2xl mx-auto">{c.sub}</p>
+          <p className="text-white/60 text-base sm:text-lg max-w-2xl mx-auto">{c.sub}</p>
         </motion.div>
 
-        {/* 3D Flip Feature Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        {/* Scroll-Scrubbed 3D Deck of Flip Cards */}
+        <motion.div
+          style={{
+            rotateX: gridRotX,
+            scale: gridScale,
+            transformStyle: 'preserve-3d',
+          }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6"
+        >
           {c.items.map((feature, i) => {
             const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length]
             const backInfo = backs[i % backs.length]
@@ -91,12 +125,12 @@ export default function FeaturesSection() {
               <FlipCard3D
                 key={i}
                 index={i}
-                minHeightClass="min-h-[235px]"
+                minHeightClass="min-h-[230px]"
                 flipHint={lang === 'hi' ? 'फायदा देखें' : 'Flip'}
                 front={
                   <div className="space-y-3">
                     <div
-                      className="w-11 h-11 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400 shadow-md shadow-orange-500/10"
+                      className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-300 shadow-lg shadow-orange-500/15"
                       aria-hidden="true"
                     >
                       <Icon className="w-5 h-5" />
@@ -118,7 +152,7 @@ export default function FeaturesSection() {
                       </h4>
                       <p className="text-white/75 text-sm leading-relaxed">{backInfo.detail}</p>
                     </div>
-                    <div className="pt-3 border-t border-white/10 flex items-center gap-1.5 text-[11px] font-semibold text-orange-300">
+                    <div className="pt-3 border-t border-white/10 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>{lang === 'hi' ? 'TableTap में शामिल' : 'Included in TableTap'}</span>
                     </div>
@@ -127,7 +161,7 @@ export default function FeaturesSection() {
               />
             )
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   )

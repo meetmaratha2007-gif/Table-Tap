@@ -156,11 +156,11 @@ export default function AppleCafeScrollShowcase() {
   const ch3Opacity = useTransform(p, [0.49, 0.58, 0.72, 0.80], [0, 1, 1, 0])
   const ch3TitleY = useTransform(p, [0.50, 0.59, 0.73], [32, 0, -24])
   const layer1X = useTransform(p, [0.52, 0.65], [-90, 0])
-  const layer1RotY = useTransform(p, [0.52, 0.65], [22, 6])
-  const layer2Y = useTransform(p, [0.54, 0.67], [60, 0])
-  const layer2Scale = useTransform(p, [0.54, 0.67], [0.88, 1.04])
+  const layer1RotY = useTransform(p, [0.52, 0.65], [20, 4])
+  const layer2Y = useTransform(p, [0.54, 0.67], [52, 0])
+  const layer2Scale = useTransform(p, [0.54, 0.67], [0.9, 1.0])
   const layer3X = useTransform(p, [0.52, 0.65], [90, 0])
-  const layer3RotY = useTransform(p, [0.52, 0.65], [-22, -6])
+  const layer3RotY = useTransform(p, [0.52, 0.65], [-20, -4])
   const railScaleX = useTransform(p, [0.57, 0.70], [0, 1])
 
   // ── Chapter 4: Balanced Revenue Finale & Impact Estimator (0.72 -> 1.00) ──
@@ -430,7 +430,7 @@ export default function AppleCafeScrollShowcase() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-stretch">
               {/* Layer 1: Guest Order */}
               <motion.div
                 style={{ x: layer1X, rotateY: layer1RotY, transformStyle: 'preserve-3d' }}

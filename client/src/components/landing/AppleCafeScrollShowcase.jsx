@@ -18,60 +18,60 @@ const EXPLODING_DISHES = [
     name: 'Veggie Burger',
     price: '₹69',
     tag: 'Medium Spice',
-    tx: -340,
-    ty: -165,
-    rotZ: -7,
-    rotY: 18,
+    tx: -355,
+    ty: -125,
+    rotZ: -6,
+    rotY: 16,
   },
   {
     img: '/landing/classic-cold-coffee.webp',
     name: 'Cold Coffee',
     price: '₹79',
     tag: '+ Chocolate',
-    tx: 340,
-    ty: -155,
-    rotZ: 7,
-    rotY: -18,
+    tx: 355,
+    ty: -120,
+    rotZ: 6,
+    rotY: -16,
   },
   {
     img: '/landing/paneer-butter-masala.webp',
     name: 'Paneer Masala',
     price: '₹249',
     tag: 'Full Plate',
-    tx: -395,
-    ty: 20,
-    rotZ: -4,
-    rotY: 14,
+    tx: -415,
+    ty: 8,
+    rotZ: -3,
+    rotY: 12,
   },
   {
     img: '/landing/iced-caramel-macchiato.webp',
     name: 'Iced Macchiato',
     price: '₹129',
     tag: 'Bestseller',
-    tx: 395,
-    ty: 25,
-    rotZ: 4,
-    rotY: -14,
+    tx: 415,
+    ty: 12,
+    rotZ: 3,
+    rotY: -12,
   },
   {
     img: '/landing/chocolate-brownie.webp',
     name: 'Hot Brownie',
     price: '₹149',
     tag: 'Combo Deal',
-    tx: -305,
-    ty: 175,
-    rotZ: 5,
-    rotY: 16,
+    tx: -325,
+    ty: 132,
+    rotZ: 4,
+    rotY: 14,
   },
   {
     img: '/landing/kulhad-masala-chai.webp',
     name: 'Masala Chai',
     price: '₹49',
     tag: '1-Tap Reorder',
-    tx: 305,
-    ty: 175,
-    rotZ: -5,
-    rotY: -16,
+    tx: 325,
+    ty: 132,
+    rotZ: -4,
+    rotY: -14,
   },
 ]
 
@@ -97,61 +97,64 @@ export default function AppleCafeScrollShowcase() {
     return () => window.removeEventListener('resize', updateSpread)
   }, [])
 
-  // Silky scroll-linked master timeline (0 -> 1 over 380vh sticky track)
+  // Silky cinema inertia timeline (0 -> 1 over generous 520vh sticky track)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
   })
 
   const p = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 26,
-    mass: 0.35,
+    stiffness: 46,
+    damping: 20,
+    mass: 0.75,
+    restDelta: 0.0005,
   })
 
-  // Track active chapter pill for bottom dock
+  // Track active chapter cleanly for pointer events
   useEffect(() => {
     return scrollYProgress.on('change', (v) => {
-      if (v < 0.26) setActiveChapter(0)
-      else if (v < 0.54) setActiveChapter(1)
+      if (v < 0.23) setActiveChapter(0)
+      else if (v < 0.53) setActiveChapter(1)
       else if (v < 0.78) setActiveChapter(2)
       else setActiveChapter(3)
     })
   }, [scrollYProgress])
 
-  // ── Chapter 1: Hero Studio Cafe Table Zoom (0.00 -> 0.28) ──
-  const ch1Opacity = useTransform(p, [0, 0.18, 0.29], [1, 1, 0])
-  const ch1Scale = useTransform(p, [0, 0.29], [1.14, 1.0])
-  const ch1RotateX = useTransform(p, [0, 0.29], [8, 0])
-  const ch1TextY = useTransform(p, [0, 0.22, 0.29], [16, 0, -48])
+  // ── Non-overlapping smooth windows eliminate double-exposure ghosting & snaps ──
 
-  // ── Chapter 2: Exploding 3D Menu Gallery (0.20 -> 0.57) ──
-  const ch2Opacity = useTransform(p, [0.20, 0.29, 0.48, 0.57], [0, 1, 1, 0])
-  const ch2BgScale = useTransform(p, [0.20, 0.57], [1.18, 1.0])
-  const ch2CenterScale = useTransform(p, [0.22, 0.36, 0.49, 0.57], [0.76, 1.0, 1.0, 0.85])
-  const ch2CenterRotateY = useTransform(p, [0.22, 0.38, 0.54], [-18, 0, 14])
-  const ch2CenterRotateX = useTransform(p, [0.22, 0.38, 0.54], [12, 0, -6])
-  const ch2TitleY = useTransform(p, [0.21, 0.31, 0.50, 0.57], [36, 0, 0, -30])
-  // Radial explosion factor (0 = stacked behind center, 1 = fanned out in 3D)
-  const explodeProgress = useTransform(p, [0.27, 0.42, 0.50, 0.57], [0, 1, 1, 0.35])
-  const dishOpacity = useTransform(p, [0.26, 0.34, 0.49, 0.56], [0, 1, 1, 0])
+  // Chapter 1: Hero Studio Cafe Table Zoom (0.00 -> 0.22)
+  const ch1Opacity = useTransform(p, [0, 0.14, 0.22], [1, 1, 0])
+  const ch1Scale = useTransform(p, [0, 0.22], [1.1, 1.0])
+  const ch1RotateX = useTransform(p, [0, 0.22], [5, 0])
+  const ch1TextY = useTransform(p, [0, 0.15, 0.22], [12, 0, -28])
 
-  // ── Chapter 3: 3D Stacked Kitchen / Waiter / Sheet Layers (0.49 -> 0.80) ──
-  const ch3Opacity = useTransform(p, [0.49, 0.58, 0.72, 0.80], [0, 1, 1, 0])
-  const ch3TitleY = useTransform(p, [0.50, 0.59, 0.73], [32, 0, -24])
-  const layer1X = useTransform(p, [0.52, 0.65], [-90, 0])
-  const layer1RotY = useTransform(p, [0.52, 0.65], [20, 4])
-  const layer2Y = useTransform(p, [0.54, 0.67], [52, 0])
-  const layer2Scale = useTransform(p, [0.54, 0.67], [0.9, 1.0])
-  const layer3X = useTransform(p, [0.52, 0.65], [90, 0])
-  const layer3RotY = useTransform(p, [0.52, 0.65], [-20, -4])
-  const railScaleX = useTransform(p, [0.57, 0.70], [0, 1])
+  // Chapter 2: Exploding 3D Menu Gallery (0.24 -> 0.52)
+  const ch2Opacity = useTransform(p, [0.24, 0.31, 0.45, 0.52], [0, 1, 1, 0])
+  const ch2BgScale = useTransform(p, [0.24, 0.52], [1.12, 1.0])
+  const ch2CenterScale = useTransform(p, [0.24, 0.34, 0.45, 0.52], [0.84, 1.0, 1.0, 0.9])
+  const ch2CenterRotateY = useTransform(p, [0.24, 0.36, 0.52], [-12, 0, 8])
+  const ch2CenterRotateX = useTransform(p, [0.24, 0.36, 0.52], [8, 0, -4])
+  const ch2TitleY = useTransform(p, [0.24, 0.32, 0.46, 0.52], [22, 0, 0, -18])
+  // Gentle radial fan-out & gather back smoothly
+  const explodeProgress = useTransform(p, [0.26, 0.39, 0.45, 0.52], [0, 1, 1, 0.25])
+  const dishOpacity = useTransform(p, [0.26, 0.34, 0.45, 0.51], [0, 1, 1, 0])
 
-  // ── Chapter 4: Balanced Revenue Finale & Impact Estimator (0.72 -> 1.00) ──
-  const ch4Opacity = useTransform(p, [0.72, 0.83, 1], [0, 1, 1])
-  const ch4Y = useTransform(p, [0.72, 0.84], [48, 0])
-  const ch4Scale = useTransform(p, [0.72, 0.84], [0.92, 1])
-  const ch4RotateX = useTransform(p, [0.72, 0.85], [10, 0])
+  // Chapter 3: 3D Stacked Kitchen / Waiter / Sheet Layers (0.54 -> 0.77)
+  const ch3Opacity = useTransform(p, [0.54, 0.61, 0.70, 0.77], [0, 1, 1, 0])
+  const ch3TitleY = useTransform(p, [0.54, 0.62, 0.71], [22, 0, -16])
+  const layer1X = useTransform(p, [0.54, 0.64], [-55, 0])
+  const layer1RotY = useTransform(p, [0.54, 0.64], [14, 3])
+  const layer2Y = useTransform(p, [0.55, 0.65], [34, 0])
+  const layer2Scale = useTransform(p, [0.55, 0.65], [0.94, 1.0])
+  const layer3X = useTransform(p, [0.54, 0.64], [55, 0])
+  const layer3RotY = useTransform(p, [0.54, 0.64], [-14, -3])
+  const railScaleX = useTransform(p, [0.56, 0.68], [0, 1])
+
+  // Chapter 4: Balanced Revenue Finale & Impact Estimator (0.79 -> 1.00)
+  const ch4Opacity = useTransform(p, [0.79, 0.87, 1], [0, 1, 1])
+  const ch4Y = useTransform(p, [0.79, 0.88], [32, 0])
+  const ch4Scale = useTransform(p, [0.79, 0.88], [0.95, 1])
+  const ch4RotateX = useTransform(p, [0.79, 0.88], [6, 0])
 
   // Enable pointer events only on the currently active chapter so slider & CTA click cleanly
   const ch4PointerEvents = activeChapter === 3 ? 'auto' : 'none'
@@ -165,7 +168,7 @@ export default function AppleCafeScrollShowcase() {
       ref={sectionRef}
       aria-label="TableTap 3D Interactive Cafe Showcase"
       className="relative bg-[#070707] w-full"
-      style={{ height: '380vh', scrollMarginTop: '64px' }}
+      style={{ height: '520vh', scrollMarginTop: '64px' }}
     >
       {/* ── Pinned Full-Viewport Apple-Style 3D Stage ── */}
       <div
@@ -253,8 +256,8 @@ export default function AppleCafeScrollShowcase() {
 
           {/* Top Chapter Heading */}
           <motion.div
-            style={{ y: ch2TitleY }}
-            className="relative z-30 text-center max-w-2xl mx-auto mb-4 sm:mb-6 pt-12"
+            style={{ y: ch2TitleY, willChange: 'transform' }}
+            className="relative z-30 text-center max-w-2xl mx-auto mb-6 sm:mb-8 pt-16"
           >
             <span className="text-orange-400 text-xs font-bold uppercase tracking-[0.2em]">
               {isHi ? '02 · ब्रांडेड 3D डिजिटल मेन्यू' : '02 · BRANDED DIGITAL MENU'}
@@ -286,7 +289,7 @@ export default function AppleCafeScrollShowcase() {
           {/* Exploding 3D Product Centerpiece + 6 Orbiting Dish Cards */}
           <div
             style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-            className="relative z-20 w-full max-w-5xl h-[340px] sm:h-[410px] flex items-center justify-center"
+            className="relative z-20 w-full max-w-5xl h-[300px] sm:h-[360px] flex items-center justify-center"
           >
             {/* 6 Floating Real Dish Cards Exploding Outward in 3D */}
             {EXPLODING_DISHES.map((dish) => (
@@ -307,7 +310,7 @@ export default function AppleCafeScrollShowcase() {
                 rotateX: ch2CenterRotateX,
                 transformStyle: 'preserve-3d',
               }}
-              className="relative z-20 w-[260px] sm:w-[400px] lg:w-[470px] rounded-3xl p-[2px] bg-gradient-to-br from-amber-300/80 via-orange-500/60 to-amber-900/50 shadow-[0_30px_90px_rgba(249,115,22,0.28),0_0_80px_rgba(0,0,0,0.9)]"
+              className="relative z-20 w-[250px] sm:w-[375px] lg:w-[430px] rounded-3xl p-[2px] bg-gradient-to-br from-amber-300/80 via-orange-500/60 to-amber-900/50 shadow-[0_30px_90px_rgba(249,115,22,0.28),0_0_80px_rgba(0,0,0,0.9)]"
             >
               <div className="relative rounded-[22px] overflow-hidden bg-[#0e0b08] aspect-[16/10]">
                 <img
@@ -631,7 +634,7 @@ function ExplodingDishCard({ dish, explode, opacity, spreadScale }) {
   const y = useTransform(explode, [0, 1], [0, dish.ty * spreadScale])
   const rotateZ = useTransform(explode, [0, 1], [0, dish.rotZ])
   const rotateY = useTransform(explode, [0, 1], [0, dish.rotY])
-  const scale = useTransform(explode, [0, 1], [0.55, 1])
+  const scale = useTransform(explode, [0, 1], [0.72, 1])
 
   return (
     <motion.div
@@ -643,13 +646,14 @@ function ExplodingDishCard({ dish, explode, opacity, spreadScale }) {
         scale,
         opacity,
         transformStyle: 'preserve-3d',
+        willChange: 'transform, opacity',
       }}
-      className="absolute z-10 w-[132px] sm:w-[168px] rounded-2xl p-2 bg-[#14100c]/95 backdrop-blur-xl border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.85)]"
+      className="absolute z-10 w-[130px] sm:w-[162px] rounded-2xl p-1.5 sm:p-2 bg-[#14100c]/95 backdrop-blur-xl border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.85)]"
     >
       <img
         src={dish.img}
         alt={dish.name}
-        className="w-full h-16 sm:h-24 rounded-xl object-cover"
+        className="w-full h-14 sm:h-[78px] rounded-xl object-cover"
       />
       <div className="pt-2 px-0.5 flex items-center justify-between gap-1">
         <div className="min-w-0">

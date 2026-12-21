@@ -9,6 +9,11 @@ export function resolveImageUrl(pathOrUrl) {
   }
   const cleanPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`
 
+  // Frontend static assets in /public/landing/ are always served same-origin (never from API host)
+  if (cleanPath.startsWith('/landing/')) {
+    return cleanPath
+  }
+
   if (import.meta.env.DEV) {
     const envUrl = import.meta.env.VITE_API_URL
     if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {

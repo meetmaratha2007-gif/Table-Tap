@@ -3,8 +3,23 @@ import { clearMenuCache } from '../utils/menuCache.js'
 import {
   validateImageMagicBytes,
   processAndSaveLogoImage,
+  processAndSaveBannerImage,
   deleteImageFiles,
 } from '../utils/imageService.js'
+
+const normalizeBanners = (raw) => {
+  const arr = Array.isArray(raw) ? raw : []
+  return [0, 1, 2].map((i) => String(arr[i] || '').trim())
+}
+
+const isValidBannerUrl = (val) => {
+  if (!val) return true
+  return (
+    /^https:\/\/[^\s]+$/i.test(val) ||
+    val.startsWith('/uploads/') ||
+    val.startsWith('/landing/')
+  )
+}
 import {
   DEFAULT_GOOGLE_SHEET_ID,
   extractGoogleSheetId,
@@ -25,6 +40,7 @@ const serializeSettings = (restaurant) => {
     bankDetails: restaurant.settings?.bankDetails || '',
     brandColor: restaurant.settings?.brandColor || '#f97316',
     themeMode: restaurant.settings?.themeMode || 'light',
+    banners: normalizeBanners(restaurant.settings?.banners),
     coupons: (restaurant.settings?.coupons || []).map((c) => ({
       code: c.code,
       type: c.type || 'percent',
@@ -137,6 +153,7 @@ export const updateMyRestaurant = async (req, res, next) => {
       bankDetails,
       brandColor,
       themeMode,
+      banners,
       coupons,
       paymentModes,
       googleSheetsId,
@@ -288,6 +305,26 @@ export const updateMyRestaurant = async (req, res, next) => {
         })
       }
       restaurant.settings.themeMode = themeMode
+    }
+
+    // 8b. Customer ordering screen banner images (up to 3 slots)
+    if (banners !== undefined) {
+      if (!Array.isArray(banners) || banners.length > 3) {
+        return res.status(400).json({
+          success: false,
+          message: 'banners must be an array of up to 3 image URLs',
+        })
+      }
+      const cleanedBanners = normalizeBanners(banners)
+      for (let i = 0; i < cleanedBanners.length; i++) {
+        if (!isValidBannerUrl(cleanedBanners[i])) {
+          return res.status(400).json({
+            success: false,
+            message: `Banner ${i + 1} URL must start with https://, /uploads/, or be empty`,
+          })
+        }
+      }
+      restaurant.settings.banners = cleanedBanners
     }
 
     // 9. Discount Coupons
@@ -499,6 +536,102 @@ export const deleteRestaurantLogo = async (req, res, next) => {
       success: true,
       logoUrl: '',
       message: 'Logo removed',
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   POST /api/restaurant/me/banners/:index
+ * @desc    Upload one of the 3 customer ordering screen banner images (index 0-2)
+ * @access  Owner only
+ */
+export const uploadRestaurantBanner = async (req, res, next) => {
+  try {
+    const idx = Number.parseInt(req.params.index, 10)
+    if (!Number.isInteger(idx) || idx < 0 || idx > 2) {
+      return res.status(400).json({ success: false, message: 'Banner index must be 0, 1, or 2' })
+    }
+
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ success: false, message: 'Banner image file is required' })
+    }
+
+    const detectedType = validateImageMagicBytes(req.file.buffer)
+    if (!detectedType) {
+      return res.status(400).json({
+        success: false,
+        message: 'Only JPEG, PNG, and WebP images are supported',
+      })
+    }
+
+    const restaurant = await Restaurant.findById(req.user.restaurantId)
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: 'Restaurant not found' })
+    }
+
+    const current = normalizeBanners(restaurant.settings?.banners)
+    const oldBanner = current[idx]
+    const newBannerUrl = await processAndSaveBannerImage(req.file.buffer, restaurant._id)
+    current[idx] = newBannerUrl
+    restaurant.settings.banners = current
+    restaurant.markModified('settings.banners')
+    await restaurant.save()
+
+    if (oldBanner && oldBanner.startsWith('/uploads/')) {
+      deleteImageFiles(oldBanner)
+    }
+
+    clearMenuCache(restaurant._id, restaurant.slug)
+
+    return res.status(200).json({
+      success: true,
+      index: idx,
+      bannerUrl: newBannerUrl,
+      banners: current,
+      message: `Banner ${idx + 1} updated successfully`,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   DELETE /api/restaurant/me/banners/:index
+ * @desc    Reset one of the 3 customer ordering screen banner images back to default
+ * @access  Owner only
+ */
+export const deleteRestaurantBanner = async (req, res, next) => {
+  try {
+    const idx = Number.parseInt(req.params.index, 10)
+    if (!Number.isInteger(idx) || idx < 0 || idx > 2) {
+      return res.status(400).json({ success: false, message: 'Banner index must be 0, 1, or 2' })
+    }
+
+    const restaurant = await Restaurant.findById(req.user.restaurantId)
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: 'Restaurant not found' })
+    }
+
+    const current = normalizeBanners(restaurant.settings?.banners)
+    const oldBanner = current[idx]
+    current[idx] = ''
+    restaurant.settings.banners = current
+    restaurant.markModified('settings.banners')
+    await restaurant.save()
+
+    if (oldBanner && oldBanner.startsWith('/uploads/')) {
+      deleteImageFiles(oldBanner)
+    }
+
+    clearMenuCache(restaurant._id, restaurant.slug)
+
+    return res.status(200).json({
+      success: true,
+      index: idx,
+      banners: current,
+      message: `Banner ${idx + 1} reset to default`,
     })
   } catch (error) {
     next(error)

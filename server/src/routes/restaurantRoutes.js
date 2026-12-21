@@ -4,6 +4,8 @@ import {
   updateMyRestaurant,
   uploadRestaurantLogo,
   deleteRestaurantLogo,
+  uploadRestaurantBanner,
+  deleteRestaurantBanner,
 } from '../controllers/restaurantController.js'
 import { protect, authorize, tenantScope } from '../middleware/auth.js'
 import { uploadRateLimiter } from '../middleware/rateLimiter.js'
@@ -29,5 +31,15 @@ router.post(
   uploadRestaurantLogo
 )
 router.delete('/me/logo', authorize('owner'), uploadRateLimiter, deleteRestaurantLogo)
+
+// Ordering-screen hero banners (3 slots: index 0, 1, 2): owner only
+router.post(
+  '/me/banners/:index',
+  authorize('owner'),
+  uploadRateLimiter,
+  dishImageUploadMiddleware,
+  uploadRestaurantBanner
+)
+router.delete('/me/banners/:index', authorize('owner'), uploadRateLimiter, deleteRestaurantBanner)
 
 export default router

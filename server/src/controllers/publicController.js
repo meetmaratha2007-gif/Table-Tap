@@ -127,6 +127,7 @@ export const getPublicMenu = async (req, res, next) => {
           bankDetails: restaurant.settings?.bankDetails || '',
           brandColor: restaurant.settings?.brandColor || '#f97316',
           themeMode: restaurant.settings?.themeMode || 'light',
+          banners: [0, 1, 2].map((i) => String(restaurant.settings?.banners?.[i] || '').trim()),
           coupons: (restaurant.settings?.coupons || [])
             .filter((c) => c.isActive !== false)
             .map((c) => ({

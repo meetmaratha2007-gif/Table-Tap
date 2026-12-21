@@ -123,6 +123,10 @@ const restaurantSchema = new mongoose.Schema(
         enum: ['light', 'dark'],
         default: 'light',
       },
+      banners: {
+        type: [String],
+        default: [],
+      },
       coupons: [
         {
           code: { type: String, required: true, trim: true, uppercase: true, maxlength: 24 },

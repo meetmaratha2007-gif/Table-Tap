@@ -183,3 +183,28 @@ export const processAndSaveLogoImage = async (buffer, restaurantId) => {
 
   return `/uploads/${restaurantId}/${filename}`
 }
+
+/**
+ * Process restaurant ordering-screen hero banner image (1200x480 cover WebP)
+ */
+export const processAndSaveBannerImage = async (buffer, restaurantId) => {
+  const restaurantDir = path.join(UPLOAD_DIR, restaurantId.toString())
+  if (!fs.existsSync(restaurantDir)) {
+    fs.mkdirSync(restaurantDir, { recursive: true })
+  }
+
+  const randomHex = crypto.randomBytes(12).toString('hex')
+  const filename = `banner_${randomHex}.webp`
+  const filePath = path.join(restaurantDir, filename)
+
+  await sharp(buffer, { limitInputPixels: 40000000 })
+    .rotate()
+    .resize(1200, 480, {
+      fit: 'cover',
+      position: 'centre',
+    })
+    .webp({ quality: 84 })
+    .toFile(filePath)
+
+  return `/uploads/${restaurantId}/${filename}`
+}

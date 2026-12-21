@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { resolveImageUrl } from '../../utils/imageUrl'
 
-const DEFAULT_BANNER_PATHS = [
-  '/uploads/demo-dishes/cafe-banner.webp',
-  '/uploads/demo-dishes/cafe-banner-2.webp',
-  '/uploads/demo-dishes/cafe-banner-3.webp',
+export const DEFAULT_BANNER_PATHS = [
+  '/landing/cafe-banner.webp',
+  '/landing/cafe-banner-2.webp',
+  '/landing/cafe-banner-3.webp',
 ]
 
 export default function CafeBannerCarousel({
@@ -15,12 +15,20 @@ export default function CafeBannerCarousel({
   className = '',
 }) {
   const slides = useMemo(() => {
-    const custom = restaurant?.coverImage || restaurant?.bannerImage
-    const paths = custom
-      ? [custom, ...DEFAULT_BANNER_PATHS.filter((p) => p !== custom)]
-      : DEFAULT_BANNER_PATHS
-    return paths.map((p) => resolveImageUrl(p)).filter(Boolean)
-  }, [restaurant?.coverImage, restaurant?.bannerImage])
+    const rawList = Array.isArray(restaurant?.banners)
+      ? restaurant.banners
+      : Array.isArray(restaurant?.settings?.banners)
+      ? restaurant.settings.banners
+      : []
+
+    return DEFAULT_BANNER_PATHS.map((fallbackPath, idx) => {
+      const custom = String(rawList[idx] || '').trim()
+      return {
+        src: resolveImageUrl(custom || fallbackPath),
+        fallback: fallbackPath,
+      }
+    })
+  }, [restaurant?.banners, restaurant?.settings?.banners])
 
   const [activeIdx, setActiveIdx] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
@@ -147,15 +155,20 @@ export default function CafeBannerCarousel({
           transform: `translate3d(calc(-${activeIdx * 100}% + ${dragDelta}px), 0, 0)`,
         }}
       >
-        {slides.map((src, idx) => (
-          <div key={src} className="w-full h-full shrink-0 relative bg-slate-900">
+        {slides.map((slide, idx) => (
+          <div key={`${idx}-${slide.src}`} className="w-full h-full shrink-0 relative bg-slate-900">
             <img
-              src={src}
+              src={slide.src}
               alt={`${restaurant?.name || 'Cafe'} ambiance ${idx + 1}`}
               draggable={false}
               className="w-full h-full object-cover pointer-events-none"
               onError={(e) => {
-                e.currentTarget.style.opacity = '0'
+                if (e.currentTarget.dataset.fallbackApplied) {
+                  e.currentTarget.style.opacity = '0'
+                } else {
+                  e.currentTarget.dataset.fallbackApplied = '1'
+                  e.currentTarget.src = slide.fallback
+                }
               }}
             />
           </div>

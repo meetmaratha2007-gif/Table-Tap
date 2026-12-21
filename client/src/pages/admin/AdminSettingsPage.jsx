@@ -19,11 +19,15 @@ import {
   Sun,
   Moon,
   Check,
+  Image as ImageIcon,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useToast } from '../../components/ui/Toast'
 import { resolveImageUrl } from '../../utils/imageUrl'
 import { BRAND_COLOR_PRESETS, applyBrandColor } from '../../utils/brandTheme'
+import { DEFAULT_BANNER_PATHS } from '../../components/shared/CafeBannerCarousel'
+
+const normalizeBanners = (arr) => [0, 1, 2].map((i) => String(arr?.[i] || '').trim())
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Textarea from '../../components/ui/Textarea'
@@ -59,6 +63,7 @@ export default function AdminSettingsPage() {
         bankDetails: cachedRest.settings?.bankDetails || '',
         brandColor: cachedRest.settings?.brandColor || '#f97316',
         themeMode: cachedRest.settings?.themeMode || 'light',
+        banners: normalizeBanners(cachedRest.settings?.banners),
         coupons: cachedRest.settings?.coupons || [],
         paymentModes: {
           upi: cachedRest.settings?.paymentModes?.upi !== false,
@@ -73,6 +78,7 @@ export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(!cachedRest)
   const [saving, setSaving] = useState(false)
   const [uploadingLogo, setUploadingLogo] = useState(false)
+  const [uploadingBannerIdx, setUploadingBannerIdx] = useState(null)
   const [error, setError] = useState(null)
   const [successMsg, setSuccessMsg] = useState(null)
 
@@ -100,6 +106,7 @@ export default function AdminSettingsPage() {
       bankDetails: '',
       brandColor: '#f97316',
       themeMode: 'light',
+      banners: ['', '', ''],
       coupons: [],
       paymentModes: {
         upi: true,
@@ -144,6 +151,7 @@ export default function AdminSettingsPage() {
           bankDetails: r.settings?.bankDetails || '',
           brandColor: r.settings?.brandColor || '#f97316',
           themeMode: r.settings?.themeMode || 'light',
+          banners: normalizeBanners(r.settings?.banners),
           coupons: r.settings?.coupons || [],
           paymentModes: {
             upi: r.settings?.paymentModes?.upi !== false,
@@ -189,7 +197,8 @@ export default function AdminSettingsPage() {
       formData.address !== initialData.address ||
       formData.logoUrl !== initialData.logoUrl ||
       formData.brandColor !== initialData.brandColor ||
-      formData.themeMode !== initialData.themeMode
+      formData.themeMode !== initialData.themeMode ||
+      JSON.stringify(formData.banners) !== JSON.stringify(initialData.banners)
 
     const payments =
       String(formData.taxPercent) !== String(initialData.taxPercent) ||
@@ -252,6 +261,67 @@ export default function AdminSettingsPage() {
 
   const handleRemoveLogo = () => {
     setFormData((prev) => ({ ...prev, logoUrl: '' }))
+  }
+
+  const handleBannerUpload = async (idx, e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const fd = new FormData()
+    fd.append('image', file)
+
+    try {
+      setUploadingBannerIdx(idx)
+      const res = await api.post(`/api/restaurant/me/banners/${idx}`, fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      const nextBanners = normalizeBanners(res.data?.banners)
+      setFormData((prev) => ({ ...prev, banners: nextBanners }))
+      setInitialData((prev) => (prev ? { ...prev, banners: nextBanners } : prev))
+      api.clearCache(['/api/restaurant/me'])
+      toastSuccess(`Banner ${idx + 1} updated live!`)
+    } catch (err) {
+      toastError(err.message || `Failed to upload banner ${idx + 1}`)
+    } finally {
+      setUploadingBannerIdx(null)
+    }
+  }
+
+  const handleResetBanner = async (idx) => {
+    const current = String(formData.banners?.[idx] || '').trim()
+    if (!current) return
+
+    if (current.startsWith('/uploads/')) {
+      try {
+        setUploadingBannerIdx(idx)
+        const res = await api.delete(`/api/restaurant/me/banners/${idx}`)
+        const nextBanners = normalizeBanners(res.data?.banners)
+        setFormData((prev) => ({ ...prev, banners: nextBanners }))
+        setInitialData((prev) => (prev ? { ...prev, banners: nextBanners } : prev))
+        api.clearCache(['/api/restaurant/me'])
+        toastSuccess(`Banner ${idx + 1} reset to default!`)
+      } catch (err) {
+        toastError(err.message || `Failed to reset banner ${idx + 1}`)
+      } finally {
+        setUploadingBannerIdx(null)
+      }
+      return
+    }
+
+    setFormData((prev) => {
+      const next = normalizeBanners(prev.banners)
+      next[idx] = ''
+      return { ...prev, banners: next }
+    })
+  }
+
+  const handleBannerUrlChange = (idx, value) => {
+    setFormData((prev) => {
+      const next = normalizeBanners(prev.banners)
+      next[idx] = value
+      return { ...prev, banners: next }
+    })
   }
 
   const handleAddCoupon = () => {
@@ -357,6 +427,7 @@ export default function AdminSettingsPage() {
         bankDetails: (formData.bankDetails || '').trim(),
         brandColor: formData.brandColor || '#f97316',
         themeMode: formData.themeMode || 'light',
+        banners: normalizeBanners(formData.banners),
         coupons: formData.coupons || [],
         paymentModes: formData.paymentModes || {
           upi: true,
@@ -390,6 +461,7 @@ export default function AdminSettingsPage() {
           bankDetails: updated.settings?.bankDetails || '',
           brandColor: updated.settings?.brandColor || '#f97316',
           themeMode: updated.settings?.themeMode || 'light',
+          banners: normalizeBanners(updated.settings?.banners),
           coupons: updated.settings?.coupons || [],
           paymentModes: {
             upi: updated.settings?.paymentModes?.upi !== false,
@@ -612,6 +684,102 @@ export default function AdminSettingsPage() {
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Street, Landmark, City, State, PIN"
                 />
+              </Card>
+
+              {/* Ordering Screen Banner Images (3 Slides) */}
+              <Card className="p-5 sm:p-6 space-y-5">
+                <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
+                  <ImageIcon className="w-5 h-5 text-orange-600 shrink-0" />
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      Ordering Screen Banners (3 Images)
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Customize the 3 sliding cafe photos shown at the top of your customer QR menu. Upload straight from phone or paste an https:// image link.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {[0, 1, 2].map((idx) => {
+                    const customVal = String(formData.banners?.[idx] || '').trim()
+                    const fallbackPath = DEFAULT_BANNER_PATHS[idx]
+                    const previewSrc = resolveImageUrl(customVal || fallbackPath)
+                    const isUploading = uploadingBannerIdx === idx
+
+                    return (
+                      <div
+                        key={idx}
+                        className="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden flex flex-col"
+                      >
+                        <div className="relative aspect-[5/2] bg-slate-900 overflow-hidden">
+                          <img
+                            src={previewSrc}
+                            alt={`Ordering banner ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              if (!e.currentTarget.dataset.fallbackApplied) {
+                                e.currentTarget.dataset.fallbackApplied = '1'
+                                e.currentTarget.src = fallbackPath
+                              }
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-xs text-[10px] font-bold text-white">
+                            Banner {idx + 1}
+                          </span>
+                          <span
+                            className={`absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                              customVal
+                                ? 'bg-emerald-500/90 text-white'
+                                : 'bg-white/85 text-slate-700'
+                            }`}
+                          >
+                            {customVal ? 'Custom' : 'Default'}
+                          </span>
+                        </div>
+
+                        <div className="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
+                          <div className="flex items-center gap-2">
+                            <label className="flex-1 min-h-[38px] px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                              <Upload className="w-3.5 h-3.5 shrink-0" />
+                              <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className="hidden"
+                                disabled={isUploading}
+                                onChange={(e) => handleBannerUpload(idx, e)}
+                              />
+                            </label>
+                            {customVal && (
+                              <button
+                                type="button"
+                                onClick={() => handleResetBanner(idx)}
+                                disabled={isUploading}
+                                className="min-h-[38px] px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition shrink-0"
+                                title={`Reset Banner ${idx + 1} to default`}
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+
+                          <input
+                            type="url"
+                            value={customVal}
+                            onChange={(e) => handleBannerUrlChange(idx, e.target.value)}
+                            placeholder="Or paste https:// image URL"
+                            className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Tip: Direct uploaded photos save instantly (1200×480 WebP). If you paste an external <code className="font-mono">https://</code> URL (e.g. Cloudinary), click <strong>Save Changes</strong> below.
+                </p>
               </Card>
 
               {/* Brand Color & App Theme */}

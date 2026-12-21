@@ -731,7 +731,7 @@ export default function AdminMenuPage() {
                 <button
                   type="button"
                   onClick={(e) => openEditCategory(cat, e)}
-                  className="p-0.5 rounded opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-700 transition cursor-pointer"
+                  className="p-1 sm:p-0.5 rounded opacity-75 sm:opacity-0 sm:group-hover:opacity-100 text-slate-400 hover:text-slate-700 transition cursor-pointer"
                   title="Edit category"
                   aria-label={`Edit ${cat.name}`}
                 >
@@ -745,7 +745,7 @@ export default function AdminMenuPage() {
         <button
           type="button"
           onClick={openAddCategory}
-          className="pb-3 text-xs font-bold text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+          className="hidden sm:inline-flex pb-3 text-xs font-bold text-orange-600 hover:text-orange-700 items-center gap-1 shrink-0 cursor-pointer transition"
           title="Add Category"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -819,11 +819,11 @@ export default function AdminMenuPage() {
                   <button
                     type="button"
                     onClick={() => openEditItem(dish)}
-                    className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-sm border border-slate-200/60 flex items-center justify-center transition cursor-pointer"
+                    className="absolute top-2.5 right-2.5 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-sm border border-slate-200/60 flex items-center justify-center transition cursor-pointer"
                     title={`Edit ${dish.name}`}
                     aria-label={`Edit ${dish.name}`}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                 </div>
 
@@ -884,12 +884,12 @@ export default function AdminMenuPage() {
         subtitle="Manage dish details, high-res photo, pricing and options"
         width="lg"
         footer={
-          <div className="flex items-center justify-between gap-3 w-full">
+          <div className="flex items-center justify-between gap-2 flex-wrap w-full">
             <div>
               {editingItem && (
                 <Button
                   variant="danger"
-                  size="md"
+                  size="sm"
                   icon={Trash2}
                   onClick={() => {
                     const target = editingItem
@@ -902,13 +902,13 @@ export default function AdminMenuPage() {
                 </Button>
               )}
             </div>
-            <div className="flex items-center gap-3">
-              <Button variant="secondary" size="md" onClick={handleCloseDrawer} disabled={itemSubmitting}>
+            <div className="flex items-center gap-2 ml-auto">
+              <Button variant="secondary" size="sm" onClick={handleCloseDrawer} disabled={itemSubmitting}>
                 Cancel
               </Button>
               <Button
                 variant="primary"
-                size="md"
+                size="sm"
                 loading={itemSubmitting || photoUploading}
                 onClick={handleSaveItem}
               >

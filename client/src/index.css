@@ -609,6 +609,63 @@
   }
 }
 
+/* Mobile admin usability: stop iOS Safari auto-zoom on inputs < 16px */
+@media screen and (max-width: 767px) {
+  .admin-shell-root input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
+  .admin-shell-root select,
+  .admin-shell-root textarea {
+    font-size: 16px;
+  }
+}
+
+/* Extend dark theme to BottomSheet/Modal/Drawer dialogs rendered outside <main> */
+@media screen {
+  .admin-dark [role="dialog"] > div {
+    background-color: #0f172a !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+    color: #e2e8f0 !important;
+  }
+  .admin-dark [role="dialog"] .bg-white,
+  .admin-dark [role="dialog"] .bg-slate-50\/80,
+  .admin-dark [role="dialog"] .bg-slate-50\/70,
+  .admin-dark [role="dialog"] .bg-slate-50\/50,
+  .admin-dark [role="dialog"] .bg-slate-50 {
+    background-color: rgba(30, 41, 59, 0.85) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  .admin-dark [role="dialog"] .text-slate-900,
+  .admin-dark [role="dialog"] .text-slate-800 {
+    color: #f1f5f9 !important;
+  }
+  .admin-dark [role="dialog"] .text-slate-700,
+  .admin-dark [role="dialog"] .text-slate-600 {
+    color: #cbd5e1 !important;
+  }
+  .admin-dark [role="dialog"] .text-slate-500,
+  .admin-dark [role="dialog"] .text-slate-400 {
+    color: #94a3b8 !important;
+  }
+  .admin-dark [role="dialog"] .border-slate-100,
+  .admin-dark [role="dialog"] .border-slate-200,
+  .admin-dark [role="dialog"] .border-slate-200\/80 {
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  .admin-dark [role="dialog"] .bg-rose-50 {
+    background-color: rgba(244, 63, 94, 0.16) !important;
+    border-color: rgba(244, 63, 94, 0.35) !important;
+  }
+  .admin-dark [role="dialog"] .text-rose-700 {
+    color: #fda4af !important;
+  }
+  .admin-dark [role="dialog"] input,
+  .admin-dark [role="dialog"] select,
+  .admin-dark [role="dialog"] textarea {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    color: #f8fafc !important;
+    border-color: rgba(148, 163, 184, 0.25) !important;
+  }
+}
+
 /* Honor prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

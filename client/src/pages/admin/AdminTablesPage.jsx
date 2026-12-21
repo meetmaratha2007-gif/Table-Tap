@@ -190,7 +190,7 @@ export default function AdminTablesPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* ── Stat Cards ── */}
-      <div className="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="no-print grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
           label="Free Tables"
           value={loading ? '...' : freeCount}
@@ -211,6 +211,7 @@ export default function AdminTablesPage() {
           subtext="Unserved kitchen tickets"
           variant="brand"
           loading={loading}
+          className="col-span-2 sm:col-span-1"
         />
       </div>
 

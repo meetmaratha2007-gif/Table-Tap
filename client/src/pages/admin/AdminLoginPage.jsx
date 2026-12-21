@@ -74,24 +74,27 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F7F5] flex flex-col lg:flex-row antialiased">
-      {/* Left Brand Panel (Desktop) */}
-      <div className="lg:w-1/2 bg-gradient-to-br from-orange-600 via-orange-700 to-orange-900 text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+      {/* Left Brand Panel (Compact bar on mobile so Sign In sits above the fold!) */}
+      <div className="lg:w-1/2 bg-gradient-to-br from-orange-600 via-orange-700 to-orange-900 text-white p-5 sm:p-8 lg:p-16 flex flex-col justify-between relative overflow-hidden shrink-0">
         {/* Subtle decorative circles */}
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-black/20 rounded-full blur-3xl pointer-events-none" />
 
         {/* Top Logo */}
-        <div className="relative z-10">
+        <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white text-orange-600 font-black text-xl flex items-center justify-center shadow-lg">
+            <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-xl lg:rounded-2xl bg-white text-orange-600 font-black text-lg lg:text-xl flex items-center justify-center shadow-lg">
               T
             </div>
-            <span className="text-2xl font-black tracking-tight text-white">TableTap</span>
+            <span className="text-xl lg:text-2xl font-black tracking-tight text-white">TableTap</span>
           </div>
+          <span className="lg:hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/15 text-orange-100 border border-white/20">
+            Admin Portal
+          </span>
         </div>
 
-        {/* Center Value Props */}
-        <div className="relative z-10 my-12 lg:my-0 space-y-6 max-w-md">
+        {/* Center Value Props (Desktop only so mobile goes straight to Login form) */}
+        <div className="hidden lg:block relative z-10 my-0 space-y-6 max-w-md">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-orange-100 backdrop-blur-sm border border-white/20">
             <Sparkles className="w-3.5 h-3.5" />
             Restaurant Operating System
@@ -118,14 +121,14 @@ export default function AdminLoginPage() {
         </div>
 
         {/* Bottom footer credit */}
-        <div className="relative z-10 text-xs text-orange-200/70">
+        <div className="hidden lg:block relative z-10 text-xs text-orange-200/70">
           &copy; {new Date().getFullYear()} TableTap Inc. All rights reserved.
         </div>
       </div>
 
       {/* Right Form Panel */}
-      <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-12 lg:p-16">
-        <div className="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-card">
+      <div className="flex-1 lg:w-1/2 flex items-center justify-center p-4 sm:p-10 lg:p-16">
+        <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-card">
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Staff Sign In</h1>
             <p className="text-sm text-slate-500 mt-1.5">

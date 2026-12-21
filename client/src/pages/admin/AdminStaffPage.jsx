@@ -284,11 +284,11 @@ export default function AdminStaffPage() {
                 </div>
 
                 {/* Right: Status Switch & Password Reset */}
-                <div className="flex items-center gap-4 self-end sm:self-center">
+                <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                   {!isOwner ? (
                     <>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+                        <span className="text-xs text-slate-500 font-medium">
                           {member.isActive ? 'Active' : 'Inactive'}
                         </span>
                         <Switch
@@ -399,7 +399,8 @@ export default function AdminStaffPage() {
               <button
                 type="button"
                 onClick={() => setShowAddPassword(!showAddPassword)}
-                className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                aria-label={showAddPassword ? 'Hide password' : 'Show password'}
               >
                 {showAddPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -468,7 +469,8 @@ export default function AdminStaffPage() {
               <button
                 type="button"
                 onClick={() => setShowResetPassword(!showResetPassword)}
-                className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                aria-label={showResetPassword ? 'Hide password' : 'Show password'}
               >
                 {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

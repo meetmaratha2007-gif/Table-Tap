@@ -529,59 +529,98 @@ export default function AdminReportsPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="bg-slate-50/70 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Table</th>
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3 text-right">Subtotal</th>
-                  <th className="px-4 py-3 text-right">Tax/GST</th>
-                  <th className="px-4 py-3 text-right">Svc</th>
-                  <th className="px-4 py-3 text-right">Total</th>
-                  <th className="px-4 py-3">Method</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {records.map((rec) => {
-                  const meta = METHOD_META[rec.paymentMethod] || METHOD_META.cash
-                  return (
-                    <tr key={rec.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-4 py-3 text-slate-600 tabular-nums whitespace-nowrap">
-                        {rec.date || '—'}
-                      </td>
-                      <td className="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">
-                        Table {rec.tableNumber}
-                      </td>
-                      <td className="px-4 py-3 text-slate-700 font-medium">
-                        {rec.customerName}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-slate-700">
-                        ₹{formatINR(rec.subtotal)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-slate-600">
-                        ₹{formatINR(rec.tax)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-slate-600">
-                        ₹{formatINR(rec.serviceCharge)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-extrabold text-slate-900">
+          <>
+            {/* Mobile Transaction Card List (Zero Horizontal Scroll) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {records.map((rec) => {
+                const meta = METHOD_META[rec.paymentMethod] || METHOD_META.cash
+                return (
+                  <div key={rec.id} className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-sm text-slate-900">
+                            Table {rec.tableNumber}
+                          </span>
+                          <span
+                            className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badgeBg}`}
+                          >
+                            {rec.paymentMethodLabel}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                          {rec.customerName} • {rec.date || '—'}
+                        </p>
+                      </div>
+                      <span className="text-base font-black text-slate-900 tabular-nums shrink-0">
                         ₹{formatINR(rec.total)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badgeBg}`}
-                        >
-                          {rec.paymentMethodLabel}
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500 tabular-nums flex-wrap">
+                      <span>Sub: ₹{formatINR(rec.subtotal)}</span>
+                      <span>GST: ₹{formatINR(rec.tax)}</span>
+                      <span>Svc: ₹{formatINR(rec.serviceCharge)}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-slate-50/70 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Table</th>
+                    <th className="px-4 py-3">Customer</th>
+                    <th className="px-4 py-3 text-right">Subtotal</th>
+                    <th className="px-4 py-3 text-right">Tax/GST</th>
+                    <th className="px-4 py-3 text-right">Svc</th>
+                    <th className="px-4 py-3 text-right">Total</th>
+                    <th className="px-4 py-3">Method</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {records.map((rec) => {
+                    const meta = METHOD_META[rec.paymentMethod] || METHOD_META.cash
+                    return (
+                      <tr key={rec.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="px-4 py-3 text-slate-600 tabular-nums whitespace-nowrap">
+                          {rec.date || '—'}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">
+                          Table {rec.tableNumber}
+                        </td>
+                        <td className="px-4 py-3 text-slate-700 font-medium">
+                          {rec.customerName}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums text-slate-700">
+                          ₹{formatINR(rec.subtotal)}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                          ₹{formatINR(rec.tax)}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums text-slate-600">
+                          ₹{formatINR(rec.serviceCharge)}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-extrabold text-slate-900">
+                          ₹{formatINR(rec.total)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badgeBg}`}
+                          >
+                            {rec.paymentMethodLabel}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
 

@@ -85,7 +85,7 @@ export default function AdminHomePage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <SegmentedControl
             options={[
               { label: 'Today', value: 'today' },
@@ -122,7 +122,7 @@ export default function AdminHomePage() {
       ) : (
         <>
           {/* 4 Stat Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <StatCard
               label={range === 'today' ? "Today's Orders" : '7-Day Orders'}
               value={loading ? '...' : (data?.ordersCount ?? 0)}
@@ -192,7 +192,7 @@ export default function AdminHomePage() {
               ) : (
                 <div className="space-y-4">
                   {/* Plain SVG/CSS Bar Chart */}
-                  <div className="h-48 flex items-end gap-3 sm:gap-6 justify-between pt-6 px-2 border-b border-slate-100">
+                  <div className="h-44 sm:h-48 flex items-end gap-2 sm:gap-6 justify-between pt-6 px-1 sm:px-2 border-b border-slate-100">
                     {data?.dailySeries?.map((day) => {
                       const heightPercent =
                         maxDailyCollection > 0
@@ -288,23 +288,23 @@ export default function AdminHomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Waiting Orders > 10m */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 shrink-0">
                     <Clock className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Orders Waiting &gt; 10m</h4>
-                    <p className="text-xs text-slate-500 mt-0.5">Kitchen delays requiring follow-up</p>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-bold text-slate-900 leading-snug">Orders Waiting &gt; 10m</h4>
+                    <p className="text-xs text-slate-500 mt-0.5 leading-snug">Kitchen delays requiring follow-up</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 shrink-0">
                   <span className="text-lg font-black text-slate-900 tabular-nums">
                     {loading ? '...' : (data?.waitingOverTenMinutes ?? 0)}
                   </span>
                   <Link
                     to="/admin/orders"
-                    className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-orange-600 transition"
+                    className="min-h-[36px] inline-flex items-center text-xs font-semibold px-3 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-orange-600 transition"
                   >
                     View
                   </Link>
@@ -312,14 +312,14 @@ export default function AdminHomePage() {
               </div>
 
               {/* Unavailable dishes */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 shrink-0">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">Unavailable Dishes (86&apos;d)</h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-bold text-slate-900 leading-snug">Unavailable Dishes (86&apos;d)</h4>
+                    <p className="text-xs text-slate-500 mt-0.5 leading-snug">
                       {loading
                         ? '...'
                         : data?.unavailableDishes?.length
@@ -328,13 +328,13 @@ export default function AdminHomePage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 shrink-0">
                   <span className="text-lg font-black text-slate-900 tabular-nums">
                     {loading ? '...' : (data?.unavailableDishes?.length ?? 0)}
                   </span>
                   <Link
                     to="/admin/availability"
-                    className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-orange-600 transition"
+                    className="min-h-[36px] inline-flex items-center text-xs font-semibold px-3 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-orange-600 transition"
                   >
                     Manage
                   </Link>

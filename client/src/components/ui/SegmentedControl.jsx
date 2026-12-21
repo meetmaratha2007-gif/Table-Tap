@@ -24,7 +24,7 @@ export default function SegmentedControl({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`inline-flex items-center bg-slate-100 rounded-xl border border-slate-200/80 ${sizeMap[size] || sizeMap.md} ${className}`}
+      className={`inline-flex items-center max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-slate-100 rounded-xl border border-slate-200/80 ${sizeMap[size] || sizeMap.md} ${className}`}
     >
       {options.map((opt) => {
         const isSelected = opt.value === value
@@ -38,7 +38,7 @@ export default function SegmentedControl({
             aria-checked={isSelected}
             disabled={opt.disabled}
             onClick={() => onChange && onChange(opt.value)}
-            className={`flex items-center justify-center gap-1.5 font-medium rounded-lg transition-all duration-150 select-none ${
+            className={`flex items-center justify-center gap-1.5 font-medium rounded-lg transition-all duration-150 select-none whitespace-nowrap shrink-0 ${
               itemPadding[size] || itemPadding.md
             } ${
               isSelected

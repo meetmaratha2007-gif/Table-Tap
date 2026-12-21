@@ -303,13 +303,13 @@ export default function AdminTablesSetupPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Top Header: Single Headline, Single Edge, One Primary CTA */}
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+      <div className="flex items-center justify-between gap-2.5 sm:gap-4">
+        <h2 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
           Tables & QR Setup
         </h2>
 
         {isOwnerOrManager && (
-          <div className="flex items-center gap-2" ref={headerMenuRef}>
+          <div className="flex items-center gap-2 shrink-0" ref={headerMenuRef}>
             <Button
               variant="primary"
               size="sm"
@@ -428,21 +428,122 @@ export default function AdminTablesSetupPage() {
                 </select>
               )}
 
-              <div className="relative">
+              <div className="relative flex-1 sm:flex-initial">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search table or section..."
-                  className="h-9 pl-8 pr-3 w-48 sm:w-56 rounded-lg border border-slate-200 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+                  className="h-9 pl-8 pr-3 w-full sm:w-56 rounded-lg border border-slate-200 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
                 />
               </div>
             </div>
           </div>
 
-          {/* Data Table */}
-          <div className="overflow-x-auto">
+          {/* Mobile Card List (Zero Horizontal Scroll or Clipped Menus) */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {filteredTables.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-500">
+                No tables match your filter.
+              </div>
+            ) : (
+              filteredTables.map((tbl) => {
+                const isActive = tbl.isActive !== false
+                return (
+                  <div key={tbl.id || tbl._id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-black text-base text-slate-900 tabular-nums">
+                            #{tbl.number}
+                          </span>
+                          <span className="font-semibold text-sm text-slate-800 truncate">
+                            {tbl.label || `Table ${tbl.number}`}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {tbl.section || 'Main Dining Hall'} •{' '}
+                          {tbl.qrTokenRotatedAt
+                            ? `Rotated ${new Date(tbl.qrTokenRotatedAt).toLocaleDateString([], {
+                                month: 'short',
+                                day: 'numeric',
+                              })}`
+                            : 'Initial QR'}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold shrink-0 ${
+                          isActive ? 'text-emerald-700' : 'text-slate-400'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isActive ? 'bg-emerald-500' : 'bg-slate-400'
+                          }`}
+                        />
+                        {isActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {tbl.qrUrl && (
+                        <a
+                          href={tbl.qrUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Open</span>
+                        </a>
+                      )}
+                      {isOwnerOrManager && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openEdit(tbl)}
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRotateQR(tbl)}
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs cursor-pointer"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>Rotate QR</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(tbl)}
+                            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs cursor-pointer"
+                          >
+                            <Power className="w-3.5 h-3.5" />
+                            <span>{isActive ? 'Disable' : 'Enable'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTable(tbl)}
+                            className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-semibold text-xs cursor-pointer ml-auto"
+                            aria-label={`Delete Table ${tbl.number}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+
+          {/* Desktop Data Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">

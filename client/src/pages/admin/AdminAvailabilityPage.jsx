@@ -136,8 +136,8 @@ export default function AdminAvailabilityPage() {
   }, [categories])
 
   return (
-    <div className="flex-1 flex flex-col p-4 md:p-6 bg-slate-50 min-h-screen">
-      <div className="max-w-7xl mx-auto w-full space-y-5">
+    <div className="space-y-5 pb-12">
+      <div className="w-full space-y-5">
         {/* ── Single-Line Header: Title + Inline Stock Stats + Search + Refresh ── */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">

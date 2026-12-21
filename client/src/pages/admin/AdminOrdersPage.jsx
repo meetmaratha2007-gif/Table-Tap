@@ -58,6 +58,7 @@ export default function AdminOrdersPage() {
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled())
   const [recentOrderIds, setRecentOrderIds] = useState(new Set())
   const [showServedToday, setShowServedToday] = useState(false)
+  const [mobileCol, setMobileCol] = useState('placed')
 
   // View Order modal & Cancel modal state
   const [viewingOrder, setViewingOrder] = useState(null)
@@ -289,7 +290,7 @@ export default function AdminOrdersPage() {
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 ${
+            className={`w-10 h-10 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 ${
               soundOn
                 ? 'bg-orange-50 border-orange-200 text-orange-600'
                 : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700'
@@ -384,6 +385,35 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
+      {/* ── Mobile Column Switcher Tabs (1-tap switching, no hidden swipe columns!) ── */}
+      <div className="md:hidden grid grid-cols-3 gap-1.5 p-1 bg-slate-100 border border-slate-200/80 rounded-2xl">
+        {columns.map((col) => {
+          const isActive = mobileCol === col.key
+          const shortTitle =
+            col.key === 'placed' ? 'New' : col.key === 'with_staff' ? 'Staff' : 'Ready'
+          return (
+            <button
+              key={col.key}
+              type="button"
+              onClick={() => setMobileCol(col.key)}
+              className={`min-h-[42px] px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                isActive
+                  ? 'bg-white text-slate-900 shadow-xs border border-slate-200/70'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full shrink-0 ${col.dotClass}`} />
+              <span>{shortTitle}</span>
+              <span
+                className={`min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black border flex items-center justify-center tabular-nums ${col.badgeClass}`}
+              >
+                {col.list.length}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       {/* ── 3-Column Clean Kanban Board ── */}
       {loading && orders.length === 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -392,11 +422,13 @@ export default function AdminOrdersPage() {
           ))}
         </div>
       ) : (
-        <div className="flex md:grid md:grid-cols-3 gap-5 overflow-x-auto snap-x snap-mandatory pb-4 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
           {columns.map((col) => (
             <section
               key={col.key}
-              className="w-[85vw] md:w-auto shrink-0 snap-center bg-slate-100/80 rounded-2xl border border-slate-200/80 p-4 flex flex-col min-h-[460px] shadow-2xs"
+              className={`${
+                mobileCol === col.key ? 'flex' : 'hidden md:flex'
+              } bg-slate-100/80 rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 flex-col min-h-[360px] md:min-h-[460px] shadow-2xs`}
             >
               {/* Column Header */}
               <div className="flex items-center justify-between px-1 pb-3.5 border-b border-slate-100 mb-3.5">

@@ -107,7 +107,7 @@ export default function AdminQrPrintPage() {
   const currentSize = sizeConfig[cardSize] || sizeConfig.md
 
   return (
-    <div className="flex-1 flex flex-col p-4 md:p-6 bg-slate-50 min-h-screen">
+    <div className="space-y-5 pb-12">
       {/* ── Print Stylesheet to Isolate Only QR Cards During Browser Print ── */}
       <style>{`
         @media print {
@@ -243,7 +243,7 @@ export default function AdminQrPrintPage() {
       )}
 
       {/* ── Filter / Table Selection Toolbar (Hidden in Print) ── */}
-      <div className="no-print mb-4 p-3 bg-white border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+      <div className="no-print mb-4 p-3 bg-white border border-slate-200 rounded-xl flex items-center justify-between gap-2 flex-wrap text-xs">
         <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
           <input
             type="checkbox"
@@ -254,7 +254,7 @@ export default function AdminQrPrintPage() {
           <span>Select All Tables ({tables.length})</span>
         </label>
         <span className="text-slate-500">
-          {selectedIds.size} of {tables.length} tables selected for print
+          {selectedIds.size} of {tables.length} selected for print
         </span>
       </div>
 
@@ -271,58 +271,79 @@ export default function AdminQrPrintPage() {
           <p className="text-sm font-bold text-rose-800">{error}</p>
         </div>
       ) : (
-        <div className="print-container flex flex-wrap gap-4 justify-start">
-          {filteredTables.map((tbl) => (
-            <div
-              key={tbl.id || tbl._id}
-              className={`qr-print-card bg-white rounded-3xl border-2 border-slate-200 shadow-sm flex flex-col items-center justify-between text-center transition-all ${currentSize.cardClass}`}
-            >
-              {/* Header / Table Identity */}
-              <div className="w-full pb-2 border-b border-slate-100">
-                <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 block">
-                  {restaurantName}
-                </span>
-                <h2 className={`font-black text-slate-900 tracking-tight mt-0.5 ${currentSize.titleClass}`}>
-                  Table {tbl.number}
-                </h2>
-                {tbl.section && (
-                  <span className="text-[10px] text-slate-400 font-medium block">
-                    {tbl.section}
+        <div className="print-container flex flex-wrap gap-4 justify-center sm:justify-start">
+          {tables.map((tbl) => {
+            const tblId = tbl.id || tbl._id
+            const isSelected = selectedIds.has(tblId)
+            return (
+              <div
+                key={tblId}
+                className={`${
+                  isSelected ? 'qr-print-card' : 'no-print opacity-50'
+                } relative bg-white rounded-3xl border-2 ${
+                  isSelected ? 'border-slate-200' : 'border-dashed border-slate-300'
+                } shadow-sm flex flex-col items-center justify-between text-center transition-all max-w-full ${currentSize.cardClass}`}
+              >
+                <label
+                  className="no-print absolute top-3 right-3 cursor-pointer p-1"
+                  title={`Include Table ${tbl.number} in print`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleSelectTable(tblId)}
+                    className="w-4 h-4 rounded text-orange-500 border-slate-300 cursor-pointer"
+                    aria-label={`Select Table ${tbl.number}`}
+                  />
+                </label>
+
+                {/* Header / Table Identity */}
+                <div className="w-full pb-2 border-b border-slate-100">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 block">
+                    {restaurantName}
                   </span>
-                )}
-              </div>
+                  <h2 className={`font-black text-slate-900 tracking-tight mt-0.5 ${currentSize.titleClass}`}>
+                    Table {tbl.number}
+                  </h2>
+                  {tbl.section && (
+                    <span className="text-[10px] text-slate-400 font-medium block">
+                      {tbl.section}
+                    </span>
+                  )}
+                </div>
 
-              {/* High-Resolution Vector QR SVG */}
-              <div className="my-3 p-2 bg-white rounded-2xl border border-slate-100 flex items-center justify-center">
-                {tbl.qrSvg ? (
-                  <div
-                    className={`${currentSize.qrClass} flex items-center justify-center`}
-                    dangerouslySetInnerHTML={{ __html: tbl.qrSvg }}
-                  />
-                ) : (
-                  <img
-                    src={tbl.qrCode}
-                    alt={`QR Table ${tbl.number}`}
-                    className={`${currentSize.qrClass} object-contain`}
-                  />
-                )}
-              </div>
+                {/* High-Resolution Vector QR SVG */}
+                <div className="my-3 p-2 bg-white rounded-2xl border border-slate-100 flex items-center justify-center">
+                  {tbl.qrSvg ? (
+                    <div
+                      className={`${currentSize.qrClass} flex items-center justify-center`}
+                      dangerouslySetInnerHTML={{ __html: tbl.qrSvg }}
+                    />
+                  ) : (
+                    <img
+                      src={tbl.qrCode}
+                      alt={`QR Table ${tbl.number}`}
+                      className={`${currentSize.qrClass} object-contain`}
+                    />
+                  )}
+                </div>
 
-              {/* Instructions */}
-              <div className="w-full pt-2 border-t border-slate-100">
-                <p className="text-[11px] font-extrabold text-slate-800 leading-tight">
-                  Scan to view menu & order
-                </p>
-                <span className="text-[8px] font-bold uppercase tracking-wider text-slate-400 mt-2 block">
-                  Powered by TableTap
-                </span>
+                {/* Instructions */}
+                <div className="w-full pt-2 border-t border-slate-100">
+                  <p className="text-[11px] font-extrabold text-slate-800 leading-tight">
+                    Scan to view menu & order
+                  </p>
+                  <span className="text-[8px] font-bold uppercase tracking-wider text-slate-400 mt-2 block">
+                    Powered by TableTap
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
 
-          {filteredTables.length === 0 && (
+          {tables.length === 0 && (
             <div className="p-12 text-center text-xs text-slate-400 w-full">
-              No tables selected for printing. Check the boxes above.
+              No tables found yet. Add tables in Tables Setup first.
             </div>
           )}
         </div>

@@ -486,7 +486,7 @@ export default function AdminServicePage() {
                       </div>
 
                       {ord.note && (
-                        <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 inline-block">
+                        <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 inline-block max-w-full break-words">
                           <span className="font-bold">Note:</span> {ord.note}
                         </p>
                       )}

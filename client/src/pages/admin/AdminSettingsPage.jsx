@@ -1089,16 +1089,16 @@ export default function AdminSettingsPage() {
 
       {/* Floating Save & Reset Bar (appears ONLY when changes are made) */}
       {isDirty && (
-        <div className="sticky bottom-3 z-30 bg-white/95 backdrop-blur-md border border-orange-200 rounded-2xl p-3.5 shadow-xl shadow-slate-900/10">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse" />
-              <span className="text-xs font-bold text-slate-800">
-                You have unsaved changes
+        <div className="sticky bottom-2 sm:bottom-3 z-30 bg-white/95 backdrop-blur-md border border-orange-200 rounded-2xl p-3 sm:p-3.5 shadow-xl shadow-slate-900/10">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse shrink-0" />
+              <span className="text-xs font-bold text-slate-800 truncate">
+                Unsaved changes
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 ml-auto">
               <Button
                 variant="secondary"
                 size="sm"

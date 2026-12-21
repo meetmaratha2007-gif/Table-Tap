@@ -437,6 +437,10 @@ export default function AdminLayout() {
     ...(isManagerial ? [{ path: '/admin/tables', label: 'Tables', icon: Grid3X3 }] : []),
   ].slice(0, 4)
 
+  const isOnMorePage =
+    location.pathname.startsWith('/admin/') &&
+    !mobileNavItems.some((item) => location.pathname === item.path)
+
   const handleLogout = async () => {
     try {
       await logout()
@@ -612,18 +616,18 @@ export default function AdminLayout() {
         </aside>
 
         {/* Main Content Area */}
-        <div className="admin-shell-col flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden pb-16 md:pb-0">
+        <div className="admin-shell-col flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           {/* Top Bar */}
           <header
-            className={`h-16 backdrop-blur-xl border-b px-4 sm:px-6 flex items-center justify-between shrink-0 z-20 transition-colors ${
+            className={`h-16 backdrop-blur-xl border-b px-3.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20 transition-colors ${
               isDark
                 ? 'bg-slate-900/70 border-white/10'
                 : 'bg-white/75 border-slate-200/70'
             }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               {/* Mobile Brand Logo */}
-              <div className="md:hidden flex items-center gap-2">
+              <div className="md:hidden flex items-center gap-2 shrink-0">
                 <div className="w-8 h-8 rounded-lg bg-orange-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
                   T
                 </div>
@@ -631,7 +635,7 @@ export default function AdminLayout() {
 
               {/* Page Title */}
               <h1
-                className={`text-base sm:text-lg font-bold tracking-tight truncate ${
+                className={`text-sm sm:text-lg font-bold tracking-tight truncate ${
                   isDark ? 'text-white' : 'text-slate-900'
                 }`}
               >
@@ -640,7 +644,7 @@ export default function AdminLayout() {
             </div>
 
             {/* Top Right Controls */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               {/* Quick Theme Toggle (always accessible on mobile & desktop topbar) */}
               <button
                 type="button"
@@ -767,7 +771,7 @@ export default function AdminLayout() {
           </header>
 
           {/* Page Body */}
-          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
+          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-6 lg:p-8">
             <div key={location.pathname} className="animate-fade-in max-w-7xl mx-auto">
               <Outlet />
             </div>
@@ -817,49 +821,51 @@ export default function AdminLayout() {
       {/* Phone Bottom Navigation (max 5 items including 'More') */}
       <nav
         aria-label="Mobile Navigation"
-        className={`md:hidden fixed bottom-0 left-0 right-0 h-16 backdrop-blur-xl border-t z-40 flex items-center justify-around px-2 transition-colors ${
+        className={`md:hidden fixed bottom-0 left-0 right-0 backdrop-blur-xl border-t z-40 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] transition-colors ${
           isDark
-            ? 'bg-slate-900/80 border-white/10'
-            : 'bg-white/85 border-slate-200/80'
+            ? 'bg-slate-900/90 border-white/10'
+            : 'bg-white/90 border-slate-200/80'
         }`}
       >
-        {mobileNavItems.map((item) => {
-          const Icon = item.icon
-          const isActive = location.pathname === item.path
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg min-w-[56px] transition select-none ${
-                isActive
-                  ? 'text-orange-500 font-bold'
-                  : isDark
-                  ? 'text-slate-400 hover:text-white font-medium'
-                  : 'text-slate-500 hover:text-slate-900 font-medium'
-              }`}
-            >
-              <Icon className="w-5 h-5 shrink-0" />
-              <span className="text-[10px] leading-none">{item.label}</span>
-            </Link>
-          )
-        })}
+        <div className="flex items-center justify-around">
+          {mobileNavItems.map((item) => {
+            const Icon = item.icon
+            const isActive = location.pathname === item.path
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none ${
+                  isActive
+                    ? 'text-orange-500 font-bold bg-orange-500/10'
+                    : isDark
+                    ? 'text-slate-400 hover:text-white font-medium'
+                    : 'text-slate-500 hover:text-slate-900 font-medium'
+                }`}
+              >
+                <Icon className="w-5 h-5 shrink-0" />
+                <span className="text-[10px] leading-none">{item.label}</span>
+              </Link>
+            )
+          })}
 
-        {/* More Button */}
-        <button
-          type="button"
-          onClick={() => setShowMobileMore(true)}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg min-w-[56px] transition select-none ${
-            showMobileMore
-              ? 'text-orange-500 font-bold'
-              : isDark
-              ? 'text-slate-400 hover:text-white font-medium'
-              : 'text-slate-500 hover:text-slate-900 font-medium'
-          }`}
-          aria-label="More navigation items"
-        >
-          <MoreHorizontal className="w-5 h-5 shrink-0" />
-          <span className="text-[10px] leading-none">More</span>
-        </button>
+          {/* More Button */}
+          <button
+            type="button"
+            onClick={() => setShowMobileMore(true)}
+            className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none cursor-pointer ${
+              showMobileMore || isOnMorePage
+                ? 'text-orange-500 font-bold bg-orange-500/10'
+                : isDark
+                ? 'text-slate-400 hover:text-white font-medium'
+                : 'text-slate-500 hover:text-slate-900 font-medium'
+            }`}
+            aria-label="More navigation items"
+          >
+            <MoreHorizontal className="w-5 h-5 shrink-0" />
+            <span className="text-[10px] leading-none">More</span>
+          </button>
+        </div>
       </nav>
 
       {/* Mobile "More" BottomSheet */}
@@ -869,39 +875,65 @@ export default function AdminLayout() {
         title="More Sections"
         subtitle={user?.restaurant?.name || 'Restaurant Management'}
       >
-        <div className="space-y-4 py-2">
+        <div className="space-y-4 py-1">
           {/* Operations Extra */}
           <div>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
               Operations & Menu
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
+              {isOwnerOrManager && (
+                <Link
+                  to="/admin/reports"
+                  onClick={() => setShowMobileMore(false)}
+                  className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                    location.pathname === '/admin/reports'
+                      ? 'border-orange-400 bg-orange-500/10'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                  }`}
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span className="text-xs font-semibold text-slate-800 truncate">Report & CSV</span>
+                </Link>
+              )}
               <Link
                 to="/admin/availability"
                 onClick={() => setShowMobileMore(false)}
-                className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                  location.pathname === '/admin/availability'
+                    ? 'border-orange-400 bg-orange-500/10'
+                    : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                }`}
               >
-                <Zap className="w-4 h-4 text-orange-600" />
-                <span className="text-xs font-semibold text-slate-800">Availability</span>
+                <Zap className="w-4 h-4 text-orange-600 shrink-0" />
+                <span className="text-xs font-semibold text-slate-800 truncate">Availability</span>
               </Link>
               {isManagerial && (
                 <Link
                   to="/admin/guests"
                   onClick={() => setShowMobileMore(false)}
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                  className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                    location.pathname === '/admin/guests'
+                      ? 'border-orange-400 bg-orange-500/10'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                  }`}
                 >
-                  <UserCheck className="w-4 h-4 text-orange-600" />
-                  <span className="text-xs font-semibold text-slate-800">Guests</span>
+                  <UserCheck className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span className="text-xs font-semibold text-slate-800 truncate">Guests</span>
                 </Link>
               )}
               {isOwnerOrManager && (
                 <Link
                   to="/admin/menu"
                   onClick={() => setShowMobileMore(false)}
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                  className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                    location.pathname === '/admin/menu'
+                      ? 'border-orange-400 bg-orange-500/10'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                  }`}
                 >
-                  <BookOpen className="w-4 h-4 text-orange-600" />
-                  <span className="text-xs font-semibold text-slate-800">Dish Catalog</span>
+                  <BookOpen className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span className="text-xs font-semibold text-slate-800 truncate">Dish Catalog</span>
                 </Link>
               )}
             </div>
@@ -913,40 +945,56 @@ export default function AdminLayout() {
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
                 Setup & QR
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   to="/admin/setup/tables"
                   onClick={() => setShowMobileMore(false)}
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                  className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                    location.pathname === '/admin/setup/tables'
+                      ? 'border-orange-400 bg-orange-500/10'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                  }`}
                 >
-                  <QrCode className="w-4 h-4 text-orange-600" />
-                  <span className="text-xs font-semibold text-slate-800">Tables Setup</span>
+                  <QrCode className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span className="text-xs font-semibold text-slate-800 truncate">Tables Setup</span>
                 </Link>
                 <Link
                   to="/admin/setup/qr-print"
                   onClick={() => setShowMobileMore(false)}
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                  className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                    location.pathname === '/admin/setup/qr-print'
+                      ? 'border-orange-400 bg-orange-500/10'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                  }`}
                 >
-                  <Printer className="w-4 h-4 text-orange-600" />
-                  <span className="text-xs font-semibold text-slate-800">Print QR Cards</span>
+                  <Printer className="w-4 h-4 text-orange-600 shrink-0" />
+                  <span className="text-xs font-semibold text-slate-800 truncate">Print QR Cards</span>
                 </Link>
                 {isOwner && (
                   <>
                     <Link
                       to="/admin/staff"
                       onClick={() => setShowMobileMore(false)}
-                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                      className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                        location.pathname === '/admin/staff'
+                          ? 'border-orange-400 bg-orange-500/10'
+                          : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                      }`}
                     >
-                      <Users className="w-4 h-4 text-orange-600" />
-                      <span className="text-xs font-semibold text-slate-800">Staff Accounts</span>
+                      <Users className="w-4 h-4 text-orange-600 shrink-0" />
+                      <span className="text-xs font-semibold text-slate-800 truncate">Staff Accounts</span>
                     </Link>
                     <Link
                       to="/admin/settings"
                       onClick={() => setShowMobileMore(false)}
-                      className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200 transition"
+                      className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
+                        location.pathname === '/admin/settings'
+                          ? 'border-orange-400 bg-orange-500/10'
+                          : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                      }`}
                     >
-                      <Settings className="w-4 h-4 text-orange-600" />
-                      <span className="text-xs font-semibold text-slate-800">Settings</span>
+                      <Settings className="w-4 h-4 text-orange-600 shrink-0" />
+                      <span className="text-xs font-semibold text-slate-800 truncate">Settings</span>
                     </Link>
                   </>
                 )}
@@ -963,13 +1011,13 @@ export default function AdminLayout() {
               <Link
                 to="/admin/account"
                 onClick={() => setShowMobileMore(false)}
-                className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition"
+                className="flex items-center justify-between p-3 min-h-[48px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition"
               >
                 <div className="flex items-center gap-2.5">
-                  <User className="w-4 h-4 text-slate-600" />
+                  <User className="w-4 h-4 text-slate-600 shrink-0" />
                   <span className="text-xs font-semibold text-slate-800">My Account</span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
+                <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
               </Link>
 
               <button
@@ -978,9 +1026,9 @@ export default function AdminLayout() {
                   setShowMobileMore(false)
                   handleLogout()
                 }}
-                className="w-full flex items-center justify-center gap-2 p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 transition"
+                className="w-full flex items-center justify-center gap-2 p-3 min-h-[48px] rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 transition cursor-pointer"
               >
-                <LogOut className="w-4 h-4 text-rose-600" />
+                <LogOut className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>Sign Out</span>
               </button>
             </div>

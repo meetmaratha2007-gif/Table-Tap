@@ -1,13 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import {
-  QrCode,
-  ChefHat,
-  FileSpreadsheet,
-  BellRing,
-  ArrowRight,
-  CheckCircle2,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 
 // 6 real cafe & dish photo cards that explode radially in 3D during Chapter 2
@@ -138,16 +131,13 @@ export default function AppleCafeScrollShowcase() {
   const explodeProgress = useTransform(p, [0.26, 0.39, 0.45, 0.52], [0, 1, 1, 0.25])
   const dishOpacity = useTransform(p, [0.26, 0.34, 0.45, 0.51], [0, 1, 1, 0])
 
-  // Chapter 3: 3D Stacked Kitchen / Waiter / Sheet Layers (0.54 -> 0.77)
+  // Chapter 3: Single Apple Live Activity Stream (0.54 -> 0.77)
   const ch3Opacity = useTransform(p, [0.54, 0.61, 0.70, 0.77], [0, 1, 1, 0])
   const ch3TitleY = useTransform(p, [0.54, 0.62, 0.71], [22, 0, -16])
-  const layer1X = useTransform(p, [0.54, 0.64], [-55, 0])
-  const layer1RotY = useTransform(p, [0.54, 0.64], [14, 3])
-  const layer2Y = useTransform(p, [0.55, 0.65], [34, 0])
-  const layer2Scale = useTransform(p, [0.55, 0.65], [0.94, 1.0])
-  const layer3X = useTransform(p, [0.54, 0.64], [55, 0])
-  const layer3RotY = useTransform(p, [0.54, 0.64], [-14, -3])
-  const railScaleX = useTransform(p, [0.56, 0.68], [0, 1])
+  const consoleScale = useTransform(p, [0.54, 0.63, 0.71], [0.95, 1.0, 0.98])
+  const consoleRotX = useTransform(p, [0.54, 0.63], [10, 0])
+  const railScaleX = useTransform(p, [0.56, 0.71], [0, 1])
+  const pulseLeft = useTransform(p, [0.56, 0.71], ['0%', '100%'])
 
   // Chapter 4: Balanced Revenue Finale & Impact Estimator (0.79 -> 1.00)
   const ch4Opacity = useTransform(p, [0.79, 0.87, 1], [0, 1, 1])
@@ -374,121 +364,112 @@ export default function AppleCafeScrollShowcase() {
             </h2>
           </motion.div>
 
-          {/* 3 Sculpted 3D Pipeline Cards with Animated Energy Rail */}
-          <div
-            style={{ perspective: '1200px' }}
-            className="relative z-10 w-full max-w-5xl"
+          {/* Unified Unboxed Live Activity Telemetry Stream */}
+          <motion.div
+            style={{
+              scale: consoleScale,
+              rotateX: consoleRotX,
+              transformStyle: 'preserve-3d',
+              willChange: 'transform, opacity',
+            }}
+            className="relative z-10 w-full max-w-4xl space-y-8"
           >
-            {/* Glowing Horizontal Progress Rail (Desktop) */}
-            <div className="hidden md:block absolute top-1/2 left-8 right-8 -translate-y-1/2 h-[2px] bg-white/10 rounded-full overflow-hidden">
-              <motion.div
-                style={{ scaleX: railScaleX, transformOrigin: 'left center' }}
-                className="h-full bg-gradient-to-r from-orange-500 via-amber-300 to-emerald-400"
-              />
+            {/* Glowing Horizontal Progress Beam with Travelling Live Pulse */}
+            <div className="relative px-4 sm:px-10">
+              <div className="relative h-[2px] w-full bg-white/10 rounded-full">
+                <motion.div
+                  style={{ scaleX: railScaleX, transformOrigin: 'left center' }}
+                  className="h-full bg-gradient-to-r from-orange-500 via-amber-300 to-emerald-400 rounded-full"
+                />
+                <motion.span
+                  style={{ left: pulseLeft }}
+                  aria-hidden="true"
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.95)] ring-4 ring-amber-400/25"
+                />
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em]">
+                <span className="text-orange-400">
+                  {isHi ? '01 · ऑर्डर' : '01 · Order Placed'}
+                </span>
+                <span className="text-amber-300">
+                  {isHi ? '02 · किचन बेल' : '02 · Kitchen Chime'}
+                </span>
+                <span className="text-emerald-400">
+                  {isHi ? '03 · बिल और शीट' : '03 · Paid & Synced'}
+                </span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-stretch">
-              {/* Layer 1: Guest Order */}
-              <motion.div
-                style={{ x: layer1X, rotateY: layer1RotY, transformStyle: 'preserve-3d' }}
-                className="rounded-3xl bg-[#13100d]/95 backdrop-blur-xl border border-white/12 p-5 shadow-[0_25px_60px_rgba(0,0,0,0.75)] space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-400/35 flex items-center justify-center text-orange-400">
-                    <QrCode className="w-5 h-5" />
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">
-                    Step 01
-                  </span>
+            {/* Open Typographic 3-Column Strip (Zero Boxes, Hairline Dividers Only) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10 border-y border-white/10 bg-[#0d0a07]/60 backdrop-blur-md">
+              {/* Column 1 */}
+              <div className="py-6 px-5 sm:px-6 flex flex-col items-center text-center gap-3">
+                <img
+                  src="/landing/veggie-burger.webp"
+                  alt="Guest order"
+                  className="w-16 h-16 rounded-full object-cover ring-2 ring-orange-400/50 shadow-[0_0_24px_rgba(249,115,22,0.25)]"
+                />
+                <div className="space-y-1">
+                  <p className="text-white font-display font-bold text-base">
+                    Order #01 · Table 02
+                  </p>
+                  <p className="text-white/55 text-xs leading-relaxed max-w-[210px] mx-auto">
+                    {isHi
+                      ? 'तीखापन और एलर्जी के साथ सीधे फ़ोन से ऑर्डर।'
+                      : 'Medium spice & allergies straight from guest phone.'}
+                  </p>
                 </div>
-                <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.04] border border-white/10">
-                  <img
-                    src="/landing/veggie-burger.webp"
-                    alt="Burger order"
-                    className="w-11 h-11 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-white font-bold text-xs truncate">Order #01 · Table 02</p>
-                    <p className="text-white/55 text-[11px] truncate">Medium Spice · Avoid Nuts</p>
-                  </div>
-                </div>
-                <p className="text-white/60 text-xs leading-relaxed">
-                  {isHi
-                    ? 'ग्राहक के फ़ोन से सीधे ऑर्डर, बिना वेटर का इंतज़ार किए।'
-                    : 'Every preference hits your system straight from the guest’s phone.'}
-                </p>
-              </motion.div>
+                <span className="text-[11px] font-semibold text-orange-400 tabular-nums">
+                  00:00s · QR Sent
+                </span>
+              </div>
 
-              {/* Layer 2: Kitchen & Waiter Bell (Hero center raised layer) */}
-              <motion.div
-                style={{ y: layer2Y, scale: layer2Scale, transformStyle: 'preserve-3d' }}
-                className="rounded-3xl bg-gradient-to-b from-[#1e140a] to-[#110d09] backdrop-blur-xl border border-amber-400/45 p-5 shadow-[0_30px_80px_rgba(245,158,11,0.22)] space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-amber-300">
-                    <BellRing className="w-5 h-5" />
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    Live Sound
-                  </span>
+              {/* Column 2 */}
+              <div className="py-6 px-5 sm:px-6 flex flex-col items-center text-center gap-3">
+                <img
+                  src="/landing/paneer-butter-masala.webp"
+                  alt="Kitchen dish"
+                  className="w-16 h-16 rounded-full object-cover ring-2 ring-amber-300/60 shadow-[0_0_28px_rgba(245,158,11,0.3)]"
+                />
+                <div className="space-y-1">
+                  <p className="text-white font-display font-bold text-base">
+                    {isHi ? 'तुरंत साउंड अलर्ट' : 'Preparing → Ready'}
+                  </p>
+                  <p className="text-white/55 text-xs leading-relaxed max-w-[210px] mx-auto">
+                    {isHi
+                      ? 'अटेंड होने तक किचन व वेटर स्क्रीन पर बेल बजती है।'
+                      : 'Live bell rings until accepted and marked Served.'}
+                  </p>
                 </div>
-                <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/25">
-                  <img
-                    src="/landing/paneer-butter-masala.webp"
-                    alt="Kitchen dish"
-                    className="w-11 h-11 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-white font-bold text-xs truncate">
-                      {isHi ? 'किचन और वेटर अलर्ट' : 'Kitchen & Waiter Chime'}
-                    </p>
-                    <p className="text-amber-200/80 text-[11px] truncate">
-                      Preparing → Ready → Served
-                    </p>
-                  </div>
-                </div>
-                <p className="text-white/70 text-xs leading-relaxed">
-                  {isHi
-                    ? 'अटेंड होने तक लगातार बेल अलर्ट — कोई टेबल या कॉल मिस नहीं।'
-                    : 'Real-time chime keeps ringing until staff accepts & marks Served.'}
-                </p>
-              </motion.div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                  <span>00:01s · Live Alert</span>
+                </span>
+              </div>
 
-              {/* Layer 3: Billing & Google Sheets */}
-              <motion.div
-                style={{ x: layer3X, rotateY: layer3RotY, transformStyle: 'preserve-3d' }}
-                className="rounded-3xl bg-[#0e1411]/95 backdrop-blur-xl border border-emerald-400/30 p-5 shadow-[0_25px_60px_rgba(16,185,129,0.14)] space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-400">
-                    <FileSpreadsheet className="w-5 h-5" />
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                    Auto Sync
-                  </span>
+              {/* Column 3 */}
+              <div className="py-6 px-5 sm:px-6 flex flex-col items-center text-center gap-3">
+                <img
+                  src="/landing/chocolate-brownie.webp"
+                  alt="Paid order synced"
+                  className="w-16 h-16 rounded-full object-cover ring-2 ring-emerald-400/55 shadow-[0_0_24px_rgba(16,185,129,0.25)]"
+                />
+                <div className="space-y-1">
+                  <p className="text-white font-display font-bold text-base">
+                    UPI Paid · ₹236
+                  </p>
+                  <p className="text-white/55 text-xs leading-relaxed max-w-[210px] mx-auto">
+                    {isHi
+                      ? 'GST बिल, WhatsApp डेटा और Google Sheet तुरंत अपडेट।'
+                      : 'GST bill, WhatsApp CRM & Google Sheet synced live.'}
+                  </p>
                 </div>
-                <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/20">
-                  <img
-                    src="/landing/chocolate-brownie.webp"
-                    alt="Settled bill"
-                    className="w-11 h-11 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-white font-bold text-xs truncate">UPI Paid · ₹236</p>
-                    <p className="text-emerald-300/80 text-[11px] truncate">
-                      Google Sheet &amp; WhatsApp CRM
-                    </p>
-                  </div>
-                </div>
-                <p className="text-white/60 text-xs leading-relaxed">
-                  {isHi
-                    ? 'GST, कूपन, UPI/Card/Cash हिसाब और हर कस्टमर का बर्थडे ऑटो सेव।'
-                    : 'Auto GST bill, split payment, WhatsApp offers & live Sheet backup.'}
-                </p>
-              </motion.div>
+                <span className="text-[11px] font-semibold text-emerald-400">
+                  Auto Synced ✓
+                </span>
+              </div>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* ════════════════════════════════════════════════════════════════════

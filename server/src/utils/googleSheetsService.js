@@ -327,8 +327,17 @@ export function buildOrderSheetRow(order, session = null, restaurant = null) {
   const subtotal = Number((subtotalPaise / 100).toFixed(2))
   const total = Number(((subtotalPaise + taxPaise + svcPaise) / 100).toFixed(2))
 
+  const sessionTag = String(order?.sessionId || session?._id || order?._id || '')
+    .slice(-4)
+    .toUpperCase()
+  const sheetOrderKey = order?.orderNumber
+    ? sessionTag
+      ? `#${order.orderNumber}-${sessionTag}`
+      : `#${order.orderNumber}`
+    : `#${String(order?._id || '')}`
+
   return [
-    `#${order?.orderNumber || order?._id || ''}`,
+    sheetOrderKey,
     formatKolkataTimestamp(order?.createdAt),
     `Table ${order?.tableNumber || session?.tableNumber || ''}`,
     session?.customerName || 'Walk-in Guest',

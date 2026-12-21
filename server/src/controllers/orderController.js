@@ -420,8 +420,8 @@ export const createPublicOrder = async (req, res, next) => {
     })
     const isReorder = nonCancelledOrdersCount > 0
 
-    // 10. Atomic Sequential Order Number
-    const orderNumber = await getNextSequence(restaurant._id, 'orderNumber')
+    // 10. Atomic Sequential Order Number per dining session (starts at 1 for every new session; resets to 1 after payment closes the session)
+    const orderNumber = await getNextSequence(restaurant._id, `orderNumber:${session._id}`)
 
     // 11. Create Order
     const order = await Order.create({

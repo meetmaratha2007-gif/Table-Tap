@@ -79,6 +79,8 @@ export default function AdminSettingsPage() {
   const [saving, setSaving] = useState(false)
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [uploadingBannerIdx, setUploadingBannerIdx] = useState(null)
+  const [savingBanners, setSavingBanners] = useState(false)
+  const [savedBannerMsg, setSavedBannerMsg] = useState('')
   const [error, setError] = useState(null)
   const [successMsg, setSuccessMsg] = useState(null)
 
@@ -187,6 +189,14 @@ export default function AdminSettingsPage() {
     return JSON.stringify(formData) !== JSON.stringify(initialData)
   }, [formData, initialData])
 
+  const hasBannerChanges = useMemo(() => {
+    if (!initialData) return false
+    return (
+      JSON.stringify(normalizeBanners(formData.banners)) !==
+      JSON.stringify(normalizeBanners(initialData.banners))
+    )
+  }, [formData.banners, initialData])
+
   // Track which section tabs have unsaved changes
   const dirtyTabs = useMemo(() => {
     if (!initialData) return {}
@@ -280,6 +290,8 @@ export default function AdminSettingsPage() {
       setFormData((prev) => ({ ...prev, banners: nextBanners }))
       setInitialData((prev) => (prev ? { ...prev, banners: nextBanners } : prev))
       api.clearCache(['/api/restaurant/me'])
+      setSavedBannerMsg(`Banner ${idx + 1} uploaded & saved live!`)
+      setTimeout(() => setSavedBannerMsg(''), 4000)
       toastSuccess(`Banner ${idx + 1} updated live!`)
     } catch (err) {
       toastError(err.message || `Failed to upload banner ${idx + 1}`)
@@ -300,6 +312,8 @@ export default function AdminSettingsPage() {
         setFormData((prev) => ({ ...prev, banners: nextBanners }))
         setInitialData((prev) => (prev ? { ...prev, banners: nextBanners } : prev))
         api.clearCache(['/api/restaurant/me'])
+        setSavedBannerMsg(`Banner ${idx + 1} reset to default!`)
+        setTimeout(() => setSavedBannerMsg(''), 4000)
         toastSuccess(`Banner ${idx + 1} reset to default!`)
       } catch (err) {
         toastError(err.message || `Failed to reset banner ${idx + 1}`)
@@ -309,11 +323,9 @@ export default function AdminSettingsPage() {
       return
     }
 
-    setFormData((prev) => {
-      const next = normalizeBanners(prev.banners)
-      next[idx] = ''
-      return { ...prev, banners: next }
-    })
+    const nextBanners = normalizeBanners(formData.banners)
+    nextBanners[idx] = ''
+    setFormData((prev) => ({ ...prev, banners: nextBanners }))
   }
 
   const handleBannerUrlChange = (idx, value) => {
@@ -322,6 +334,40 @@ export default function AdminSettingsPage() {
       next[idx] = value
       return { ...prev, banners: next }
     })
+  }
+
+  const handleSaveBanners = async () => {
+    if (savingBanners) return
+    const cleaned = normalizeBanners(formData.banners)
+    for (let i = 0; i < cleaned.length; i++) {
+      const v = cleaned[i]
+      if (
+        v &&
+        !/^https:\/\/[^\s]+$/i.test(v) &&
+        !v.startsWith('/uploads/') &&
+        !v.startsWith('/landing/')
+      ) {
+        toastError(`Banner ${i + 1} URL must start with https:// (or leave empty for default)`)
+        return
+      }
+    }
+
+    try {
+      setSavingBanners(true)
+      const res = await api.patch('/api/restaurant/me', { banners: cleaned })
+      const updated = res.data?.restaurant
+      const savedList = normalizeBanners(updated?.settings?.banners ?? cleaned)
+      setFormData((prev) => ({ ...prev, banners: savedList }))
+      setInitialData((prev) => (prev ? { ...prev, banners: savedList } : prev))
+      api.clearCache(['/api/restaurant/me'])
+      setSavedBannerMsg('All banners saved live!')
+      setTimeout(() => setSavedBannerMsg(''), 4000)
+      toastSuccess('Banner images saved live!')
+    } catch (err) {
+      toastError(err.message || 'Failed to save banner images')
+    } finally {
+      setSavingBanners(false)
+    }
   }
 
   const handleAddCoupon = () => {
@@ -500,7 +546,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-20 max-w-4xl mx-auto">
+    <div className="space-y-6 pb-28 md:pb-20 max-w-4xl mx-auto">
       {/* Page Header */}
       <div className="space-y-4">
         <div>
@@ -703,6 +749,8 @@ export default function AdminSettingsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {[0, 1, 2].map((idx) => {
                     const customVal = String(formData.banners?.[idx] || '').trim()
+                    const initialVal = String(initialData?.banners?.[idx] || '').trim()
+                    const slotDirty = customVal !== initialVal
                     const fallbackPath = DEFAULT_BANNER_PATHS[idx]
                     const previewSrc = resolveImageUrl(customVal || fallbackPath)
                     const isUploading = uploadingBannerIdx === idx
@@ -710,7 +758,11 @@ export default function AdminSettingsPage() {
                     return (
                       <div
                         key={idx}
-                        className="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden flex flex-col"
+                        className={`rounded-2xl border overflow-hidden flex flex-col transition-colors ${
+                          slotDirty
+                            ? 'border-orange-400 bg-orange-50/30 ring-1 ring-orange-400/30'
+                            : 'border-slate-200/80 bg-slate-50/70'
+                        }`}
                       >
                         <div className="relative aspect-[5/2] bg-slate-900 overflow-hidden">
                           <img
@@ -730,18 +782,20 @@ export default function AdminSettingsPage() {
                           </span>
                           <span
                             className={`absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                              customVal
+                              slotDirty
+                                ? 'bg-amber-500 text-white'
+                                : customVal
                                 ? 'bg-emerald-500/90 text-white'
                                 : 'bg-white/85 text-slate-700'
                             }`}
                           >
-                            {customVal ? 'Custom' : 'Default'}
+                            {slotDirty ? 'Unsaved' : customVal ? 'Saved Live' : 'Default'}
                           </span>
                         </div>
 
                         <div className="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
                           <div className="flex items-center gap-2">
-                            <label className="flex-1 min-h-[38px] px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <label className="flex-1 min-h-[40px] px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
                               <Upload className="w-3.5 h-3.5 shrink-0" />
                               <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
                               <input
@@ -757,7 +811,7 @@ export default function AdminSettingsPage() {
                                 type="button"
                                 onClick={() => handleResetBanner(idx)}
                                 disabled={isUploading}
-                                className="min-h-[38px] px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition shrink-0"
+                                className="min-h-[40px] px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition shrink-0"
                                 title={`Reset Banner ${idx + 1} to default`}
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
@@ -765,21 +819,66 @@ export default function AdminSettingsPage() {
                             )}
                           </div>
 
-                          <input
-                            type="url"
-                            value={customVal}
-                            onChange={(e) => handleBannerUrlChange(idx, e.target.value)}
-                            placeholder="Or paste https:// image URL"
-                            className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none"
-                          />
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="url"
+                              value={formData.banners?.[idx] || ''}
+                              onChange={(e) => handleBannerUrlChange(idx, e.target.value)}
+                              placeholder="Or paste https:// image URL"
+                              className="flex-1 min-w-0 h-10 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none"
+                            />
+                            {slotDirty && (
+                              <button
+                                type="button"
+                                onClick={handleSaveBanners}
+                                disabled={savingBanners}
+                                className="h-10 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer transition disabled:opacity-60"
+                              >
+                                {savingBanners ? '...' : 'Save'}
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     )
                   })}
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  Tip: Direct uploaded photos save instantly (1200×480 WebP). If you paste an external <code className="font-mono">https://</code> URL (e.g. Cloudinary), click <strong>Save Changes</strong> below.
-                </p>
+
+                {/* Explicit Save Banners Footer Bar (always visible inside card on mobile!) */}
+                <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="text-[11px] text-slate-500">
+                    {savedBannerMsg ? (
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        {savedBannerMsg}
+                      </span>
+                    ) : hasBannerChanges ? (
+                      <span className="font-semibold text-amber-700">
+                        You have unsaved banner URL changes — tap Save Banners.
+                      </span>
+                    ) : (
+                      <span>
+                        Uploaded photos save immediately. Paste any <code className="font-mono">https://</code> URL &amp; tap <strong>Save Banners</strong>.
+                      </span>
+                    )}
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant={hasBannerChanges ? 'primary' : 'secondary'}
+                    size="sm"
+                    icon={hasBannerChanges ? Save : Check}
+                    loading={savingBanners}
+                    onClick={handleSaveBanners}
+                    className={`w-full sm:w-auto min-h-[42px] font-bold ${
+                      !hasBannerChanges
+                        ? 'text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100'
+                        : ''
+                    }`}
+                  >
+                    {hasBannerChanges ? 'Save Banners' : 'All Banners Saved'}
+                  </Button>
+                </div>
               </Card>
 
               {/* Brand Color & App Theme */}
@@ -1255,9 +1354,9 @@ export default function AdminSettingsPage() {
         </form>
       )}
 
-      {/* Floating Save & Reset Bar (appears ONLY when changes are made) */}
+      {/* Floating Save & Reset Bar (always visible right above mobile bottom nav when dirty!) */}
       {isDirty && (
-        <div className="sticky bottom-2 sm:bottom-3 z-30 bg-white/95 backdrop-blur-md border border-orange-200 rounded-2xl p-3 sm:p-3.5 shadow-xl shadow-slate-900/10">
+        <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 md:sticky md:bottom-3 md:left-auto md:right-auto bg-white/95 backdrop-blur-md border border-orange-300 rounded-2xl p-3 sm:p-3.5 shadow-2xl shadow-slate-900/20">
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse shrink-0" />

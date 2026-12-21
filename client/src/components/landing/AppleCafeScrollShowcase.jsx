@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 
 // 6 real cafe & dish photo cards that explode radially in 3D during Chapter 2
@@ -71,7 +71,6 @@ export default function AppleCafeScrollShowcase() {
   const { lang } = useLang()
   const isHi = lang === 'hi'
   const sectionRef = useRef(null)
-  const [tableCount, setTableCount] = useState(12)
   const [activeChapter, setActiveChapter] = useState(0)
   const [spreadScale, setSpreadScale] = useState(1)
 
@@ -137,17 +136,14 @@ export default function AppleCafeScrollShowcase() {
   const ch3BgRotX = useTransform(p, [0.54, 0.77], [4, 0])
   const ch3TitleY = useTransform(p, [0.54, 0.62, 0.71], [24, 0, -16])
 
-  // Chapter 4: Balanced Revenue Finale & Impact Estimator (0.79 -> 1.00)
+  // Chapter 4: Full-Bleed Evening Cafe Finale (0.79 -> 1.00)
   const ch4Opacity = useTransform(p, [0.79, 0.87, 1], [0, 1, 1])
-  const ch4Y = useTransform(p, [0.79, 0.88], [32, 0])
-  const ch4Scale = useTransform(p, [0.79, 0.88], [0.95, 1])
-  const ch4RotateX = useTransform(p, [0.79, 0.88], [6, 0])
+  const ch4BgScale = useTransform(p, [0.79, 1], [1.12, 1.0])
+  const ch4BgRotX = useTransform(p, [0.79, 1], [4, 0])
+  const ch4Y = useTransform(p, [0.79, 0.88], [28, 0])
 
-  // Enable pointer events only on the currently active chapter so slider & CTA click cleanly
+  // Enable pointer events only on the currently active chapter so CTA clicks cleanly
   const ch4PointerEvents = activeChapter === 3 ? 'auto' : 'none'
-
-  const estExtraRevenue = (tableCount * 1800).toLocaleString('en-IN')
-  const estHoursSaved = Math.round(tableCount * 4.2)
 
   return (
     <section
@@ -375,131 +371,109 @@ export default function AppleCafeScrollShowcase() {
         </motion.div>
 
         {/* ════════════════════════════════════════════════════════════════════
-            CHAPTER 4: PERFECTLY BALANCED HORIZONTAL FINALE & ROI ESTIMATOR
+            CHAPTER 4: FULL-BLEED EVENING CAFE FINALE (Minimal Keynote Metrics)
            ════════════════════════════════════════════════════════════════════ */}
         <motion.div
           style={{
             opacity: ch4Opacity,
-            y: ch4Y,
-            scale: ch4Scale,
-            rotateX: ch4RotateX,
             pointerEvents: ch4PointerEvents,
-            transformStyle: 'preserve-3d',
+            willChange: 'opacity',
           }}
           className="absolute inset-0 z-40 flex items-center justify-center px-4 sm:px-8"
         >
-          <div className="w-full max-w-5xl rounded-3xl overflow-hidden border border-amber-400/30 bg-[#120e0a]/95 backdrop-blur-2xl shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_60px_rgba(249,115,22,0.14)]">
-            {/* Clean Top Studio Banner */}
-            <div className="relative h-36 sm:h-44 overflow-hidden">
-              <img
-                src="/landing/cafe-banner-3.webp"
-                alt="Modern cafe interior using TableTap"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#120e0a] via-[#120e0a]/65 to-black/30" />
-              <div className="absolute inset-x-6 bottom-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">
-                    {isHi ? '04 · आपके कैफ़े की ग्रोथ' : '04 · GROWTH & IMPACT'}
-                  </span>
-                  <h2 className="font-display text-2xl sm:text-4xl font-black text-white tracking-tight">
-                    {isHi ? 'हर टेबल से ज़्यादा कमाई, 0% कमीशन' : 'Built to grow every table.'}
-                  </h2>
-                </div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold self-start sm:self-auto shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{isHi ? '1 महीना बिल्कुल फ्री' : '1-Month Free Pilot'}</span>
-                </span>
-              </div>
-            </div>
+          {/* Full-Bleed Evening Cafe Atmosphere Photo */}
+          <motion.div
+            style={{
+              scale: ch4BgScale,
+              rotateX: ch4BgRotX,
+              transformStyle: 'preserve-3d',
+              willChange: 'transform',
+            }}
+            className="absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/landing/cafe-banner-3.webp"
+              alt="Evening cafe tables with warm lamps and iced drinks"
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#070707]/85 via-[#070707]/55 to-[#070707]/92" />
+          </motion.div>
 
-            {/* Perfectly Aligned 2-Side Horizontal Estimator Body */}
-            <div className="p-6 sm:p-8 space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                {/* Left: Slider Control */}
-                <div className="lg:col-span-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="apple-tables-slider"
-                      className="text-sm font-semibold text-white/85"
-                    >
-                      {isHi ? 'आपके कैफ़े में टेबल्स की संख्या' : 'Tables in your cafe'}
-                    </label>
-                    <span className="px-3 py-1 rounded-xl bg-orange-500/20 border border-orange-400/40 text-amber-300 font-display font-bold text-sm tabular-nums">
-                      {tableCount} {isHi ? 'टेबल' : 'Tables'}
+          {/* Centered Open Keynote Typography & Unboxed Stat Trio */}
+          <motion.div
+            style={{ y: ch4Y, willChange: 'transform' }}
+            className="relative z-10 max-w-4xl mx-auto text-center space-y-10"
+          >
+            <div className="space-y-4">
+              <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.03] tracking-tight drop-shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
+                {isHi ? (
+                  <>
+                    हर टेबल से{' '}
+                    <span className="bg-gradient-to-r from-amber-200 via-orange-400 to-emerald-300 bg-clip-text text-transparent">
+                      ज़्यादा कमाई।
                     </span>
-                  </div>
+                  </>
+                ) : (
+                  <>
+                    Built to grow{' '}
+                    <span className="bg-gradient-to-r from-amber-200 via-orange-400 to-emerald-300 bg-clip-text text-transparent">
+                      every table.
+                    </span>
+                  </>
+                )}
+              </h2>
 
-                  <input
-                    id="apple-tables-slider"
-                    type="range"
-                    min={4}
-                    max={40}
-                    step={1}
-                    value={tableCount}
-                    onChange={(e) => setTableCount(Number(e.target.value))}
-                    className="w-full accent-orange-500 cursor-pointer h-2 bg-white/15 rounded-lg"
-                  />
+              <p className="text-white/75 text-base sm:text-xl max-w-2xl mx-auto font-medium">
+                {isHi
+                  ? 'जीरो ऑर्डर कमीशन। पहले महीने का पूरा पायलट बिल्कुल फ्री।'
+                  : 'Zero per-order commission. Start with a free 1-month pilot.'}
+              </p>
+            </div>
 
-                  <div className="flex justify-between text-[11px] text-white/40 font-medium tabular-nums">
-                    <span>4</span>
-                    <span>20</span>
-                    <span>40</span>
-                  </div>
-                </div>
-
-                {/* Right: 3 Evenly Sized Impact Numbers */}
-                <div className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-4">
-                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 sm:p-4 text-center">
-                    <p className="font-display text-lg sm:text-2xl font-black text-white tabular-nums">
-                      +₹{estExtraRevenue}
-                    </p>
-                    <p className="text-[10px] sm:text-xs text-white/55 mt-1">
-                      {isHi ? 'अनुमानित अतिरिक्त/माह' : 'Est. Extra / mo'}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 sm:p-4 text-center">
-                    <p className="font-display text-lg sm:text-2xl font-black text-amber-300 tabular-nums">
-                      {estHoursSaved} hrs
-                    </p>
-                    <p className="text-[10px] sm:text-xs text-white/55 mt-1">
-                      {isHi ? 'स्टाफ समय बचत/माह' : 'Staff Saved / mo'}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 sm:p-4 text-center">
-                    <p className="font-display text-lg sm:text-2xl font-black text-emerald-400 tabular-nums">
-                      ₹0
-                    </p>
-                    <p className="text-[10px] sm:text-xs text-emerald-200/80 mt-1">
-                      {isHi ? 'ऑर्डर कमीशन' : 'Order Commission'}
-                    </p>
-                  </div>
-                </div>
+            {/* Open Typographic Stat Trio (No Boxes, Hairline Dividers Only) */}
+            <div className="grid grid-cols-3 divide-x divide-white/20 max-w-2xl mx-auto">
+              <div className="px-3 sm:px-8">
+                <p className="font-display text-3xl sm:text-5xl font-black text-white tabular-nums drop-shadow-[0_6px_24px_rgba(0,0,0,0.8)]">
+                  +20%
+                </p>
+                <p className="text-[11px] sm:text-sm text-white/65 mt-1.5 font-medium">
+                  {isHi ? 'औसत बिल वैल्यू' : 'Avg. Order Value'}
+                </p>
               </div>
 
-              {/* Clean Footer Action Row */}
-              <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <p className="text-xs sm:text-sm text-white/60">
-                  {isHi
-                    ? 'QR मेन्यू + किचन/वेटर अलर्ट + WhatsApp ऑफर्स + Google Sheet सिंक — सब एक ही जगह।'
-                    : 'QR Menu + Live Kitchen & Waiter + WhatsApp CRM + Auto Google Sheets — all in one.'}
+              <div className="px-3 sm:px-8">
+                <p className="font-display text-3xl sm:text-5xl font-black text-amber-300 tabular-nums drop-shadow-[0_6px_24px_rgba(0,0,0,0.8)]">
+                  2×
                 </p>
-                <a
-                  href="#pilot"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    document.getElementById('pilot')?.scrollIntoView({ behavior: 'smooth' })
-                  }}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-orange-500/25 inline-flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 shrink-0"
-                >
-                  <span>{isHi ? 'फ्री पायलट शुरू करें' : 'Start Free Pilot'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
+                <p className="text-[11px] sm:text-sm text-white/65 mt-1.5 font-medium">
+                  {isHi ? 'तेज़ टेबल सर्विस' : 'Faster Service'}
+                </p>
+              </div>
+
+              <div className="px-3 sm:px-8">
+                <p className="font-display text-3xl sm:text-5xl font-black text-emerald-400 tabular-nums drop-shadow-[0_6px_24px_rgba(0,0,0,0.8)]">
+                  ₹0
+                </p>
+                <p className="text-[11px] sm:text-sm text-white/65 mt-1.5 font-medium">
+                  {isHi ? 'ऑर्डर कमीशन' : 'Commission'}
+                </p>
               </div>
             </div>
-          </div>
+
+            <div>
+              <a
+                href="#pilot"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('pilot')?.scrollIntoView({ behavior: 'smooth' })
+                }}
+                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-base shadow-[0_14px_40px_rgba(249,115,22,0.35)] transition-all hover:-translate-y-0.5"
+              >
+                <span>{isHi ? 'फ्री 1-महीने का पायलट लें' : 'Start Free 1-Month Pilot'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

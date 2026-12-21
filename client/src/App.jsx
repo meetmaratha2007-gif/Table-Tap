@@ -12,7 +12,7 @@ import Footer from './components/landing/Footer'
 
 export default function App() {
   return (
-    <div className="bg-[#0d0d0d] text-white min-h-screen overflow-x-hidden">
+    <div className="bg-[#0d0d0d] text-white min-h-screen overflow-x-clip">
       <Navbar />
       <HeroSection />
       <VideoShowcaseSection />

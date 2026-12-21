@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
 import { useLang } from '../../context/LangContext'
 import { WHATSAPP_URL } from '../../content'
 
@@ -31,6 +31,12 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { lang, t, toggle } = useLang()
+  const { scrollYProgress } = useScroll()
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 30,
+    restDelta: 0.001,
+  })
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -134,6 +140,12 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+
+      <motion.div
+        style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-orange-500 via-amber-300 to-orange-400 pointer-events-none"
+      />
 
       {/* Mobile menu */}
       <AnimatePresence>

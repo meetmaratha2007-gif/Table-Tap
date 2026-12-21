@@ -48,7 +48,7 @@ export default function HowItWorksSection() {
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      className="relative py-16 sm:py-28 px-5 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
       style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
       {/* Parallax Cafe Atmosphere Backdrop */}
@@ -149,28 +149,28 @@ export default function HowItWorksSection() {
         </div>
 
         {/* Mobile: Vertical Scroll-Scrubbed 3D Timeline */}
-        <div className="lg:hidden relative pl-10">
-          <div className="absolute left-[22px] top-0 bottom-0 w-[2px] bg-white/10 rounded-full" />
+        <div className="lg:hidden relative pl-14">
+          <div className="absolute left-[21px] top-0 bottom-0 w-[2px] bg-white/10 rounded-full" />
           <motion.div
             style={{ scaleY: lineScale, transformOrigin: 'top center' }}
-            className="absolute left-[22px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-orange-500 via-amber-300 to-emerald-400 rounded-full"
+            className="absolute left-[21px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-orange-500 via-amber-300 to-emerald-400 rounded-full"
           />
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4">
             {steps.map((s, i) => {
               const Icon = STEP_ICONS[i % STEP_ICONS.length]
               const reached = i <= activeStepIdx
               return (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, x: 24, rotateY: 12 }}
-                  whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: i * 0.04 }}
-                  className="relative flex items-start gap-4"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4, delay: i * 0.04 }}
+                  className="relative flex items-start"
                 >
                   <div
-                    className={`absolute -left-10 z-10 w-11 h-11 rounded-full flex items-center justify-center border-2 transition-colors ${
+                    className={`absolute -left-14 z-10 w-11 h-11 rounded-full flex items-center justify-center border-2 transition-colors ${
                       reached
                         ? 'bg-[#1a120a] border-amber-400 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.4)]'
                         : 'bg-[#111111] border-white/15 text-white/45'

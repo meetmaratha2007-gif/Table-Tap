@@ -185,7 +185,7 @@ export default function VideoShowcaseSection() {
     <section
       id="demo-videos"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      className="relative py-16 sm:py-28 px-5 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
       style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
       {/* Subtle Ambient Gold Glow */}
@@ -263,12 +263,12 @@ export default function VideoShowcaseSection() {
             )}
 
             {/* Focused Primary CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               {resolved.type === 'mp4' && (
                 <button
                   type="button"
                   onClick={handlePlayWithSound}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5 cursor-pointer"
                 >
                   {isPlaying ? (
                     <>
@@ -294,7 +294,7 @@ export default function VideoShowcaseSection() {
                   e.preventDefault()
                   document.getElementById('pilot')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-white text-sm font-semibold transition-all"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-white text-sm font-semibold transition-all"
               >
                 <span>{isHi ? 'फ्री पायलट शुरू करें' : 'Start Free Pilot'}</span>
                 <ArrowRight className="w-4 h-4 text-amber-400" />
@@ -321,7 +321,7 @@ export default function VideoShowcaseSection() {
                 transform: `rotateX(${frameTilt.rx}deg) rotateY(${frameTilt.ry}deg)`,
                 transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="relative w-full max-w-[290px] sm:max-w-[310px] flex flex-col items-center"
+              className="relative w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[310px] flex flex-col items-center"
             >
               <div
                 className="absolute inset-x-2 inset-y-8 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.28)_0%,rgba(234,88,12,0.12)_48%,transparent_76%)] blur-2xl pointer-events-none"
@@ -395,7 +395,7 @@ export default function VideoShowcaseSection() {
                             type="button"
                             onClick={handleToggleMute}
                             aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                            className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-amber-400/35 text-white flex items-center justify-center transition cursor-pointer"
+                            className="absolute top-3 right-3 z-10 w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-amber-400/35 text-white flex items-center justify-center transition cursor-pointer"
                           >
                             {isMuted ? (
                               <VolumeX className="w-4 h-4 text-rose-400" />

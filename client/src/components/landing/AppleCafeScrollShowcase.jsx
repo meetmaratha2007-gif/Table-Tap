@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 
 // 6 real cafe & dish photo cards that explode radially in 3D during Chapter 2
+// Separate mobile (mtx/mty) coordinates arrange 3 cards above & 3 below centerpiece with zero overlap
 const EXPLODING_DISHES = [
   {
     img: '/landing/veggie-burger.webp',
@@ -14,6 +15,9 @@ const EXPLODING_DISHES = [
     ty: -125,
     rotZ: -6,
     rotY: 16,
+    mtx: -108,
+    mty: -158,
+    mrotZ: -4,
   },
   {
     img: '/landing/classic-cold-coffee.webp',
@@ -24,6 +28,9 @@ const EXPLODING_DISHES = [
     ty: -120,
     rotZ: 6,
     rotY: -16,
+    mtx: 0,
+    mty: -168,
+    mrotZ: 0,
   },
   {
     img: '/landing/paneer-butter-masala.webp',
@@ -34,6 +41,9 @@ const EXPLODING_DISHES = [
     ty: 8,
     rotZ: -3,
     rotY: 12,
+    mtx: 108,
+    mty: -158,
+    mrotZ: 4,
   },
   {
     img: '/landing/iced-caramel-macchiato.webp',
@@ -44,6 +54,9 @@ const EXPLODING_DISHES = [
     ty: 12,
     rotZ: 3,
     rotY: -12,
+    mtx: -108,
+    mty: 158,
+    mrotZ: 4,
   },
   {
     img: '/landing/chocolate-brownie.webp',
@@ -54,6 +67,9 @@ const EXPLODING_DISHES = [
     ty: 132,
     rotZ: 4,
     rotY: 14,
+    mtx: 0,
+    mty: 168,
+    mrotZ: 0,
   },
   {
     img: '/landing/kulhad-masala-chai.webp',
@@ -64,6 +80,9 @@ const EXPLODING_DISHES = [
     ty: 132,
     rotZ: -4,
     rotY: -14,
+    mtx: 108,
+    mty: 158,
+    mrotZ: -4,
   },
 ]
 
@@ -73,12 +92,16 @@ export default function AppleCafeScrollShowcase() {
   const sectionRef = useRef(null)
   const [activeChapter, setActiveChapter] = useState(0)
   const [spreadScale, setSpreadScale] = useState(1)
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  )
 
   // Responsive horizontal/vertical spread for exploding 3D dish cards
   useEffect(() => {
     const updateSpread = () => {
       const w = window.innerWidth
-      if (w < 640) setSpreadScale(0.36)
+      setIsMobile(w < 640)
+      if (w < 640) setSpreadScale(1)
       else if (w < 1024) setSpreadScale(0.62)
       else if (w < 1280) setSpreadScale(0.84)
       else setSpreadScale(1)
@@ -151,7 +174,7 @@ export default function AppleCafeScrollShowcase() {
       ref={sectionRef}
       aria-label="TableTap 3D Interactive Cafe Showcase"
       className="relative bg-[#070707] w-full"
-      style={{ height: '520vh', scrollMarginTop: '64px' }}
+      style={{ height: isMobile ? '410vh' : '520vh', scrollMarginTop: '64px' }}
     >
       {/* ── Pinned Full-Viewport Apple-Style 3D Stage ── */}
       <div
@@ -267,7 +290,7 @@ export default function AppleCafeScrollShowcase() {
           {/* Exploding 3D Product Centerpiece + 6 Orbiting Dish Cards */}
           <div
             style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-            className="relative z-20 w-full max-w-5xl h-[300px] sm:h-[360px] flex items-center justify-center"
+            className="relative z-20 w-full max-w-5xl h-[440px] sm:h-[360px] flex items-center justify-center"
           >
             {/* 6 Floating Real Dish Cards Exploding Outward in 3D */}
             {EXPLODING_DISHES.map((dish) => (
@@ -277,6 +300,7 @@ export default function AppleCafeScrollShowcase() {
                 explode={explodeProgress}
                 opacity={dishOpacity}
                 spreadScale={spreadScale}
+                isMobile={isMobile}
               />
             ))}
 
@@ -480,11 +504,14 @@ export default function AppleCafeScrollShowcase() {
   )
 }
 
-function ExplodingDishCard({ dish, explode, opacity, spreadScale }) {
-  const x = useTransform(explode, [0, 1], [0, dish.tx * spreadScale])
-  const y = useTransform(explode, [0, 1], [0, dish.ty * spreadScale])
-  const rotateZ = useTransform(explode, [0, 1], [0, dish.rotZ])
-  const rotateY = useTransform(explode, [0, 1], [0, dish.rotY])
+function ExplodingDishCard({ dish, explode, opacity, spreadScale, isMobile }) {
+  const targetX = isMobile ? dish.mtx : dish.tx * spreadScale
+  const targetY = isMobile ? dish.mty : dish.ty * spreadScale
+  const targetRotZ = isMobile ? dish.mrotZ : dish.rotZ
+  const x = useTransform(explode, [0, 1], [0, targetX])
+  const y = useTransform(explode, [0, 1], [0, targetY])
+  const rotateZ = useTransform(explode, [0, 1], [0, targetRotZ])
+  const rotateY = useTransform(explode, [0, 1], [0, isMobile ? 0 : dish.rotY])
   const scale = useTransform(explode, [0, 1], [0.72, 1])
 
   return (
@@ -499,19 +526,19 @@ function ExplodingDishCard({ dish, explode, opacity, spreadScale }) {
         transformStyle: 'preserve-3d',
         willChange: 'transform, opacity',
       }}
-      className="absolute z-10 w-[130px] sm:w-[162px] rounded-2xl p-1.5 sm:p-2 bg-[#14100c]/95 backdrop-blur-xl border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.85)]"
+      className="absolute z-10 w-[98px] sm:w-[162px] rounded-xl sm:rounded-2xl p-1 sm:p-2 bg-[#14100c]/95 backdrop-blur-xl border border-white/15 shadow-[0_22px_50px_rgba(0,0,0,0.85)]"
     >
       <img
         src={dish.img}
         alt={dish.name}
-        className="w-full h-14 sm:h-[78px] rounded-xl object-cover"
+        className="w-full h-12 sm:h-[78px] rounded-lg sm:rounded-xl object-cover"
       />
-      <div className="pt-2 px-0.5 flex items-center justify-between gap-1">
+      <div className="pt-1.5 sm:pt-2 px-0.5 flex items-center justify-between gap-1">
         <div className="min-w-0">
-          <p className="text-white text-[11px] sm:text-xs font-bold truncate">{dish.name}</p>
-          <p className="text-amber-300/80 text-[9px] sm:text-[10px] truncate">{dish.tag}</p>
+          <p className="text-white text-[9px] sm:text-xs font-bold truncate">{dish.name}</p>
+          <p className="hidden sm:block text-amber-300/80 text-[10px] truncate">{dish.tag}</p>
         </div>
-        <span className="text-white font-display font-black text-[11px] sm:text-xs tabular-nums shrink-0">
+        <span className="text-amber-300 sm:text-white font-display font-black text-[9px] sm:text-xs tabular-nums shrink-0">
           {dish.price}
         </span>
       </div>

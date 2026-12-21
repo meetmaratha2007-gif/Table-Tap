@@ -446,8 +446,8 @@ export default function HeroSection() {
       </div>
 
       {/* Main 2-Column Hero Grid: Left (Text & Buttons) / Right (3D Scene) */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 lg:pt-28 pb-16 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-24 sm:pt-32 lg:pt-28 pb-12 sm:pb-16 my-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
           {/* ── Left Column: One Headline, Clean Subtext, Primary + Demo CTA ── */}
           <motion.div
             style={{ y: heroTextY, opacity: heroTextOpacity }}
@@ -459,7 +459,7 @@ export default function HeroSection() {
             {/* Single Dominant Headline */}
             <motion.h1
               variants={itemVariants}
-              className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] mb-6 tracking-tight"
+              className="font-display text-[32px] sm:text-5xl lg:text-6xl font-bold text-white leading-[1.1] mb-4 sm:mb-6 tracking-tight"
             >
               {t.hero.headlineStart}{' '}
               <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-amber-300 bg-clip-text text-transparent">
@@ -470,17 +470,17 @@ export default function HeroSection() {
             {/* Subtext */}
             <motion.p
               variants={itemVariants}
-              className="text-base sm:text-lg text-white/60 mb-10 max-w-md leading-relaxed font-normal"
+              className="text-[15px] sm:text-lg text-white/60 mb-7 sm:mb-10 max-w-md leading-relaxed font-normal"
             >
               {t.hero.sub}
             </motion.p>
 
             {/* Primary + Demo CTAs */}
-            <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-3.5">
+            <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto">
               <a
                 href="#pilot"
                 onClick={(e) => handleNav(e, 'pilot')}
-                className="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-orange-500 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-orange-500/25 transition-all duration-200 hover:bg-orange-400 hover:shadow-orange-400/40 hover:-translate-y-0.5 active:translate-y-0"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-orange-500 px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-semibold text-white shadow-lg shadow-orange-500/25 transition-all duration-200 hover:bg-orange-400 hover:shadow-orange-400/40 hover:-translate-y-0.5 active:translate-y-0"
               >
                 {t.hero.cta1}
                 <svg
@@ -500,7 +500,7 @@ export default function HeroSection() {
               <a
                 href="#demo-videos"
                 onClick={(e) => handleNav(e, 'demo-videos')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 px-6 py-4 text-base font-semibold text-white/90 transition-all duration-200 hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 px-6 py-3.5 sm:py-4 text-sm sm:text-base font-semibold text-white/90 transition-all duration-200 hover:-translate-y-0.5"
               >
                 <span className="w-6 h-6 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-xs">
                   ▶
@@ -518,7 +518,7 @@ export default function HeroSection() {
               rotateY: heroCanvasRotY,
               transformStyle: 'preserve-3d',
             }}
-            className="relative w-full h-[360px] sm:h-[460px] lg:h-[580px] xl:h-[620px] rounded-3xl overflow-hidden bg-gradient-to-b from-amber-500/[0.06] to-transparent border border-amber-400/15 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+            className="relative w-full h-[290px] sm:h-[440px] lg:h-[580px] xl:h-[620px] rounded-3xl overflow-hidden bg-gradient-to-b from-amber-500/[0.06] to-transparent border border-amber-400/15 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
           >
             {prefersReducedMotion || isLowPower ? (
               <FallbackIllustration />

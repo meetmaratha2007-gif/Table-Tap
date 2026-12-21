@@ -8,7 +8,7 @@ import { WHATSAPP_URL } from '../../content'
 import { submitLead } from '../../services/leadService'
 
 const inputClass =
-  'bg-[#1a1a1a] border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30 focus:outline-none w-full transition-colors duration-200'
+  'bg-[#1a1a1a] border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder:text-white/30 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/30 focus:outline-none w-full transition-colors duration-200'
 
 const errorClass = 'mt-1.5 text-red-400 text-xs font-medium'
 
@@ -110,7 +110,7 @@ export default function PilotSection() {
     <section
       id="pilot"
       ref={sectionRef}
-      className="relative w-full bg-[#070707] text-white py-24 sm:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden border-t border-white/[0.04]"
+      className="relative w-full bg-[#070707] text-white py-16 sm:py-28 px-5 sm:px-6 lg:px-8 overflow-hidden border-t border-white/[0.04]"
       style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
       {/* Parallax Studio Backdrop */}
@@ -128,14 +128,14 @@ export default function PilotSection() {
         <div className="w-[700px] h-[700px] rounded-full bg-amber-500/10 blur-[140px]" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         {/* ── Left Column ── */}
         <div className="flex flex-col gap-8">
           <motion.span {...fadeUp(0)} className="inline-block text-orange-400 text-sm font-semibold tracking-widest uppercase">
             {c.tag}
           </motion.span>
 
-          <motion.h2 {...fadeUp(0.05)} className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+          <motion.h2 {...fadeUp(0.05)} className="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
             {c.heading}{' '}
             <span className="text-orange-400">{c.headingAccent}</span>{' '}
             {c.headingEnd}
@@ -171,7 +171,7 @@ export default function PilotSection() {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-green-600 hover:bg-green-500 text-white font-semibold px-6 py-3 rounded-xl transition-colors duration-200 shadow-lg shadow-green-900/30"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-500 text-white font-semibold px-6 py-3.5 rounded-xl transition-colors duration-200 shadow-lg shadow-green-900/30"
             >
               <WhatsAppIcon />
               {c.whatsapp}
@@ -186,7 +186,7 @@ export default function PilotSection() {
             scale: formScale,
             transformStyle: 'preserve-3d',
           }}
-          className="bg-gradient-to-b from-[#17120c]/95 to-[#0e0c0a]/95 backdrop-blur-2xl border border-amber-400/25 rounded-3xl p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_50px_rgba(249,115,22,0.12)]"
+          className="bg-gradient-to-b from-[#17120c]/95 to-[#0e0c0a]/95 backdrop-blur-2xl border border-amber-400/25 rounded-3xl p-5 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_50px_rgba(249,115,22,0.12)]"
         >
           <h3 className="text-2xl font-bold mb-1">{c.formTitle}</h3>
           <p className="text-white/40 text-sm mb-6">{c.formSub}</p>

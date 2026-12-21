@@ -21,18 +21,22 @@ export default function FlipCard3D({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 42, rotateX: 22, scale: 0.95 }}
+      initial={{ opacity: 0, y: 36, rotateX: 18, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{
-        duration: 0.65,
-        delay: Math.min(index * 0.08, 0.45),
+        duration: 0.58,
+        delay: Math.min(index * 0.06, 0.36),
         ease: [0.22, 1, 0.36, 1],
       }}
       style={{ perspective: '1200px' }}
       className={`w-full ${minHeightClass} ${className}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(true)
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(false)
+      }}
       onClick={() => setIsFlipped((prev) => !prev)}
       role="button"
       tabIndex={0}

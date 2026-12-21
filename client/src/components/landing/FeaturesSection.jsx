@@ -69,7 +69,7 @@ export default function FeaturesSection() {
     <section
       id="features"
       ref={sectionRef}
-      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      className="relative py-16 sm:py-28 px-5 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
       style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
       {/* Scroll-Parallax Dark Studio Backdrop */}
@@ -97,7 +97,7 @@ export default function FeaturesSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           style={{ perspective: '1000px' }}
-          className="text-center mb-16"
+          className="text-center mb-10 sm:mb-16"
         >
           <span className="inline-block text-amber-400 text-xs font-bold tracking-[0.2em] uppercase mb-3">
             {c.tag}
@@ -125,7 +125,7 @@ export default function FeaturesSection() {
               <FlipCard3D
                 key={i}
                 index={i}
-                minHeightClass="min-h-[230px]"
+                minHeightClass="min-h-[210px] sm:min-h-[230px]"
                 flipHint={lang === 'hi' ? 'फायदा देखें' : 'Flip'}
                 front={
                   <div className="space-y-3">

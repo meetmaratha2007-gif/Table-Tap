@@ -72,7 +72,7 @@ export default function ForOwnersSection() {
     <section
       id="for-owners"
       ref={sectionRef}
-      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
+      className="relative py-16 sm:py-28 px-5 sm:px-6 lg:px-8 bg-[#070707] overflow-hidden border-t border-white/[0.04]"
       style={{ scrollMarginTop: '72px', perspective: '1400px' }}
     >
       {/* Background Parallax Studio Glow */}
@@ -149,7 +149,7 @@ export default function ForOwnersSection() {
               <div className="absolute inset-0 bg-amber-500/18 blur-3xl rounded-3xl scale-95" aria-hidden="true" />
 
               {/* Dashboard card */}
-              <div className="relative bg-gradient-to-b from-[#16120d] to-[#0e0c0a] border border-amber-400/25 rounded-3xl p-6 shadow-[0_30px_90px_rgba(0,0,0,0.85)] transition-colors">
+              <div className="relative bg-gradient-to-b from-[#16120d] to-[#0e0c0a] border border-amber-400/25 rounded-3xl p-4 sm:p-6 shadow-[0_30px_90px_rgba(0,0,0,0.85)] transition-colors">
                 {/* Card header */}
                 <div className="flex items-center justify-between mb-5">
                   <div>
@@ -168,14 +168,14 @@ export default function ForOwnersSection() {
                 </div>
 
                 {/* Stats row */}
-                <div className="grid grid-cols-3 gap-3 mb-5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
                   {stats.map((s) => (
                     <div
                       key={s.label}
-                      className="bg-white/5 border border-white/5 rounded-xl p-3 text-center"
+                      className="bg-white/5 border border-white/5 rounded-xl p-2.5 sm:p-3 text-center"
                     >
-                      <p className="text-orange-300 font-bold text-lg leading-none">{s.value}</p>
-                      <p className="text-white/40 text-[10px] mt-1 leading-tight">{s.label}</p>
+                      <p className="text-orange-300 font-bold text-sm sm:text-lg leading-none tabular-nums">{s.value}</p>
+                      <p className="text-white/40 text-[9px] sm:text-[10px] mt-1 leading-tight">{s.label}</p>
                     </div>
                   ))}
                 </div>
@@ -185,7 +185,7 @@ export default function ForOwnersSection() {
                   <p className="text-white/50 text-xs font-semibold uppercase tracking-wider mb-2">
                     Tables
                   </p>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {tables.map((t) => (
                       <div
                         key={t.num}

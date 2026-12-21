@@ -155,7 +155,7 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="md:hidden overflow-hidden bg-[#141414]/95 backdrop-blur-xl border-b border-white/5"
+            className="md:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-[#0f0c09]/95 backdrop-blur-xl border-b border-white/10"
           >
             <div className="px-6 py-5 flex flex-col gap-4">
               {links.map(l => (

@@ -6,7 +6,6 @@ import {
   FileSpreadsheet,
   BellRing,
   ArrowRight,
-  Sparkles,
   CheckCircle2,
 } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
@@ -206,11 +205,6 @@ export default function AppleCafeScrollShowcase() {
             style={{ y: ch1TextY }}
             className="relative z-10 max-w-4xl mx-auto text-center space-y-5 pt-8"
           >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-amber-400/35 text-amber-300 text-xs font-bold tracking-[0.2em] uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{isHi ? 'आपका डिजिटल कैफ़े अनुभव' : 'TABLETAP · ONLINE CAFE OS'}</span>
-            </span>
-
             <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.03] tracking-tight drop-shadow-[0_10px_40px_rgba(0,0,0,0.85)]">
               {isHi ? (
                 <>

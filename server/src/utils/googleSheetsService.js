@@ -52,6 +52,16 @@ export function extractGoogleSheetId(input) {
   return ''
 }
 
+/**
+ * Verify a URL is a real deployed Google Apps Script Web App (/exec) URL,
+ * not a Google Sheet link or editor URL (which return HTTP 405 on POST).
+ */
+export function isValidAppsScriptWebhookUrl(input) {
+  const raw = String(input || '').trim()
+  if (!raw) return false
+  return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec(\?.*)?$/i.test(raw)
+}
+
 let cachedToken = null
 let cachedTokenExp = 0
 
@@ -75,9 +85,10 @@ function parseServiceAccount() {
 export function getSheetsBridgeStatus() {
   const sa = parseServiceAccount()
   const globalWebhook = String(process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim()
+  const validGlobalWebhook = isValidAppsScriptWebhookUrl(globalWebhook)
   return {
-    bridgeReady: Boolean(sa || /^https:\/\/[^\s]+$/i.test(globalWebhook)),
-    mode: sa ? 'service_account' : globalWebhook ? 'global_webhook' : 'none',
+    bridgeReady: Boolean(sa || validGlobalWebhook),
+    mode: sa ? 'service_account' : validGlobalWebhook ? 'global_webhook' : 'none',
     serviceAccountEmail: sa?.client_email || '',
   }
 }
@@ -370,24 +381,55 @@ export function buildPaymentSheetRow(session) {
 
 async function postToAppsScript(webhookUrl, payload) {
   const url = String(webhookUrl || '').trim()
-  if (!url || !/^https:\/\/[^\s]+$/i.test(url)) {
+  if (!url) {
     return { ok: false, skipped: true, reason: 'Webhook URL not configured' }
+  }
+  if (!isValidAppsScriptWebhookUrl(url)) {
+    return {
+      ok: false,
+      reason:
+        'Invalid Apps Script URL. Do NOT paste the Google Sheet link in the Bridge box — paste the deployed Web App URL (https://script.google.com/macros/s/.../exec).',
+    }
   }
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 10000)
+  const timer = setTimeout(() => controller.abort(), 12000)
 
   try {
-    const res = await fetch(url, {
+    let res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
-      redirect: 'follow',
+      redirect: 'manual',
       signal: controller.signal,
     })
+
+    // Google Apps Script executes doPost(e) on POST and returns 302 -> script.googleusercontent.com
+    // Follow the redirect with GET (never POST) to avoid HTTP 405 Method Not Allowed.
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('location')
+      if (location) {
+        res = await fetch(location, {
+          method: 'GET',
+          signal: controller.signal,
+        })
+      }
+    }
+
     clearTimeout(timer)
     if (!res.ok) {
-      return { ok: false, status: res.status, reason: `HTTP ${res.status}` }
+      return {
+        ok: false,
+        status: res.status,
+        reason:
+          res.status === 405
+            ? 'Google Apps Script returned HTTP 405. Make sure you deployed as Web App ("Execute as: Me", "Who has access: Anyone") and copied the /exec URL.'
+            : `Google Sheets Bridge error (HTTP ${res.status}). Check your Apps Script deployment permissions.`,
+      }
+    }
+    const text = await res.text().catch(() => '')
+    if (text && /"ok"\s*:\s*false/i.test(text)) {
+      return { ok: false, reason: 'Apps Script reported an error writing to the sheet.' }
     }
     return { ok: true }
   } catch (err) {
@@ -418,15 +460,20 @@ async function dispatchSheetSync({ restaurant, action, orderRows = [], paymentRo
     }
   }
 
-  const webhookUrl =
-    String(restaurant?.settings?.googleSheetsWebhookUrl || '').trim() ||
-    String(process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim()
+  const savedHook = String(restaurant?.settings?.googleSheetsWebhookUrl || '').trim()
+  const envHook = String(process.env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim()
+  const webhookUrl = isValidAppsScriptWebhookUrl(savedHook)
+    ? savedHook
+    : isValidAppsScriptWebhookUrl(envHook)
+    ? envHook
+    : ''
 
   if (!webhookUrl) {
     return {
       ok: false,
-      reason:
-        '1-time Google connection needed: add GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_SHEETS_WEBHOOK_URL on the server, or paste your Apps Script Web App URL in Sync Setup.',
+      reason: savedHook
+        ? 'Invalid Apps Script URL saved in Bridge. Paste the deployed Web App URL (https://script.google.com/macros/s/.../exec) inside "1-Time Bridge" — not the Google Sheet link.'
+        : '1-time Google connection needed: open "1-Time Bridge", copy the Apps Script into your Google Sheet → Extensions → Apps Script, deploy as Web App (Anyone), and paste the /exec URL.',
     }
   }
 

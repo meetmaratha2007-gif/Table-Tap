@@ -41,6 +41,12 @@ function toSheetUrl(idOrUrl) {
   return `https://docs.google.com/spreadsheets/d/${id}/edit`
 }
 
+function isValidAppsScriptUrl(url) {
+  const raw = String(url || '').trim()
+  if (!raw) return false
+  return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec(\?.*)?$/i.test(raw)
+}
+
 function formatINR(value) {
   const num = Number(value) || 0
   return num.toLocaleString('en-IN', {
@@ -235,9 +241,11 @@ export default function AdminReportsPage() {
 }`
 
   const parsedSheetId = extractSheetIdFromInput(sheetSettings.googleSheetsLinkInput)
-  const syncReady = Boolean(
-    sheetSettings.googleSheetsBridgeReady || sheetSettings.googleSheetsWebhookUrl
-  )
+  const webhookInput = String(sheetSettings.googleSheetsWebhookUrl || '').trim()
+  const hasValidWebhook = isValidAppsScriptUrl(webhookInput)
+  const webhookIsSheetLink = /docs\.google\.com\/spreadsheets/i.test(webhookInput)
+  const webhookInvalid = Boolean(webhookInput) && !hasValidWebhook
+  const syncReady = Boolean(sheetSettings.googleSheetsBridgeReady || hasValidWebhook)
 
   const saveSheetLinkToServer = async () => {
     const cleanInput = String(sheetSettings.googleSheetsLinkInput || '').trim()
@@ -245,9 +253,18 @@ export default function AdminReportsPage() {
       toastError('Please paste a valid Google Sheet link (https://docs.google.com/spreadsheets/d/...)')
       return null
     }
+    if (webhookInput && !hasValidWebhook) {
+      setShowSheetSetup(true)
+      toastError(
+        webhookIsSheetLink
+          ? 'Do not paste the Google Sheet link inside the Bridge box — paste the Apps Script Web App URL (https://script.google.com/macros/s/.../exec).'
+          : 'Apps Script Web App URL must look like https://script.google.com/macros/s/.../exec'
+      )
+      return null
+    }
     const res = await api.patch('/api/restaurant/me', {
       googleSheetsUrl: cleanInput,
-      googleSheetsWebhookUrl: sheetSettings.googleSheetsWebhookUrl,
+      googleSheetsWebhookUrl: webhookInput,
       googleSheetsAutoSync: sheetSettings.googleSheetsAutoSync,
     })
     const updated = res.data?.restaurant?.settings
@@ -799,8 +816,19 @@ export default function AdminReportsPage() {
                     }))
                   }
                   placeholder="https://script.google.com/macros/s/.../exec"
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs focus:bg-white focus:border-orange-500 focus:outline-none"
+                  className={`w-full h-9 px-3 rounded-xl border text-slate-900 text-xs focus:bg-white focus:outline-none ${
+                    webhookInvalid
+                      ? 'border-amber-400 bg-amber-50/70 focus:border-amber-500'
+                      : 'border-slate-200 bg-slate-50 focus:border-orange-500'
+                  }`}
                 />
+                {webhookInvalid && (
+                  <p className="text-[11px] font-semibold text-amber-700 mt-1">
+                    {webhookIsSheetLink
+                      ? 'That looks like your Google Sheet link — keep it in the top box! Here, paste the deployed Apps Script URL ending in /exec.'
+                      : 'Must start with https://script.google.com/macros/s/ and end with /exec.'}
+                  </p>
+                )}
               </div>
               <button
                 type="button"

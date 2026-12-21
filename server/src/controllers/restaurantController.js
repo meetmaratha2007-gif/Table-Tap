@@ -23,6 +23,7 @@ const isValidBannerUrl = (val) => {
 import {
   DEFAULT_GOOGLE_SHEET_ID,
   extractGoogleSheetId,
+  isValidAppsScriptWebhookUrl,
   getSheetsBridgeStatus,
 } from '../utils/googleSheetsService.js'
 
@@ -394,10 +395,11 @@ export const updateMyRestaurant = async (req, res, next) => {
     }
     if (googleSheetsWebhookUrl !== undefined) {
       const trimmedHook = String(googleSheetsWebhookUrl).trim().slice(0, 400)
-      if (trimmedHook !== '' && !/^https:\/\/[^\s]+$/i.test(trimmedHook)) {
+      if (trimmedHook !== '' && !isValidAppsScriptWebhookUrl(trimmedHook)) {
         return res.status(400).json({
           success: false,
-          message: 'Google Sheets Web App URL must start with https://',
+          message:
+            'In "Master Apps Script Web App URL", paste the deployed Web App URL (https://script.google.com/macros/s/.../exec) — NOT the Google Sheet link.',
         })
       }
       restaurant.settings.googleSheetsWebhookUrl = trimmedHook

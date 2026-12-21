@@ -179,8 +179,8 @@ function OrnateGoldCrest({ flip = false }) {
       viewBox="0 0 420 96"
       fill="none"
       aria-hidden="true"
-      className={`w-[88%] max-w-[300px] mx-auto select-none pointer-events-none drop-shadow-[0_4px_14px_rgba(245,158,11,0.35)] ${
-        flip ? 'scale-y-[-1] -mt-1.5' : '-mb-1.5'
+      className={`w-[84%] max-w-[255px] mx-auto select-none pointer-events-none drop-shadow-[0_4px_14px_rgba(245,158,11,0.35)] ${
+        flip ? 'scale-y-[-1] -mt-1' : '-mb-1'
       }`}
     >
       <defs>
@@ -345,7 +345,7 @@ export default function VideoShowcaseSection() {
     <section
       id="demo-videos"
       className="relative py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] overflow-hidden border-t border-white/[0.04]"
-      style={{ scrollMarginTop: '64px' }}
+      style={{ scrollMarginTop: '72px' }}
     >
       {/* Subtle Ambient Glow */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -353,23 +353,23 @@ export default function VideoShowcaseSection() {
         <div className="absolute bottom-0 left-1/4 w-[420px] h-[420px] bg-amber-500/5 blur-[130px] rounded-full" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* ── Left Column: Heading + Interactive 3D Product Journey with Real Photos ── */}
+      <div className="relative max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* ── Left Column: Clean Typography + Segmented Tabs + Spacious Visual Stage ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-7 space-y-5"
           >
-            <div className="space-y-3.5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/12 border border-orange-500/30 text-orange-400 text-xs font-bold tracking-widest uppercase">
-                <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/12 border border-orange-500/30 text-orange-400 text-[11px] font-bold tracking-widest uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
                 {lang === 'hi' ? activeVideo.badgeHi : activeVideo.badge}
               </span>
 
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.12] tracking-tight">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-white leading-[1.12] tracking-tight">
                 {lang === 'hi' ? (
                   <>
                     TableTap को{' '}
@@ -387,13 +387,13 @@ export default function VideoShowcaseSection() {
                 )}
               </h2>
 
-              <p className="text-white/65 text-base sm:text-lg leading-relaxed max-w-xl">
+              <p className="text-white/60 text-sm sm:text-base leading-relaxed max-w-xl">
                 {lang === 'hi' ? activeVideo.descriptionHi : activeVideo.description}
               </p>
             </div>
 
-            {/* Interactive 3-Stage Tab Selector */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Unified Segmented Stage Bar */}
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-white/[0.04] border border-white/10">
               {stages.map((st, idx) => {
                 const active = idx === stageIdx
                 const TabIcon = st.icon
@@ -405,21 +405,21 @@ export default function VideoShowcaseSection() {
                       setStageIdx(idx)
                       setStagePaused(true)
                     }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                       active
-                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white border-amber-300/60 shadow-lg shadow-orange-500/25'
-                        : 'bg-white/[0.04] text-white/65 border-white/10 hover:border-orange-500/35 hover:text-white'
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25'
+                        : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
                     }`}
                   >
                     <TabIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="tabular-nums opacity-80">{st.step}</span>
+                    <span className="tabular-nums opacity-75">{st.step}</span>
                     <span>{st.tab}</span>
                   </button>
                 )
               })}
             </div>
 
-            {/* 3D Interactive Product Showcase Visual (Real Cafe & Dish Photos + Live Flow) */}
+            {/* Clean Split Product Showcase Card */}
             <div
               style={{ perspective: '1200px' }}
               onMouseEnter={() => setStagePaused(true)}
@@ -435,90 +435,89 @@ export default function VideoShowcaseSection() {
                   transform: `rotateX(${stageTilt.rx}deg) rotateY(${stageTilt.ry}deg)`,
                   transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="relative rounded-3xl overflow-hidden border border-amber-400/25 bg-[#120e0a] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                className="relative rounded-2xl overflow-hidden border border-white/12 bg-[#14100c] shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentStage.id}
-                    initial={{ opacity: 0, rotateX: 12, scale: 0.98 }}
+                    initial={{ opacity: 0, rotateX: 10, scale: 0.99 }}
                     animate={{ opacity: 1, rotateX: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotateX: -10, scale: 0.98 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative"
+                    exit={{ opacity: 0, rotateX: -8, scale: 0.99 }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {/* Cafe Hero Backdrop Image Blended Seamlessly */}
-                    <div className="relative h-40 sm:h-44 overflow-hidden">
+                    {/* Unobstructed Cafe Photo Strip */}
+                    <div className="relative h-36 sm:h-40 overflow-hidden">
                       <img
                         src={currentStage.banner}
                         alt={currentStage.tab}
-                        className="w-full h-full object-cover scale-105"
+                        className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#120e0a] via-[#120e0a]/65 to-black/30" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#14100c] via-black/25 to-black/20" />
 
-                      {/* Top Live Pill + Step Tag */}
-                      <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold">
+                      <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           <span>{currentStage.tag}</span>
                         </span>
 
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 backdrop-blur-md border border-amber-400/35 text-amber-200 text-[11px] font-bold">
-                          <Sparkles className="w-3 h-3 text-amber-300" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-amber-400/35 text-amber-300 text-[11px] font-semibold">
+                          <Sparkles className="w-3 h-3" />
                           <span>{currentStage.badge}</span>
                         </span>
                       </div>
+                    </div>
 
-                      {/* Headline Inside Blended Hero Strip */}
-                      <div className="absolute bottom-3 left-4 right-4">
-                        <div className="flex items-center gap-2 mb-0.5">
+                    {/* Clean Text + Dish Rows on Solid Dark Surface */}
+                    <div className="px-5 pb-4 pt-1 space-y-4">
+                      <div>
+                        <div className="flex items-center gap-2">
                           <StageIcon className="w-4 h-4 text-orange-400 shrink-0" />
                           <h3 className="font-display font-bold text-white text-base sm:text-lg leading-snug">
                             {currentStage.headline}
                           </h3>
                         </div>
-                        <p className="text-white/70 text-xs line-clamp-1">{currentStage.sub}</p>
+                        <p className="text-white/60 text-xs sm:text-[13px] mt-1 leading-relaxed">
+                          {currentStage.sub}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        {currentStage.items.map((item, idx) => (
+                          <motion.div
+                            key={item.name}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: idx * 0.06 }}
+                            className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]"
+                          >
+                            <img
+                              src={item.img}
+                              alt={item.name}
+                              className="w-11 h-11 rounded-lg object-cover shrink-0"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-white font-semibold text-xs truncate">
+                                {item.name}
+                              </p>
+                              <p className="text-white/50 text-[11px] truncate mt-0.5">
+                                {item.meta}
+                              </p>
+                            </div>
+                            <span className="text-amber-300 font-bold text-xs tabular-nums shrink-0">
+                              {item.price}
+                            </span>
+                          </motion.div>
+                        ))}
                       </div>
                     </div>
 
-                    {/* Floating 3D Real Dish & Live Status Cards */}
-                    <div className="p-4 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {currentStage.items.map((item, idx) => (
-                        <motion.div
-                          key={item.name}
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.35, delay: idx * 0.08 }}
-                          whileHover={{ y: -3, scale: 1.02 }}
-                          className="flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-amber-400/35 transition-all shadow-md"
-                        >
-                          <img
-                            src={item.img}
-                            alt={item.name}
-                            className="w-12 h-12 rounded-xl object-cover shrink-0 border border-white/15"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-white font-semibold text-xs truncate">
-                              {item.name}
-                            </p>
-                            <p className="text-white/55 text-[11px] truncate mt-0.5">
-                              {item.meta}
-                            </p>
-                          </div>
-                          <span className="px-2 py-1 rounded-lg bg-orange-500/15 border border-orange-400/30 text-amber-300 font-bold text-[11px] tabular-nums shrink-0">
-                            {item.price}
-                          </span>
-                        </motion.div>
-                      ))}
-                    </div>
-
-                    {/* Subtle Auto-Progress Bar */}
-                    <div className="px-4 pb-3 flex items-center justify-between text-[11px] text-white/45">
+                    <div className="px-5 py-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/45">
                       <span className="inline-flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                         <span>
                           {lang === 'hi'
-                            ? 'रेस्टोरेंट के असली फ्लो पर आधारित लाइव प्रीव्यू'
-                            : 'Live workflow preview of your cafe system'}
+                            ? 'लाइव कैफ़े सिस्टम प्रीव्यू'
+                            : 'Real TableTap workflow preview'}
                         </span>
                       </span>
                       <span className="tabular-nums font-semibold text-amber-300/80">
@@ -614,7 +613,7 @@ export default function VideoShowcaseSection() {
                 transform: `rotateX(${frameTilt.rx}deg) rotateY(${frameTilt.ry}deg)`,
                 transition: 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="relative w-full max-w-[315px] sm:max-w-[340px] flex flex-col items-center"
+              className="relative w-full max-w-[270px] sm:max-w-[288px] flex flex-col items-center"
             >
               {/* Warm Ambient Gold Halo Blended Smoothly Into Dark Canvas */}
               <div

@@ -1,21 +1,214 @@
 import crypto from 'crypto'
+import mongoose from 'mongoose'
 import { Restaurant } from '../models/Restaurant.js'
 import { User } from '../models/User.js'
+import { Order } from '../models/Order.js'
+import { Table } from '../models/Table.js'
+import { TableSession } from '../models/TableSession.js'
+import { MenuItem } from '../models/MenuItem.js'
+import { Category } from '../models/Category.js'
+import { Customer } from '../models/Customer.js'
+import { ServiceRequest } from '../models/ServiceRequest.js'
+import { Lead } from '../models/Lead.js'
 
-/**
- * Generate a clean URL-friendly slug
- */
+const KOLKATA_OFFSET_MS = 5.5 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
 const generateSlug = (name) => {
-  return name
+  return String(name || '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
 }
 
+const getKolkataDayKey = (date) => {
+  const shifted = new Date(new Date(date).getTime() + KOLKATA_OFFSET_MS)
+  return shifted.toISOString().slice(0, 10)
+}
+
+const getKolkataDayStartUtc = (daysAgo = 0) => {
+  const nowShifted = new Date(Date.now() + KOLKATA_OFFSET_MS)
+  const utcMidnightShifted = Date.UTC(
+    nowShifted.getUTCFullYear(),
+    nowShifted.getUTCMonth(),
+    nowShifted.getUTCDate() - daysAgo
+  )
+  return new Date(utcMidnightShifted - KOLKATA_OFFSET_MS)
+}
+
+const generateTempPassword = () => {
+  return crypto.randomBytes(6).toString('base64url').slice(0, 10) + 'A1!'
+}
+
+const computeEffectivePlanStatus = (restaurant) => {
+  if (!restaurant.isActive) return 'suspended'
+  const status = restaurant.plan?.status || 'pilot'
+  if (status === 'pilot' && restaurant.plan?.pilotEndsAt) {
+    if (new Date(restaurant.plan.pilotEndsAt).getTime() < Date.now()) {
+      return 'expired'
+    }
+  }
+  return status
+}
+
+/**
+ * @route   GET /api/superadmin/overview
+ * @desc    Dynamic platform-wide KPIs, 7-day trend, alerts & recent activity
+ * @access  Superadmin only
+ */
+export const getPlatformOverview = async (req, res, next) => {
+  try {
+    const now = new Date()
+    const todayStart = getKolkataDayStartUtc(0)
+    const sevenDaysStart = getKolkataDayStartUtc(6)
+    const thirtyDaysStart = getKolkataDayStartUtc(29)
+    const expiringCutoff = new Date(now.getTime() + 7 * DAY_MS)
+
+    const [
+      restaurants,
+      totalTables,
+      totalMenuItems,
+      totalStaff,
+      totalOrders,
+      ordersToday,
+      orders30d,
+      revenueAllAgg,
+      revenueTodayAgg,
+      revenue30dAgg,
+      dailyOrdersAgg,
+      dailyRevenueAgg,
+      leadsCount,
+      newLeadsCount,
+    ] = await Promise.all([
+      Restaurant.find()
+        .select('name slug city phone isActive plan createdAt')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Table.countDocuments(),
+      MenuItem.countDocuments(),
+      User.countDocuments({ role: { $ne: 'superadmin' } }),
+      Order.countDocuments({ status: { $ne: 'cancelled' } }),
+      Order.countDocuments({ status: { $ne: 'cancelled' }, createdAt: { $gte: todayStart } }),
+      Order.countDocuments({ status: { $ne: 'cancelled' }, createdAt: { $gte: thirtyDaysStart } }),
+      TableSession.aggregate([
+        { $match: { paymentStatus: 'paid' } },
+        { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
+      ]),
+      TableSession.aggregate([
+        { $match: { paymentStatus: 'paid', paidAt: { $gte: todayStart } } },
+        { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
+      ]),
+      TableSession.aggregate([
+        { $match: { paymentStatus: 'paid', paidAt: { $gte: thirtyDaysStart } } },
+        { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
+      ]),
+      Order.find({ status: { $ne: 'cancelled' }, createdAt: { $gte: sevenDaysStart } })
+        .select('createdAt')
+        .lean(),
+      TableSession.find({ paymentStatus: 'paid', paidAt: { $gte: sevenDaysStart } })
+        .select('paidAt total')
+        .lean(),
+      Lead.countDocuments(),
+      Lead.countDocuments({ status: 'new' }),
+    ])
+
+    let activeCount = 0
+    let pilotCount = 0
+    let expiredCount = 0
+    let suspendedCount = 0
+    const expiringAlerts = []
+
+    for (const r of restaurants) {
+      const effective = computeEffectivePlanStatus(r)
+      if (effective === 'suspended') suspendedCount += 1
+      else if (effective === 'expired') expiredCount += 1
+      else if (effective === 'active') activeCount += 1
+      else pilotCount += 1
+
+      const endDate = r.plan?.pilotEndsAt ? new Date(r.plan.pilotEndsAt) : null
+      if (
+        r.isActive &&
+        (effective === 'expired' ||
+          (effective === 'pilot' && endDate && endDate.getTime() <= expiringCutoff.getTime()))
+      ) {
+        const daysLeft = endDate
+          ? Math.ceil((endDate.getTime() - now.getTime()) / DAY_MS)
+          : 0
+        expiringAlerts.push({
+          id: r._id,
+          name: r.name,
+          slug: r.slug,
+          city: r.city || '',
+          status: effective,
+          pilotEndsAt: r.plan?.pilotEndsAt || null,
+          daysLeft,
+        })
+      }
+    }
+
+    expiringAlerts.sort((a, b) => a.daysLeft - b.daysLeft)
+
+    // Build 7-day daily trend series
+    const seriesMap = {}
+    const dailySeries = []
+    for (let i = 6; i >= 0; i--) {
+      const dateStr = getKolkataDayKey(getKolkataDayStartUtc(i))
+      const entry = { date: dateStr, orders: 0, revenue: 0 }
+      seriesMap[dateStr] = entry
+      dailySeries.push(entry)
+    }
+    for (const o of dailyOrdersAgg) {
+      const key = getKolkataDayKey(o.createdAt)
+      if (seriesMap[key]) seriesMap[key].orders += 1
+    }
+    for (const s of dailyRevenueAgg) {
+      const key = getKolkataDayKey(s.paidAt || s.updatedAt)
+      if (seriesMap[key]) {
+        seriesMap[key].revenue = Number((seriesMap[key].revenue + (Number(s.total) || 0)).toFixed(2))
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      overview: {
+        totalRestaurants: restaurants.length,
+        activeCount,
+        pilotCount,
+        expiredCount,
+        suspendedCount,
+        totalOrders,
+        ordersToday,
+        orders30d,
+        totalRevenue: Number((revenueAllAgg[0]?.total || 0).toFixed(2)),
+        paidBillsCount: revenueAllAgg[0]?.count || 0,
+        revenueToday: Number((revenueTodayAgg[0]?.total || 0).toFixed(2)),
+        revenue30d: Number((revenue30dAgg[0]?.total || 0).toFixed(2)),
+        totalTables,
+        totalMenuItems,
+        totalStaff,
+        leadsCount,
+        newLeadsCount,
+        dailySeries,
+        expiringAlerts,
+        recentRestaurants: restaurants.slice(0, 6).map((r) => ({
+          id: r._id,
+          name: r.name,
+          slug: r.slug,
+          city: r.city || '',
+          effectiveStatus: computeEffectivePlanStatus(r),
+          createdAt: r.createdAt,
+        })),
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 /**
  * @route   POST /api/superadmin/restaurants
- * @desc    Create a new restaurant with 30-day pilot + its owner user in one step
+ * @desc    Create a new restaurant with customizable pilot/plan + owner user
  * @access  Superadmin only
  */
 export const createRestaurantWithOwner = async (req, res, next) => {
@@ -24,29 +217,33 @@ export const createRestaurantWithOwner = async (req, res, next) => {
       name,
       slug: customSlug,
       phone,
+      email,
+      whatsappNumber,
       city,
       address,
       logoUrl,
-      settings,
+      planStatus = 'pilot',
+      pilotDays = 30,
+      taxPercent = 0,
+      serviceChargePercent = 0,
       ownerName,
       ownerEmail,
       ownerPhone,
       ownerPassword,
+      leadId,
     } = req.body
 
-    // 1. Validate restaurant & owner fields
-    if (!name || !name.trim()) {
+    if (!name || !String(name).trim()) {
       return res.status(400).json({ success: false, message: 'Restaurant name is required' })
     }
-    if (!ownerName || !ownerName.trim()) {
+    if (!ownerName || !String(ownerName).trim()) {
       return res.status(400).json({ success: false, message: 'Owner name is required' })
     }
-    if (!ownerEmail || !ownerEmail.trim()) {
+    if (!ownerEmail || !String(ownerEmail).trim()) {
       return res.status(400).json({ success: false, message: 'Owner email is required' })
     }
 
-    // 2. Prepare slug
-    let slug = (customSlug || generateSlug(name)).toLowerCase().trim()
+    let slug = generateSlug(customSlug || name)
     if (!slug) {
       slug = `restaurant-${Date.now().toString(36)}`
     }
@@ -56,8 +253,7 @@ export const createRestaurantWithOwner = async (req, res, next) => {
       slug = `${slug}-${Date.now().toString().slice(-4)}`
     }
 
-    // 3. Check if owner email is already taken
-    const normalizedOwnerEmail = ownerEmail.toLowerCase().trim()
+    const normalizedOwnerEmail = String(ownerEmail).toLowerCase().trim()
     const existingUser = await User.findOne({ email: normalizedOwnerEmail })
     if (existingUser) {
       return res.status(400).json({
@@ -66,53 +262,67 @@ export const createRestaurantWithOwner = async (req, res, next) => {
       })
     }
 
-    // 4. Create Restaurant with 30-day pilot
-    const pilotEndsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+    const safePlanStatus = ['pilot', 'active', 'expired'].includes(planStatus)
+      ? planStatus
+      : 'pilot'
+    const safePilotDays = Math.max(1, Math.min(365, Number(pilotDays) || 30))
+    const pilotEndsAt = new Date(Date.now() + safePilotDays * DAY_MS)
 
     const restaurant = await Restaurant.create({
-      name: name.trim(),
+      name: String(name).trim(),
       slug,
-      phone: phone || '',
-      city: city || '',
-      address: address || '',
-      logoUrl: logoUrl || '',
+      phone: String(phone || '').trim(),
+      email: String(email || '').trim().toLowerCase(),
+      whatsappNumber: String(whatsappNumber || '').replace(/\D/g, '').slice(0, 15),
+      city: String(city || '').trim(),
+      address: String(address || '').trim(),
+      logoUrl: String(logoUrl || '').trim(),
       isActive: true,
       plan: {
-        status: 'pilot',
+        status: safePlanStatus,
         pilotEndsAt,
       },
-      settings: settings || { currency: 'INR', taxPercent: 0, serviceChargePercent: 0 },
+      settings: {
+        currency: 'INR',
+        taxPercent: Math.max(0, Math.min(28, Number(taxPercent) || 0)),
+        serviceChargePercent: Math.max(0, Math.min(20, Number(serviceChargePercent) || 0)),
+      },
     })
 
-    // 5. Generate temporary password if not provided
-    const plainPassword = ownerPassword && ownerPassword.length >= 8
-      ? ownerPassword
-      : crypto.randomBytes(6).toString('base64url').slice(0, 10) + 'A1!'
+    const plainPassword =
+      ownerPassword && String(ownerPassword).length >= 8
+        ? String(ownerPassword)
+        : generateTempPassword()
 
     const passwordHash = await User.hashPassword(plainPassword)
 
-    // 6. Create Owner user linked to the new restaurant
     const owner = await User.create({
       restaurantId: restaurant._id,
-      name: ownerName.trim(),
+      name: String(ownerName).trim(),
       email: normalizedOwnerEmail,
-      phone: ownerPhone || phone || '',
+      phone: String(ownerPhone || phone || '').trim(),
       passwordHash,
       role: 'owner',
       isActive: true,
     })
 
+    if (leadId && mongoose.Types.ObjectId.isValid(leadId)) {
+      await Lead.updateOne({ _id: leadId }, { $set: { status: 'pilot' } }).catch(() => {})
+    }
+
     return res.status(201).json({
       success: true,
-      message: 'Restaurant and owner created successfully',
+      message: 'Restaurant and owner account created successfully',
       restaurant: {
         id: restaurant._id,
         name: restaurant.name,
         slug: restaurant.slug,
         phone: restaurant.phone,
         city: restaurant.city,
+        address: restaurant.address,
         plan: restaurant.plan,
         isActive: restaurant.isActive,
+        effectiveStatus: computeEffectivePlanStatus(restaurant),
         createdAt: restaurant.createdAt,
       },
       owner: {
@@ -122,7 +332,6 @@ export const createRestaurantWithOwner = async (req, res, next) => {
         phone: owner.phone,
         role: owner.role,
       },
-      // Returned ONCE in response for owner onboarding
       temporaryPassword: plainPassword,
     })
   } catch (error) {
@@ -132,42 +341,143 @@ export const createRestaurantWithOwner = async (req, res, next) => {
 
 /**
  * @route   GET /api/superadmin/restaurants
- * @desc    List all restaurants with their owner details
+ * @desc    List all restaurants enriched with live owner & usage metrics
  * @access  Superadmin only
  */
 export const getAllRestaurants = async (req, res, next) => {
   try {
-    const restaurants = await Restaurant.find().sort({ createdAt: -1 })
+    const search = String(req.query?.search || '').trim().toLowerCase()
+    const statusFilter = String(req.query?.status || 'all').trim().toLowerCase()
 
-    // Fetch owners for each restaurant
-    const restaurantIds = restaurants.map(r => r._id)
-    const owners = await User.find({
-      restaurantId: { $in: restaurantIds },
-      role: 'owner',
-    }).select('name email phone restaurantId')
+    const restaurants = await Restaurant.find().sort({ createdAt: -1 }).lean()
+    const restaurantIds = restaurants.map((r) => r._id)
 
-    const ownerMap = {}
-    owners.forEach(o => {
-      ownerMap[o.restaurantId.toString()] = {
-        id: o._id,
-        name: o.name,
-        email: o.email,
-        phone: o.phone,
+    const [owners, orderStats, revenueStats, tableStats, menuStats, staffStats] =
+      await Promise.all([
+        User.find({ restaurantId: { $in: restaurantIds }, role: 'owner' })
+          .select('name email phone isActive lastLoginAt restaurantId')
+          .lean(),
+        Order.aggregate([
+          { $match: { restaurantId: { $in: restaurantIds }, status: { $ne: 'cancelled' } } },
+          {
+            $group: {
+              _id: '$restaurantId',
+              ordersCount: { $sum: 1 },
+              lastOrderAt: { $max: '$createdAt' },
+            },
+          },
+        ]),
+        TableSession.aggregate([
+          { $match: { restaurantId: { $in: restaurantIds }, paymentStatus: 'paid' } },
+          {
+            $group: {
+              _id: '$restaurantId',
+              revenue: { $sum: '$total' },
+              paidBillsCount: { $sum: 1 },
+            },
+          },
+        ]),
+        Table.aggregate([
+          { $match: { restaurantId: { $in: restaurantIds } } },
+          { $group: { _id: '$restaurantId', count: { $sum: 1 } } },
+        ]),
+        MenuItem.aggregate([
+          { $match: { restaurantId: { $in: restaurantIds } } },
+          { $group: { _id: '$restaurantId', count: { $sum: 1 } } },
+        ]),
+        User.aggregate([
+          { $match: { restaurantId: { $in: restaurantIds }, role: { $ne: 'superadmin' } } },
+          { $group: { _id: '$restaurantId', count: { $sum: 1 } } },
+        ]),
+      ])
+
+    const ownerMap = Object.fromEntries(
+      owners.map((o) => [
+        o.restaurantId.toString(),
+        {
+          id: o._id,
+          name: o.name,
+          email: o.email,
+          phone: o.phone || '',
+          isActive: o.isActive !== false,
+          lastLoginAt: o.lastLoginAt || null,
+        },
+      ])
+    )
+    const orderMap = Object.fromEntries(orderStats.map((s) => [s._id.toString(), s]))
+    const revMap = Object.fromEntries(revenueStats.map((s) => [s._id.toString(), s]))
+    const tableMap = Object.fromEntries(tableStats.map((s) => [s._id.toString(), s.count]))
+    const menuMap = Object.fromEntries(menuStats.map((s) => [s._id.toString(), s.count]))
+    const staffMap = Object.fromEntries(staffStats.map((s) => [s._id.toString(), s.count]))
+
+    const nowMs = Date.now()
+    const sevenDaysMs = 7 * DAY_MS
+
+    let data = restaurants.map((r) => {
+      const key = r._id.toString()
+      const effectiveStatus = computeEffectivePlanStatus(r)
+      const endMs = r.plan?.pilotEndsAt ? new Date(r.plan.pilotEndsAt).getTime() : null
+      const daysLeft = endMs !== null ? Math.ceil((endMs - nowMs) / DAY_MS) : null
+
+      return {
+        id: r._id,
+        name: r.name,
+        slug: r.slug,
+        city: r.city || '',
+        address: r.address || '',
+        phone: r.phone || '',
+        email: r.email || '',
+        whatsappNumber: r.whatsappNumber || '',
+        isActive: r.isActive,
+        plan: r.plan,
+        effectiveStatus,
+        daysLeft,
+        isExpiringSoon:
+          r.isActive &&
+          effectiveStatus === 'pilot' &&
+          endMs !== null &&
+          endMs >= nowMs &&
+          endMs - nowMs <= sevenDaysMs,
+        settings: {
+          taxPercent: r.settings?.taxPercent ?? 0,
+          serviceChargePercent: r.settings?.serviceChargePercent ?? 0,
+          currency: r.settings?.currency || 'INR',
+          brandColor: r.settings?.brandColor || '#f97316',
+        },
+        owner: ownerMap[key] || null,
+        stats: {
+          ordersCount: orderMap[key]?.ordersCount || 0,
+          lastOrderAt: orderMap[key]?.lastOrderAt || null,
+          revenue: Number((revMap[key]?.revenue || 0).toFixed(2)),
+          paidBillsCount: revMap[key]?.paidBillsCount || 0,
+          tablesCount: tableMap[key] || 0,
+          menuItemsCount: menuMap[key] || 0,
+          staffCount: staffMap[key] || 0,
+        },
+        createdAt: r.createdAt,
       }
     })
 
-    const data = restaurants.map(r => ({
-      id: r._id,
-      name: r.name,
-      slug: r.slug,
-      city: r.city,
-      phone: r.phone,
-      isActive: r.isActive,
-      plan: r.plan,
-      settings: r.settings,
-      owner: ownerMap[r._id.toString()] || null,
-      createdAt: r.createdAt,
-    }))
+    if (search) {
+      data = data.filter((r) => {
+        return (
+          r.name.toLowerCase().includes(search) ||
+          r.slug.toLowerCase().includes(search) ||
+          r.city.toLowerCase().includes(search) ||
+          r.phone.toLowerCase().includes(search) ||
+          (r.owner?.name || '').toLowerCase().includes(search) ||
+          (r.owner?.email || '').toLowerCase().includes(search)
+        )
+      })
+    }
+
+    if (statusFilter && statusFilter !== 'all') {
+      if (statusFilter === 'expiring') {
+        data = data.filter((r) => r.isExpiringSoon)
+      } else {
+        data = data.filter((r) => r.effectiveStatus === statusFilter)
+      }
+    }
 
     return res.status(200).json({
       success: true,
@@ -180,48 +490,355 @@ export const getAllRestaurants = async (req, res, next) => {
 }
 
 /**
+ * @route   GET /api/superadmin/restaurants/:id/details
+ * @desc    Full dynamic details for one restaurant (staff, recent orders & bills)
+ * @access  Superadmin only
+ */
+export const getRestaurantDetails = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid restaurant ID' })
+    }
+
+    const restaurant = await Restaurant.findById(id).lean()
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: 'Restaurant not found' })
+    }
+
+    const [staff, recentOrders, recentPayments, tablesCount, categoriesCount, menuItemsCount, customersCount] =
+      await Promise.all([
+        User.find({ restaurantId: restaurant._id })
+          .select('name email phone role isActive lastLoginAt createdAt')
+          .sort({ role: 1, createdAt: 1 })
+          .lean(),
+        Order.find({ restaurantId: restaurant._id })
+          .select('orderNumber tableNumber status items createdAt')
+          .sort({ createdAt: -1 })
+          .limit(8)
+          .lean(),
+        TableSession.find({ restaurantId: restaurant._id, paymentStatus: 'paid' })
+          .select('tableNumber customerName paymentMethod total paidAt')
+          .sort({ paidAt: -1 })
+          .limit(8)
+          .lean(),
+        Table.countDocuments({ restaurantId: restaurant._id }),
+        Category.countDocuments({ restaurantId: restaurant._id }),
+        MenuItem.countDocuments({ restaurantId: restaurant._id }),
+        Customer.countDocuments({ restaurantId: restaurant._id }),
+      ])
+
+    return res.status(200).json({
+      success: true,
+      details: {
+        restaurant: {
+          id: restaurant._id,
+          name: restaurant.name,
+          slug: restaurant.slug,
+          phone: restaurant.phone || '',
+          email: restaurant.email || '',
+          whatsappNumber: restaurant.whatsappNumber || '',
+          city: restaurant.city || '',
+          address: restaurant.address || '',
+          isActive: restaurant.isActive,
+          plan: restaurant.plan,
+          effectiveStatus: computeEffectivePlanStatus(restaurant),
+          createdAt: restaurant.createdAt,
+        },
+        counts: {
+          tablesCount,
+          categoriesCount,
+          menuItemsCount,
+          customersCount,
+          staffCount: staff.length,
+        },
+        staff: staff.map((u) => ({
+          id: u._id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone || '',
+          role: u.role,
+          isActive: u.isActive !== false,
+          lastLoginAt: u.lastLoginAt || null,
+          createdAt: u.createdAt,
+        })),
+        recentOrders: recentOrders.map((o) => ({
+          id: o._id,
+          orderNumber: o.orderNumber,
+          tableNumber: o.tableNumber,
+          status: o.status,
+          itemsCount: (o.items || []).reduce((s, it) => s + (it.quantity || 1), 0),
+          createdAt: o.createdAt,
+        })),
+        recentPayments: recentPayments.map((p) => ({
+          id: p._id,
+          tableNumber: p.tableNumber,
+          customerName: p.customerName || 'Walk-in',
+          paymentMethod: p.paymentMethod || 'cash',
+          total: Number((p.total || 0).toFixed(2)),
+          paidAt: p.paidAt,
+        })),
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
  * @route   PATCH /api/superadmin/restaurants/:id
- * @desc    Update restaurant: activate/deactivate, extend pilot, or change plan status
+ * @desc    Update restaurant: active/suspend, plan status, extend pilot, info
  * @access  Superadmin only
  */
 export const updateRestaurant = async (req, res, next) => {
   try {
     const { id } = req.params
-    const { isActive, planStatus, extendPilotDays, pilotEndsAt, name, phone, city } = req.body
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid restaurant ID' })
+    }
+
+    const {
+      isActive,
+      planStatus,
+      extendPilotDays,
+      pilotEndsAt,
+      name,
+      phone,
+      email,
+      whatsappNumber,
+      city,
+      address,
+    } = req.body
 
     const restaurant = await Restaurant.findById(id)
     if (!restaurant) {
       return res.status(404).json({ success: false, message: 'Restaurant not found' })
     }
 
-    if (typeof isActive === 'boolean') {
-      restaurant.isActive = isActive
-    }
-
+    if (typeof isActive === 'boolean') restaurant.isActive = isActive
     if (planStatus && ['pilot', 'active', 'expired'].includes(planStatus)) {
       restaurant.plan.status = planStatus
     }
 
     if (extendPilotDays && Number(extendPilotDays) > 0) {
-      const currentEnd = new Date(restaurant.plan.pilotEndsAt || Date.now())
-      const baseDate = currentEnd > new Date() ? currentEnd : new Date()
-      restaurant.plan.pilotEndsAt = new Date(baseDate.getTime() + Number(extendPilotDays) * 24 * 60 * 60 * 1000)
+      const currentEnd = new Date(restaurant.plan?.pilotEndsAt || Date.now())
+      const baseDate = currentEnd.getTime() > Date.now() ? currentEnd : new Date()
+      restaurant.plan.pilotEndsAt = new Date(
+        baseDate.getTime() + Number(extendPilotDays) * DAY_MS
+      )
       restaurant.plan.status = 'pilot'
     } else if (pilotEndsAt) {
-      restaurant.plan.pilotEndsAt = new Date(pilotEndsAt)
+      const parsed = new Date(pilotEndsAt)
+      if (!Number.isNaN(parsed.getTime())) {
+        restaurant.plan.pilotEndsAt = parsed
+      }
     }
 
-    if (name) restaurant.name = name.trim()
-    if (phone) restaurant.phone = phone.trim()
-    if (city) restaurant.city = city.trim()
+    if (name !== undefined && String(name).trim()) restaurant.name = String(name).trim()
+    if (phone !== undefined) restaurant.phone = String(phone).trim()
+    if (email !== undefined) restaurant.email = String(email).trim().toLowerCase()
+    if (whatsappNumber !== undefined) {
+      restaurant.whatsappNumber = String(whatsappNumber).replace(/\D/g, '').slice(0, 15)
+    }
+    if (city !== undefined) restaurant.city = String(city).trim()
+    if (address !== undefined) restaurant.address = String(address).trim()
 
     await restaurant.save()
 
     return res.status(200).json({
       success: true,
       message: 'Restaurant updated successfully',
-      restaurant,
+      restaurant: {
+        id: restaurant._id,
+        name: restaurant.name,
+        slug: restaurant.slug,
+        phone: restaurant.phone,
+        email: restaurant.email,
+        whatsappNumber: restaurant.whatsappNumber,
+        city: restaurant.city,
+        address: restaurant.address,
+        isActive: restaurant.isActive,
+        plan: restaurant.plan,
+        effectiveStatus: computeEffectivePlanStatus(restaurant),
+      },
     })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   POST /api/superadmin/restaurants/:id/reset-owner-password
+ * @desc    Reset owner password for a restaurant and invalidate active tokens
+ * @access  Superadmin only
+ */
+export const resetOwnerPassword = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    const { newPassword } = req.body || {}
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid restaurant ID' })
+    }
+
+    const owner = await User.findOne({ restaurantId: id, role: 'owner' })
+    if (!owner) {
+      return res.status(404).json({ success: false, message: 'Owner account not found' })
+    }
+
+    const plainPassword =
+      newPassword && String(newPassword).length >= 8
+        ? String(newPassword)
+        : generateTempPassword()
+
+    owner.passwordHash = await User.hashPassword(plainPassword)
+    owner.passwordChangedAt = new Date()
+    await owner.save()
+
+    return res.status(200).json({
+      success: true,
+      message: `Password reset for ${owner.email}`,
+      ownerEmail: owner.email,
+      temporaryPassword: plainPassword,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   DELETE /api/superadmin/restaurants/:id
+ * @desc    Permanently delete a restaurant and its tenant records (requires confirmSlug)
+ * @access  Superadmin only
+ */
+export const deleteRestaurant = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    const confirmSlug = String(req.body?.confirmSlug || req.query?.confirmSlug || '').trim()
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid restaurant ID' })
+    }
+
+    const restaurant = await Restaurant.findById(id)
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: 'Restaurant not found' })
+    }
+
+    if (confirmSlug !== restaurant.slug) {
+      return res.status(400).json({
+        success: false,
+        message: `Please type '${restaurant.slug}' to confirm permanent deletion`,
+      })
+    }
+
+    const rid = restaurant._id
+    await Promise.all([
+      User.deleteMany({ restaurantId: rid }),
+      Table.deleteMany({ restaurantId: rid }),
+      Category.deleteMany({ restaurantId: rid }),
+      MenuItem.deleteMany({ restaurantId: rid }),
+      Order.deleteMany({ restaurantId: rid }),
+      TableSession.deleteMany({ restaurantId: rid }),
+      Customer.deleteMany({ restaurantId: rid }),
+      ServiceRequest.deleteMany({ restaurantId: rid }),
+      Restaurant.deleteOne({ _id: rid }),
+    ])
+
+    return res.status(200).json({
+      success: true,
+      message: `Restaurant '${restaurant.name}' and all associated records deleted`,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   GET /api/superadmin/leads
+ * @desc    List all pilot/demo leads submitted from the landing page
+ * @access  Superadmin only
+ */
+export const getAllLeads = async (req, res, next) => {
+  try {
+    const statusFilter = String(req.query?.status || 'all').trim().toLowerCase()
+    const query =
+      statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {}
+    const leads = await Lead.find(query).sort({ createdAt: -1 }).lean()
+
+    return res.status(200).json({
+      success: true,
+      count: leads.length,
+      data: leads.map((l) => ({
+        id: l._id,
+        name: l.name,
+        restaurantName: l.restaurantName,
+        phone: l.phone,
+        city: l.city || '',
+        source: l.source || 'landing',
+        status: l.status || 'new',
+        createdAt: l.createdAt,
+        updatedAt: l.updatedAt,
+      })),
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   PATCH /api/superadmin/leads/:id
+ * @desc    Update pilot lead status
+ * @access  Superadmin only
+ */
+export const updateLeadStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    const { status } = req.body || {}
+    const allowed = ['new', 'contacted', 'demo_done', 'pilot', 'closed']
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid lead ID' })
+    }
+    if (!allowed.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Status must be one of: ${allowed.join(', ')}`,
+      })
+    }
+
+    const lead = await Lead.findByIdAndUpdate(id, { $set: { status } }, { new: true }).lean()
+    if (!lead) {
+      return res.status(404).json({ success: false, message: 'Lead not found' })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Lead status updated',
+      lead: { id: lead._id, status: lead.status },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   DELETE /api/superadmin/leads/:id
+ * @desc    Delete a pilot lead
+ * @access  Superadmin only
+ */
+export const deleteLead = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid lead ID' })
+    }
+
+    const deleted = await Lead.findByIdAndDelete(id)
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Lead not found' })
+    }
+
+    return res.status(200).json({ success: true, message: 'Lead deleted' })
   } catch (error) {
     next(error)
   }

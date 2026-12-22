@@ -647,6 +647,18 @@
   touch-action: manipulation;
 }
 
+/* Dedicated executive font system for SuperAdmin console */
+.superadmin-root {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.006em;
+}
+
+.superadmin-root .font-mono-sa {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 /* Extend dark theme to BottomSheet/Modal/Drawer dialogs rendered outside <main> */
 @media screen {
   .admin-dark [role="dialog"] > div {

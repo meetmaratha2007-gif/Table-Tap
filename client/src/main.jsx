@@ -29,6 +29,16 @@ import AdminStaffPage from './pages/admin/AdminStaffPage.jsx'
 import AdminAccountPage from './pages/admin/AdminAccountPage.jsx'
 import AdminGuestsPage from './pages/admin/AdminGuestsPage.jsx'
 import AdminReportsPage from './pages/admin/AdminReportsPage.jsx'
+import SuperAdminLoginPage from './pages/superadmin/SuperAdminLoginPage.jsx'
+import SuperAdminDashboardPage from './pages/superadmin/SuperAdminDashboardPage.jsx'
+
+function SuperAdminRoute({ children }) {
+  const { isAuthenticated, user } = useAuth()
+  if (!isAuthenticated || !user || user.role !== 'superadmin') {
+    return <Navigate to="/superadmin/login" replace />
+  }
+  return children
+}
 
 // Default /admin landing page redirection based on user role
 function AdminDefaultRedirect() {
@@ -192,22 +202,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                 </Route>
 
                 {/* Super-admin portal */}
-                <Route
-                  path="/superadmin/login"
-                  element={
-                    <PlaceholderPage
-                      title="Super Admin Login"
-                      description="Super-admin login. Coming soon."
-                    />
-                  }
-                />
+                <Route path="/superadmin/login" element={<SuperAdminLoginPage />} />
                 <Route
                   path="/superadmin/*"
                   element={
-                    <PlaceholderPage
-                      title="Super Admin"
-                      description="Super-admin portal. Coming soon."
-                    />
+                    <SuperAdminRoute>
+                      <SuperAdminDashboardPage />
+                    </SuperAdminRoute>
                   }
                 />
 

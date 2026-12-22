@@ -1481,7 +1481,7 @@ export default function SuperAdminDashboardPage() {
                         value={createForm.name}
                         onChange={(e) => setCreateForm((p) => ({ ...p, name: e.target.value }))}
                         placeholder="e.g. Gopi Vallabh Cafe"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div>
@@ -1492,7 +1492,7 @@ export default function SuperAdminDashboardPage() {
                         value={createForm.slug}
                         onChange={(e) => setCreateForm((p) => ({ ...p, slug: e.target.value }))}
                         placeholder="auto-generated"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 font-mono-sa focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 font-mono-sa focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div>
@@ -1503,7 +1503,7 @@ export default function SuperAdminDashboardPage() {
                         value={createForm.phone}
                         onChange={(e) => setCreateForm((p) => ({ ...p, phone: e.target.value }))}
                         placeholder="10-digit mobile"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div>
@@ -1514,7 +1514,7 @@ export default function SuperAdminDashboardPage() {
                         value={createForm.city}
                         onChange={(e) => setCreateForm((p) => ({ ...p, city: e.target.value }))}
                         placeholder="e.g. Indore"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                   </div>
@@ -1531,7 +1531,7 @@ export default function SuperAdminDashboardPage() {
                           setCreateForm((p) => ({ ...p, ownerName: e.target.value }))
                         }
                         placeholder="Owner name"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div>
@@ -1546,7 +1546,7 @@ export default function SuperAdminDashboardPage() {
                           setCreateForm((p) => ({ ...p, ownerEmail: e.target.value }))
                         }
                         placeholder="owner@cafe.com"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -1560,7 +1560,7 @@ export default function SuperAdminDashboardPage() {
                           setCreateForm((p) => ({ ...p, ownerPassword: e.target.value }))
                         }
                         placeholder="Min 8 chars or leave empty"
-                        className="w-full h-9 px-3 rounded-lg border border-slate-200 font-mono-sa focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-3 rounded-lg border border-slate-200 text-sm !text-slate-900 placeholder:text-slate-400 font-mono-sa focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                   </div>
@@ -1575,7 +1575,7 @@ export default function SuperAdminDashboardPage() {
                         onChange={(e) =>
                           setCreateForm((p) => ({ ...p, planStatus: e.target.value }))
                         }
-                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-sm !text-slate-900 focus:border-slate-900 focus:outline-none"
                       >
                         <option value="pilot">Pilot</option>
                         <option value="active">Active</option>
@@ -1593,7 +1593,7 @@ export default function SuperAdminDashboardPage() {
                         onChange={(e) =>
                           setCreateForm((p) => ({ ...p, pilotDays: e.target.value }))
                         }
-                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-sm !text-slate-900 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div>
@@ -1608,7 +1608,7 @@ export default function SuperAdminDashboardPage() {
                         onChange={(e) =>
                           setCreateForm((p) => ({ ...p, taxPercent: e.target.value }))
                         }
-                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-sm !text-slate-900 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                     <div>
@@ -1626,7 +1626,7 @@ export default function SuperAdminDashboardPage() {
                             serviceChargePercent: e.target.value,
                           }))
                         }
-                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 focus:border-slate-900 focus:outline-none"
+                        className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-sm !text-slate-900 focus:border-slate-900 focus:outline-none !bg-white"
                       />
                     </div>
                   </div>

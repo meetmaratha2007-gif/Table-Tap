@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { TableSession } from '../models/TableSession.js'
 import { Order } from '../models/Order.js'
+import { ServiceRequest } from '../models/ServiceRequest.js'
 import { getIO } from '../config/socket.js'
 import { recalculateSessionTotals } from '../utils/orderCalculations.js'
 import { syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
@@ -36,6 +37,16 @@ export const getSessionById = async (req, res, next) => {
       status: { $ne: 'cancelled' },
     }).sort({ createdAt: 1 })
 
+    // Fetch latest customer bill payment request created within this session (if any)
+    const latestBillReq = await ServiceRequest.findOne({
+      restaurantId,
+      tableNumber: session.tableNumber,
+      type: 'bill_request',
+      createdAt: { $gte: session.createdAt },
+    })
+      .sort({ createdAt: -1 })
+      .lean()
+
     return res.status(200).json({
       success: true,
       session: {
@@ -48,12 +59,27 @@ export const getSessionById = async (req, res, next) => {
         subtotal: session.subtotal,
         tax: session.tax,
         serviceCharge: session.serviceCharge,
+        couponCode: session.couponCode || '',
+        discountAmount: session.discountAmount || 0,
+        tipAmount: session.tipAmount || 0,
         total: session.total,
         paymentMethod: session.paymentMethod,
         paymentStatus: session.paymentStatus,
         paidAt: session.paidAt,
         paidBy: session.paidBy,
         paidByName: session.paidByName,
+        requestedPayment: latestBillReq?.paymentMethod
+          ? {
+              requestId: latestBillReq._id,
+              method: latestBillReq.paymentMethod,
+              amount: latestBillReq.amount || 0,
+              tipAmount: latestBillReq.tipAmount || 0,
+              splitWays: latestBillReq.splitWays || 1,
+              payerName: latestBillReq.payerName || '',
+              status: latestBillReq.status,
+              requestedAt: latestBillReq.createdAt,
+            }
+          : null,
         createdAt: session.createdAt,
         updatedAt: session.updatedAt,
         orders: orders.map((o) => ({
@@ -68,7 +94,11 @@ export const getSessionById = async (req, res, next) => {
             price: it.price,
             quantity: it.quantity,
             spiceLevel: it.spiceLevel || '',
+            selectedSize: it.selectedSize?.name
+              ? { name: it.selectedSize.name, price: it.selectedSize.price || 0 }
+              : null,
             extras: it.extras || [],
+            selectedDeals: it.selectedDeals || [],
             notes: it.notes || '',
           })),
         })),
@@ -185,6 +215,28 @@ export const paySession = async (req, res, next) => {
           }
           io.to(`restaurant:${restaurantId.toString()}`).emit('order:updated', ordPayload)
           io.to(`session:${updatedSession._id.toString()}`).emit('order:updated', ordPayload)
+        }
+      }
+    }
+
+    // 5b. Clear pending bill payment requests for this table so Waiter Station stays in sync
+    const pendingBillReqs = await ServiceRequest.find({
+      restaurantId,
+      tableNumber: updatedSession.tableNumber,
+      type: 'bill_request',
+      status: 'pending',
+    })
+    if (pendingBillReqs.length > 0) {
+      await ServiceRequest.updateMany(
+        { _id: { $in: pendingBillReqs.map((r) => r._id) } },
+        { $set: { status: 'done', doneAt: new Date() } }
+      )
+      if (io) {
+        for (const r of pendingBillReqs) {
+          io.to(`restaurant:${restaurantId.toString()}`).emit('service_request:updated', {
+            requestId: r._id.toString(),
+            status: 'done',
+          })
         }
       }
     }

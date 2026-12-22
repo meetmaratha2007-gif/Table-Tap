@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Receipt,
   User,
+  Landmark,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useSocket } from '../../context/SocketContext'
@@ -20,6 +21,25 @@ import Button from '../../components/ui/Button'
 import SegmentedControl from '../../components/ui/SegmentedControl'
 import { useToast } from '../../components/ui/Toast'
 import Badge from '../../components/ui/StatusPill'
+
+const METHOD_META = {
+  cash: { label: 'Cash', icon: Banknote },
+  upi: { label: 'UPI QR', icon: QrCode },
+  card: { label: 'Card', icon: CreditCard },
+  bank_transfer: { label: 'Bank Transfer', icon: Landmark },
+}
+
+const formatMoney = (value) => (Number(value) || 0).toFixed(2)
+
+const calcItemUnitPrice = (it) => {
+  const base = Number(it?.price) || 0
+  const size = Number(it?.selectedSize?.price) || 0
+  const extras = (it?.extras || []).reduce((s, ex) => s + (Number(ex?.price) || 0), 0)
+  const deals = (it?.selectedDeals || []).reduce((s, dl) => s + (Number(dl?.price) || 0), 0)
+  return base + size + extras + deals
+}
+
+const calcItemLineTotal = (it) => calcItemUnitPrice(it) * (Number(it?.quantity) || 1)
 
 const formatElapsed = (startedAt) => {
   if (!startedAt) return ''
@@ -51,6 +71,7 @@ export default function AdminTablesPage() {
   // Payment modal state
   const [showPayModal, setShowPayModal] = useState(false)
   const [payMethod, setPayMethod] = useState('cash')
+  const [overrideMethod, setOverrideMethod] = useState(false)
   const [paySubmitting, setPaySubmitting] = useState(false)
   const [pendingOrdersConflict, setPendingOrdersConflict] = useState(null)
   const [paymentSuccess, setPaymentSuccess] = useState(false)
@@ -91,10 +112,37 @@ export default function AdminTablesPage() {
       }
     })
 
+    const unsubBillReq = subscribe('bill:payment_requested', (payload) => {
+      if (!payload || !selectedTable) return
+      if (String(payload.tableNumber) === String(selectedTable.number) && payload.method) {
+        setSessionDetail((prev) =>
+          prev
+            ? {
+                ...prev,
+                tipAmount: payload.tipAmount ?? prev.tipAmount,
+                requestedPayment: {
+                  requestId: payload.requestId,
+                  method: payload.method,
+                  amount: payload.amount || 0,
+                  tipAmount: payload.tipAmount || 0,
+                  splitWays: payload.splitWays || 1,
+                  payerName: payload.payerName || '',
+                  status: 'pending',
+                  requestedAt: payload.requestedAt,
+                },
+              }
+            : prev
+        )
+        setPayMethod(payload.method)
+        setOverrideMethod(false)
+      }
+    })
+
     return () => {
       unsubNew()
       unsubUpdate()
       unsubClosed()
+      unsubBillReq()
     }
   }, [subscribe, fetchTablesStatus, selectedTable])
 
@@ -106,14 +154,21 @@ export default function AdminTablesPage() {
     setDetailError(null)
     setPendingOrdersConflict(null)
     setPaymentSuccess(false)
+    setOverrideMethod(false)
 
     if (tbl.session?.sessionId) {
       setLoadingDetail(true)
       setDetailError(null)
       try {
         const res = await api.get(`/api/sessions/${tbl.session.sessionId}`)
-        setSessionDetail(res.data?.session)
-        setSessionOrders(res.data?.session?.orders || [])
+        const detail = res.data?.session
+        setSessionDetail(detail)
+        setSessionOrders(detail?.orders || [])
+        if (detail?.requestedPayment?.method) {
+          setPayMethod(detail.requestedPayment.method)
+        } else {
+          setPayMethod('cash')
+        }
       } catch (err) {
         console.error('Failed to load session detail:', err)
         setDetailError('Could not load session orders. Please close and reopen the drawer.')
@@ -141,9 +196,9 @@ export default function AdminTablesPage() {
 
       // Show animated check-draw success
       setPaymentSuccess(true)
-      toastSuccess(
-        `Payment of ₹${sessionDetail?.total || selectedTable.session.total} recorded via ${payMethod.toUpperCase()}!`
-      )
+      const paidAmt = formatMoney(sessionDetail?.total ?? selectedTable.session.total)
+      const paidLabel = METHOD_META[payMethod]?.label || payMethod.toUpperCase()
+      toastSuccess(`Payment of ₹${paidAmt} recorded via ${paidLabel}!`)
 
       setTimeout(() => {
         setShowPayModal(false)
@@ -357,7 +412,14 @@ export default function AdminTablesPage() {
                 variant="primary"
                 size="md"
                 icon={Receipt}
-                onClick={() => setShowPayModal(true)}
+                onClick={() => {
+                  const reqMethod = sessionDetail?.requestedPayment?.method
+                  if (reqMethod) {
+                    setPayMethod(reqMethod)
+                    setOverrideMethod(false)
+                  }
+                  setShowPayModal(true)
+                }}
                 className="flex-1"
               >
                 Take Payment
@@ -416,7 +478,7 @@ export default function AdminTablesPage() {
                     <div className="space-y-3">
                       {sessionOrders.map((ord) => (
                         <div
-                          key={ord._id}
+                          key={ord.id || ord._id}
                           className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-xs space-y-2"
                         >
                           <div className="flex items-center justify-between text-xs">
@@ -427,15 +489,53 @@ export default function AdminTablesPage() {
                               {ord.status.replace('_', ' ')}
                             </Badge>
                           </div>
-                          <div className="text-xs text-slate-700 space-y-1">
+                          <div className="text-xs text-slate-700 space-y-1.5">
                             {ord.items.map((it, idx) => (
-                              <div key={idx} className="flex justify-between">
-                                <span>
-                                  <strong className="mr-1">{it.quantity}×</strong> {it.name}
-                                </span>
-                                <span className="text-slate-500 tabular-nums">
-                                  ₹{((it.price * it.quantity)).toFixed(2)}
-                                </span>
+                              <div key={idx} className="space-y-0.5">
+                                <div className="flex justify-between gap-2">
+                                  <span>
+                                    <strong className="mr-1">{it.quantity}×</strong> {it.name}
+                                  </span>
+                                  <span className="text-slate-700 font-semibold tabular-nums shrink-0">
+                                    ₹{formatMoney(calcItemLineTotal(it))}
+                                  </span>
+                                </div>
+                                {(it.selectedSize?.name ||
+                                  (it.extras || []).length > 0 ||
+                                  (it.selectedDeals || []).length > 0) && (
+                                  <div className="pl-4 text-[11px] text-slate-500 space-y-0.5">
+                                    {it.selectedSize?.name && (
+                                      <div className="flex justify-between gap-2">
+                                        <span>Size: {it.selectedSize.name}</span>
+                                        {Number(it.selectedSize.price) > 0 && (
+                                          <span className="tabular-nums">
+                                            +₹{formatMoney(Number(it.selectedSize.price) * it.quantity)}
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+                                    {(it.extras || []).map((ex, eIdx) => (
+                                      <div key={eIdx} className="flex justify-between gap-2">
+                                        <span>+ {ex.name}</span>
+                                        {Number(ex.price) > 0 && (
+                                          <span className="tabular-nums">
+                                            +₹{formatMoney(Number(ex.price) * it.quantity)}
+                                          </span>
+                                        )}
+                                      </div>
+                                    ))}
+                                    {(it.selectedDeals || []).map((dl, dIdx) => (
+                                      <div key={dIdx} className="flex justify-between gap-2">
+                                        <span>Combo: {dl.title}</span>
+                                        {Number(dl.price) > 0 && (
+                                          <span className="tabular-nums">
+                                            +₹{formatMoney(Number(dl.price) * it.quantity)}
+                                          </span>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -450,14 +550,14 @@ export default function AdminTablesPage() {
                   <div className="flex justify-between text-slate-600">
                     <span>Subtotal</span>
                     <span className="font-medium tabular-nums">
-                      ₹{sessionDetail?.subtotal ?? selectedTable.session.subtotal}
+                      ₹{formatMoney(sessionDetail?.subtotal ?? selectedTable.session.subtotal)}
                     </span>
                   </div>
                   {Number(sessionDetail?.tax ?? selectedTable.session.tax) > 0 && (
                     <div className="flex justify-between text-slate-600">
                       <span>GST / Taxes</span>
                       <span className="font-medium tabular-nums">
-                        ₹{sessionDetail?.tax ?? selectedTable.session.tax}
+                        ₹{formatMoney(sessionDetail?.tax ?? selectedTable.session.tax)}
                       </span>
                     </div>
                   )}
@@ -465,16 +565,34 @@ export default function AdminTablesPage() {
                     <div className="flex justify-between text-slate-600">
                       <span>Service Charge</span>
                       <span className="font-medium tabular-nums">
-                        ₹{sessionDetail?.serviceCharge ?? selectedTable.session.serviceCharge}
+                        ₹{formatMoney(sessionDetail?.serviceCharge ?? selectedTable.session.serviceCharge)}
+                      </span>
+                    </div>
+                  )}
+                  {Number(sessionDetail?.discountAmount) > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-semibold">
+                      <span>
+                        Discount{sessionDetail?.couponCode ? ` (${sessionDetail.couponCode})` : ''}
+                      </span>
+                      <span className="tabular-nums">
+                        -₹{formatMoney(sessionDetail.discountAmount)}
                       </span>
                     </div>
                   )}
                   <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
                     <span>Grand Total</span>
                     <span className="text-base text-orange-600 tabular-nums">
-                      ₹{sessionDetail?.total ?? selectedTable.session.total}
+                      ₹{formatMoney(sessionDetail?.total ?? selectedTable.session.total)}
                     </span>
                   </div>
+                  {Number(sessionDetail?.tipAmount) > 0 && (
+                    <div className="flex justify-between text-[11px] text-emerald-700 pt-1">
+                      <span>Customer Tip (requested)</span>
+                      <span className="font-semibold tabular-nums">
+                        ₹{formatMoney(sessionDetail.tipAmount)}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -524,7 +642,7 @@ export default function AdminTablesPage() {
                 Total Amount Due
               </span>
               <span className="text-3xl font-black text-orange-950 tabular-nums block mt-1">
-                ₹{sessionDetail?.total || selectedTable?.session?.total}
+                ₹{formatMoney(sessionDetail?.total ?? selectedTable?.session?.total)}
               </span>
             </div>
 
@@ -549,23 +667,76 @@ export default function AdminTablesPage() {
               </div>
             )}
 
-            {/* Payment Method Segmented Control */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wider">
-                Select Payment Method
-              </label>
-              <SegmentedControl
-                options={[
-                  { label: 'Cash', value: 'cash', icon: Banknote },
-                  { label: 'UPI QR', value: 'upi', icon: QrCode },
-                  { label: 'Card', value: 'card', icon: CreditCard },
-                ]}
-                value={payMethod}
-                onChange={setPayMethod}
-                size="md"
-                className="w-full justify-between"
-              />
-            </div>
+            {/* Payment Method: Show requested method if customer sent a payment request; otherwise allow choosing */}
+            {sessionDetail?.requestedPayment?.method && !overrideMethod ? (() => {
+              const req = sessionDetail.requestedPayment
+              const meta = METHOD_META[req.method] || METHOD_META.upi
+              const MethodIcon = meta.icon
+              return (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                      Customer Requested Method
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setOverrideMethod(true)}
+                      className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                    >
+                      Change method
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-white border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                      <MethodIcon className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-base font-black text-slate-900 leading-tight">
+                        {meta.label}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-0.5 truncate">
+                        {req.payerName ? `By ${req.payerName}` : 'Selected by guest from table QR'}
+                        {req.splitWays > 1 ? ` • Split ${req.splitWays} ways` : ''}
+                        {req.tipAmount > 0 ? ` • Tip ₹${formatMoney(req.tipAmount)}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )
+            })() : (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                    Select Payment Method
+                  </label>
+                  {sessionDetail?.requestedPayment?.method && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPayMethod(sessionDetail.requestedPayment.method)
+                        setOverrideMethod(false)
+                      }}
+                      className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 underline cursor-pointer"
+                    >
+                      Use requested ({METHOD_META[sessionDetail.requestedPayment.method]?.label})
+                    </button>
+                  )}
+                </div>
+                <SegmentedControl
+                  options={[
+                    { label: 'Cash', value: 'cash', icon: Banknote },
+                    { label: 'UPI QR', value: 'upi', icon: QrCode },
+                    { label: 'Card', value: 'card', icon: CreditCard },
+                    { label: 'Bank', value: 'bank_transfer', icon: Landmark },
+                  ]}
+                  value={payMethod}
+                  onChange={setPayMethod}
+                  size="md"
+                  className="w-full justify-between"
+                />
+              </div>
+            )}
 
             {/* Actions */}
             <div className="space-y-2 pt-2">
@@ -587,7 +758,7 @@ export default function AdminTablesPage() {
                   onClick={() => handlePay(false)}
                   className="w-full bg-emerald-600 hover:bg-emerald-700"
                 >
-                  Complete Payment (₹{sessionDetail?.total || selectedTable?.session?.total})
+                  Complete Payment (₹{formatMoney(sessionDetail?.total ?? selectedTable?.session?.total)})
                 </Button>
               )}
 
@@ -625,35 +796,50 @@ export default function AdminTablesPage() {
             <span>Amt (₹)</span>
           </div>
 
-          {sessionOrders.flatMap((o) => o.items).map((it, i) => (
-            <div key={i} className="flex justify-between text-[11px]">
-              <span className="truncate max-w-[140px]">{it.name}</span>
-              <span>{it.quantity} × {(it.price).toFixed(2)}</span>
-              <span>{((it.price * it.quantity)).toFixed(2)}</span>
-            </div>
-          ))}
+          {sessionOrders.flatMap((o) => o.items).map((it, i) => {
+            const unitRate = calcItemUnitPrice(it)
+            const lineAmt = calcItemLineTotal(it)
+            return (
+              <div key={i} className="space-y-0.5">
+                <div className="flex justify-between text-[11px]">
+                  <span className="truncate max-w-[140px]">
+                    {it.name}
+                    {it.selectedSize?.name ? ` (${it.selectedSize.name})` : ''}
+                  </span>
+                  <span>{it.quantity} × {formatMoney(unitRate)}</span>
+                  <span>{formatMoney(lineAmt)}</span>
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         <div className="py-2 border-b border-dashed border-black space-y-1 text-[11px]">
           <div className="flex justify-between">
             <span>Subtotal:</span>
-            <span>₹{sessionDetail?.subtotal || selectedTable?.session?.subtotal}</span>
+            <span>₹{formatMoney(sessionDetail?.subtotal ?? selectedTable?.session?.subtotal)}</span>
           </div>
-          {Number(sessionDetail?.tax || selectedTable?.session?.tax) > 0 && (
+          {Number(sessionDetail?.tax ?? selectedTable?.session?.tax) > 0 && (
             <div className="flex justify-between">
               <span>GST / Tax:</span>
-              <span>₹{sessionDetail?.tax || selectedTable?.session?.tax}</span>
+              <span>₹{formatMoney(sessionDetail?.tax ?? selectedTable?.session?.tax)}</span>
             </div>
           )}
-          {Number(sessionDetail?.serviceCharge || selectedTable?.session?.serviceCharge) > 0 && (
+          {Number(sessionDetail?.serviceCharge ?? selectedTable?.session?.serviceCharge) > 0 && (
             <div className="flex justify-between">
               <span>Service Charge:</span>
-              <span>₹{sessionDetail?.serviceCharge || selectedTable?.session?.serviceCharge}</span>
+              <span>₹{formatMoney(sessionDetail?.serviceCharge ?? selectedTable?.session?.serviceCharge)}</span>
+            </div>
+          )}
+          {Number(sessionDetail?.discountAmount) > 0 && (
+            <div className="flex justify-between">
+              <span>Discount:</span>
+              <span>-₹{formatMoney(sessionDetail.discountAmount)}</span>
             </div>
           )}
           <div className="flex justify-between font-black text-sm pt-1 border-t border-black">
             <span>GRAND TOTAL:</span>
-            <span>₹{sessionDetail?.total || selectedTable?.session?.total}</span>
+            <span>₹{formatMoney(sessionDetail?.total ?? selectedTable?.session?.total)}</span>
           </div>
         </div>
 

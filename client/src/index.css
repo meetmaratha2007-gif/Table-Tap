@@ -653,6 +653,21 @@
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.006em;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.superadmin-root input:not([type='checkbox']):not([type='radio']),
+.superadmin-root select,
+.superadmin-root textarea {
+  color: #0f172a;
+  background-color: #ffffff;
+  color-scheme: light;
+}
+
+.superadmin-root option {
+  color: #0f172a;
+  background-color: #ffffff;
 }
 
 .superadmin-root .font-mono-sa {

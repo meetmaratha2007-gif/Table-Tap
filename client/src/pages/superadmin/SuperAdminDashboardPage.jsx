@@ -1362,7 +1362,7 @@ export default function SuperAdminDashboardPage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="superadmin-root fixed inset-0 z-[100] h-[100dvh] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+            className="superadmin-root text-slate-900 fixed inset-0 z-[100] h-[100dvh] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget && !createSubmitting) setCreateOpen(false)
             }}
@@ -1660,7 +1660,7 @@ export default function SuperAdminDashboardPage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="superadmin-root fixed inset-0 z-[100] h-[100dvh] bg-slate-900/45 backdrop-blur-xs flex justify-end"
+            className="superadmin-root text-slate-900 fixed inset-0 z-[100] h-[100dvh] bg-slate-900/45 backdrop-blur-xs flex justify-end"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeManageDrawer()
             }}

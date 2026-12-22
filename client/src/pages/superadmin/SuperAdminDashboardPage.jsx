@@ -851,19 +851,36 @@ export default function SuperAdminDashboardPage() {
                                     : `${alert.daysLeft}d left`}
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handlePatchRestaurant(
-                                    alert.id,
-                                    { extendPilotDays: 30 },
-                                    `${alert.name} extended by 30 days`
-                                  )
-                                }
-                                className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 shrink-0 cursor-pointer"
-                              >
-                                +30 Days
-                              </button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={savingManage}
+                                  onClick={() =>
+                                    handlePatchRestaurant(
+                                      alert.id,
+                                      { planStatus: 'active', isActive: true },
+                                      `${alert.name} converted to Active`
+                                    )
+                                  }
+                                  className="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-[11px] font-semibold text-white shrink-0 cursor-pointer"
+                                >
+                                  Activate
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={savingManage}
+                                  onClick={() =>
+                                    handlePatchRestaurant(
+                                      alert.id,
+                                      { extendPilotDays: 30 },
+                                      `${alert.name} extended by 30 days`
+                                    )
+                                  }
+                                  className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 shrink-0 cursor-pointer"
+                                >
+                                  +30 Days
+                                </button>
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -1017,7 +1034,24 @@ export default function SuperAdminDashboardPage() {
                             </p>
                           </div>
 
-                          <div className="flex items-center gap-2 pt-1">
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {(r.effectiveStatus === 'pilot' || r.effectiveStatus === 'expired') && (
+                              <button
+                                type="button"
+                                disabled={savingManage}
+                                onClick={() =>
+                                  handlePatchRestaurant(
+                                    r.id,
+                                    { planStatus: 'active', isActive: true },
+                                    `${r.name} converted to Active`
+                                  )
+                                }
+                                className="w-full h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Convert to Active</span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => openManageDrawer(r)}
@@ -1109,6 +1143,24 @@ export default function SuperAdminDashboardPage() {
                                 </td>
                                 <td className="py-3.5 px-5 align-middle text-right whitespace-nowrap">
                                   <div className="inline-flex items-center gap-1.5">
+                                    {(r.effectiveStatus === 'pilot' || r.effectiveStatus === 'expired') && (
+                                      <button
+                                        type="button"
+                                        disabled={savingManage}
+                                        onClick={() =>
+                                          handlePatchRestaurant(
+                                            r.id,
+                                            { planStatus: 'active', isActive: true },
+                                            `${r.name} converted to Active`
+                                          )
+                                        }
+                                        className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                                        title="Convert Pilot to Active (Paid)"
+                                      >
+                                        <CheckCircle2 className="w-3.5 h-3.5" />
+                                        <span>Activate</span>
+                                      </button>
+                                    )}
                                     <a
                                       href={`/r/${r.slug}`}
                                       target="_blank"
@@ -1745,7 +1797,27 @@ export default function SuperAdminDashboardPage() {
                         )}
 
                         <div className="rounded-xl border border-slate-200 p-4 space-y-3">
-                          <h3 className="font-bold text-slate-900">Plan &amp; Trial Control</h3>
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 className="font-bold text-slate-900">Plan &amp; Trial Control</h3>
+                            {(managingCafe.effectiveStatus === 'pilot' ||
+                              managingCafe.effectiveStatus === 'expired') && (
+                              <button
+                                type="button"
+                                disabled={savingManage}
+                                onClick={() =>
+                                  handlePatchRestaurant(
+                                    managingCafe.id,
+                                    { planStatus: 'active', isActive: true },
+                                    `${managingCafe.name} converted from Pilot to Active`
+                                  )
+                                }
+                                className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Convert to Active</span>
+                              </button>
+                            )}
+                          </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-[11px] font-semibold text-slate-600 mb-1">

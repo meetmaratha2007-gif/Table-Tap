@@ -104,12 +104,16 @@ api.prefetch = (url, config = {}) => {
   return api.get(url, config).catch(() => null)
 }
 
-// Request interceptor: attach Bearer token from localStorage for admin requests
+// Request interceptor: attach role-scoped Bearer token (SuperAdmin vs Restaurant Admin)
 api.interceptors.request.use(
   (config) => {
-    // TODO: Before production, move the token to an httpOnly cookie.
     try {
-      const token = localStorage.getItem('tabletap_admin_token')
+      const url = String(config?.url || '')
+      const useSuperAdminToken =
+        url.startsWith('/api/superadmin') ||
+        (typeof window !== 'undefined' && window.location.pathname.startsWith('/superadmin'))
+      const tokenKey = useSuperAdminToken ? 'tabletap_superadmin_token' : 'tabletap_admin_token'
+      const token = localStorage.getItem(tokenKey)
       if (token) {
         config.headers.Authorization = `Bearer ${token}`
       }
@@ -134,12 +138,21 @@ api.interceptors.response.use(
     if (error.response) {
       if (error.response.status === 401) {
         clearApiCache()
-        // Clear stored token and redirect if on admin route
+        const onSuperAdmin =
+          typeof window !== 'undefined' && window.location.pathname.startsWith('/superadmin')
         try {
-          localStorage.removeItem('tabletap_admin_token')
-          localStorage.removeItem('tabletap_admin_user')
+          if (onSuperAdmin) {
+            localStorage.removeItem('tabletap_superadmin_token')
+            localStorage.removeItem('tabletap_superadmin_user')
+          } else {
+            localStorage.removeItem('tabletap_admin_token')
+            localStorage.removeItem('tabletap_admin_user')
+          }
         } catch {}
-        if (
+        if (onSuperAdmin && window.location.pathname !== '/superadmin/login') {
+          window.location.href = '/superadmin/login'
+        } else if (
+          !onSuperAdmin &&
           window.location.pathname.startsWith('/admin') &&
           window.location.pathname !== '/admin/login'
         ) {

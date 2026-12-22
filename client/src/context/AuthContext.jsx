@@ -1,16 +1,33 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState } from 'react'
 import api from '../services/api'
 
-// TODO: Before production, move the token to an httpOnly cookie.
-const TOKEN_KEY = 'tabletap_admin_token'
-const USER_KEY = 'tabletap_admin_user'
+// Separate storage keys so SuperAdmin and Restaurant Admin (owner/staff)
+// can stay logged in simultaneously across tabs without overwriting each other.
+const ADMIN_TOKEN_KEY = 'tabletap_admin_token'
+const ADMIN_USER_KEY = 'tabletap_admin_user'
+const SA_TOKEN_KEY = 'tabletap_superadmin_token'
+const SA_USER_KEY = 'tabletap_superadmin_user'
+
+const isSuperAdminPath = () =>
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/superadmin')
+
+const getKeysForPath = () =>
+  isSuperAdminPath()
+    ? { tokenKey: SA_TOKEN_KEY, userKey: SA_USER_KEY }
+    : { tokenKey: ADMIN_TOKEN_KEY, userKey: ADMIN_USER_KEY }
+
+const getKeysForRole = (role) =>
+  role === 'superadmin'
+    ? { tokenKey: SA_TOKEN_KEY, userKey: SA_USER_KEY }
+    : { tokenKey: ADMIN_TOKEN_KEY, userKey: ADMIN_USER_KEY }
 
 const AuthContext = createContext(null)
 
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => {
     try {
-      return localStorage.getItem(TOKEN_KEY) || null
+      const { tokenKey } = getKeysForPath()
+      return localStorage.getItem(tokenKey) || null
     } catch {
       return null
     }
@@ -18,7 +35,8 @@ export const AuthProvider = ({ children }) => {
 
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem(USER_KEY)
+      const { userKey } = getKeysForPath()
+      const saved = localStorage.getItem(userKey)
       return saved ? JSON.parse(saved) : null
     } catch {
       return null
@@ -30,8 +48,9 @@ export const AuthProvider = ({ children }) => {
     setToken(newToken)
     setUser(newUser)
     try {
-      localStorage.setItem(TOKEN_KEY, newToken)
-      localStorage.setItem(USER_KEY, JSON.stringify(newUser))
+      const { tokenKey, userKey } = getKeysForRole(newUser?.role)
+      localStorage.setItem(tokenKey, newToken)
+      localStorage.setItem(userKey, JSON.stringify(newUser))
     } catch (e) {
       console.error('Failed to store auth in localStorage:', e)
     }
@@ -39,15 +58,19 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     api.clearCache()
+    const inSuperAdmin = isSuperAdminPath() || user?.role === 'superadmin'
+    const { tokenKey, userKey } = inSuperAdmin
+      ? { tokenKey: SA_TOKEN_KEY, userKey: SA_USER_KEY }
+      : { tokenKey: ADMIN_TOKEN_KEY, userKey: ADMIN_USER_KEY }
     setToken(null)
     setUser(null)
     try {
-      localStorage.removeItem(TOKEN_KEY)
-      localStorage.removeItem(USER_KEY)
+      localStorage.removeItem(tokenKey)
+      localStorage.removeItem(userKey)
     } catch (e) {
       console.error('Failed to clear auth from localStorage:', e)
     }
-    window.location.href = '/admin/login'
+    window.location.href = inSuperAdmin ? '/superadmin/login' : '/admin/login'
   }
 
   const isAuthenticated = Boolean(token && user)

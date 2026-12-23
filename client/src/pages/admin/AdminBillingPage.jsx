@@ -25,6 +25,38 @@ import Badge from '../../components/ui/StatusPill'
 
 const money = (v) => (Number(v) || 0).toFixed(2)
 
+const toTitleCase = (str) =>
+  String(str || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase())
+
+function DishThumb({ src, alt, className = '', iconClassName = 'w-6 h-6 text-slate-300' }) {
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+  }, [src])
+
+  if (!src || failed) {
+    return (
+      <div className={`flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 ${className}`}>
+        <UtensilsCrossed className={iconClassName} />
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt || ''}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`object-cover ${className}`}
+    />
+  )
+}
+
 const methodLabel = (m) => {
   if (m === 'cash') return 'CASH'
   if (m === 'upi') return 'UPI QR'
@@ -408,7 +440,7 @@ export default function AdminBillingPage() {
                           : 'bg-slate-50 text-slate-700 border-slate-200'
                       }`}
                     >
-                      {c.name}
+                      {toTitleCase(c.name)}
                     </button>
                   )
                 })}
@@ -424,8 +456,9 @@ export default function AdminBillingPage() {
                     const id = it._id || it.id
                     const inCart = billCart.find((b) => b.menuItemId === id)
                     const imgSrc = resolveImageUrl(
-                      it.image?.thumbUrl || it.image?.url || it.imageUrl
+                      it.image?.url || it.image?.thumbUrl || it.imageUrl
                     )
+                    const displayName = toTitleCase(it.name)
                     return (
                       <button
                         key={id}
@@ -437,17 +470,13 @@ export default function AdminBillingPage() {
                             : 'border-slate-200 bg-white hover:border-orange-300'
                         }`}
                       >
-                        <div className="relative w-full h-24 sm:h-28 bg-slate-100 flex items-center justify-center overflow-hidden">
-                          {imgSrc ? (
-                            <img
-                              src={imgSrc}
-                              alt={it.name}
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <UtensilsCrossed className="w-6 h-6 text-slate-300" />
-                          )}
+                        <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
+                          <DishThumb
+                            src={imgSrc}
+                            alt={displayName}
+                            className="w-full h-full"
+                            iconClassName="w-7 h-7 text-slate-300"
+                          />
                           {inCart && (
                             <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold shadow-xs">
                               ×{inCart.quantity}
@@ -455,8 +484,8 @@ export default function AdminBillingPage() {
                           )}
                         </div>
                         <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
-                          <p className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
-                            {it.name}
+                          <p className="text-xs font-bold text-slate-900 truncate leading-snug">
+                            {displayName}
                           </p>
                           <span className="text-xs font-extrabold text-orange-600 tabular-nums">
                             ₹{money(it.price)}
@@ -513,6 +542,7 @@ export default function AdminBillingPage() {
               <input
                 type="number"
                 min="0"
+                step="any"
                 value={discountInput}
                 onChange={(e) => setDiscountInput(e.target.value)}
                 placeholder="Discount ₹"
@@ -532,19 +562,14 @@ export default function AdminBillingPage() {
                     key={it.menuItemId}
                     className="flex items-center justify-between gap-2 text-xs"
                   >
-                    {it.imageSrc ? (
-                      <img
-                        src={it.imageSrc}
-                        alt={it.name}
-                        className="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
-                        <UtensilsCrossed className="w-3.5 h-3.5 text-slate-400" />
-                      </div>
-                    )}
+                    <DishThumb
+                      src={it.imageSrc}
+                      alt={toTitleCase(it.name)}
+                      className="w-9 h-9 rounded-lg shrink-0 border border-slate-200"
+                      iconClassName="w-4 h-4 text-slate-400"
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-slate-800 truncate">{it.name}</p>
+                      <p className="font-bold text-slate-800 truncate">{toTitleCase(it.name)}</p>
                       <p className="text-[11px] text-slate-500 tabular-nums">
                         ₹{money(it.price)} × {it.quantity} = ₹{money(it.price * it.quantity)}
                       </p>

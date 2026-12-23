@@ -1,6 +1,18 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Snowflake, Gift, Check, Smartphone, ChefHat, TrendingUp } from 'lucide-react'
+import {
+  ArrowLeft,
+  Snowflake,
+  Gift,
+  Check,
+  Smartphone,
+  ChefHat,
+  TrendingUp,
+  IndianRupee,
+  Zap,
+  ShieldCheck,
+  Repeat,
+} from 'lucide-react'
 import { WHATSAPP_URL } from '../content'
 
 const PLANS = [
@@ -74,6 +86,37 @@ const RIGHT_ORNAMENTS = [
 const DEMO_WHATSAPP_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
   'Hi TableTap! I would like a quick demo and details on the Christmas Special Offer.'
 )}`
+
+const OWNER_BENEFITS = [
+  {
+    title: 'Keep 100% Profit',
+    desc: '₹0 commission on every table order — no middleman cut.',
+    icon: IndianRupee,
+    color: 'text-amber-300',
+    bg: 'bg-amber-400/12 border-amber-400/30',
+  },
+  {
+    title: 'Faster Table Turnover',
+    desc: 'Guests scan, order & reorder without waiting for staff.',
+    icon: Zap,
+    color: 'text-emerald-300',
+    bg: 'bg-emerald-400/12 border-emerald-400/30',
+  },
+  {
+    title: 'Zero Order Confusion',
+    desc: 'Exact spice, sizes & notes go cleanly straight to kitchen.',
+    icon: ShieldCheck,
+    color: 'text-sky-300',
+    bg: 'bg-sky-400/12 border-sky-400/30',
+  },
+  {
+    title: 'More Repeat Guests',
+    desc: 'Auto-saved guest list for 1-click WhatsApp offers anytime.',
+    icon: Repeat,
+    color: 'text-red-300',
+    bg: 'bg-red-400/12 border-red-400/30',
+  },
+]
 
 const FEATURE_GROUPS = [
   {
@@ -490,6 +533,45 @@ export default function PricingPage() {
             </a>
           </p>
         </div>
+
+        {/* Why Owners Choose TableTap (Benefits Strip) */}
+        <section
+          aria-label="Benefits for cafe owners"
+          className="mt-10 sm:mt-12"
+        >
+          <div className="text-center mb-5 sm:mb-6">
+            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+              How TableTap helps your cafe grow
+            </h2>
+            <p className="text-xs sm:text-[13px] text-white/50 mt-1">
+              Less rush-hour stress for your team, more revenue from every table
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {OWNER_BENEFITS.map((b) => {
+              const Icon = b.icon
+              return (
+                <div
+                  key={b.title}
+                  className="rounded-2xl border border-white/[0.09] bg-[#121212]/85 backdrop-blur-sm p-5 flex flex-col items-start transition hover:border-white/[0.18]"
+                >
+                  <span
+                    className={`w-9 h-9 rounded-xl border flex items-center justify-center mb-3.5 ${b.bg}`}
+                  >
+                    <Icon className={`w-4 h-4 ${b.color}`} strokeWidth={2.3} />
+                  </span>
+                  <h3 className="text-sm font-bold text-white tracking-tight">
+                    {b.title}
+                  </h3>
+                  <p className="text-xs text-white/50 leading-relaxed mt-1">
+                    {b.desc}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        </section>
 
         {/* Structured 3-Pillar Features Breakdown */}
         <section

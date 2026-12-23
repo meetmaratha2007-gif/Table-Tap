@@ -2,6 +2,8 @@ import mongoose from 'mongoose'
 import { TableSession } from '../models/TableSession.js'
 import { Order } from '../models/Order.js'
 import { ServiceRequest } from '../models/ServiceRequest.js'
+import { Bill } from '../models/Bill.js'
+import { getNextSequence } from '../models/Counter.js'
 import { getIO } from '../config/socket.js'
 import { recalculateSessionTotals } from '../utils/orderCalculations.js'
 import { syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
@@ -249,6 +251,62 @@ export const paySession = async (req, res, next) => {
       }
       io.to(`restaurant:${restaurantId.toString()}`).emit('session:closed', closedPayload)
       io.to(`session:${updatedSession._id.toString()}`).emit('session:closed', closedPayload)
+    }
+
+    // 6b. Permanently record the settled bill in MongoDB Bills collection
+    try {
+      const existingBill = await Bill.findOne({ sessionId: updatedSession._id, restaurantId })
+      const flatItems = []
+      for (const ord of orders) {
+        for (const it of ord.items || []) {
+          const base = Number(it.price) || 0
+          const size = Number(it.selectedSize?.price) || 0
+          const extras = (it.extras || []).reduce((s, ex) => s + (Number(ex?.price) || 0), 0)
+          const deals = (it.selectedDeals || []).reduce((s, dl) => s + (Number(dl?.price) || 0), 0)
+          flatItems.push({
+            menuItemId: it.menuItemId || null,
+            name: it.name,
+            price: Number((base + size + extras + deals).toFixed(2)),
+            quantity: Number(it.quantity) || 1,
+            note: it.notes || '',
+          })
+        }
+      }
+      if (!existingBill) {
+        const seq = await getNextSequence(`bill:${restaurantId.toString()}`)
+        await Bill.create({
+          restaurantId,
+          billNumber: `B-${seq}`,
+          sessionId: updatedSession._id,
+          tableNumber: updatedSession.tableNumber,
+          customerName: updatedSession.customerName || '',
+          customerPhone: updatedSession.customerPhone || '',
+          items: flatItems,
+          subtotal: Number((updatedSession.subtotal || 0).toFixed(2)),
+          tax: Number((updatedSession.tax || 0).toFixed(2)),
+          serviceCharge: Number((updatedSession.serviceCharge || 0).toFixed(2)),
+          discountAmount: Number((updatedSession.discountAmount || 0).toFixed(2)),
+          tipAmount: Number((updatedSession.tipAmount || 0).toFixed(2)),
+          total: Number(((updatedSession.total || 0) + (updatedSession.tipAmount || 0)).toFixed(2)),
+          paymentStatus: 'paid',
+          paymentMethod: updatedSession.paymentMethod,
+          source: 'table_qr',
+          paidAt: updatedSession.paidAt,
+          paidBy: req.user._id,
+          paidByName: req.user.name || '',
+          createdBy: req.user._id,
+          createdByName: req.user.name || '',
+        })
+      } else {
+        existingBill.paymentStatus = 'paid'
+        existingBill.paymentMethod = updatedSession.paymentMethod
+        existingBill.paidAt = updatedSession.paidAt
+        existingBill.paidBy = req.user._id
+        existingBill.paidByName = req.user.name || ''
+        await existingBill.save()
+      }
+    } catch (billErr) {
+      console.error('Failed to persist Bill record on session pay:', billErr.message)
     }
 
     // 7. Non-blocking Google Sheets payment auto-sync

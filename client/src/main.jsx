@@ -20,6 +20,7 @@ import AdminHomePage from './pages/admin/AdminHomePage.jsx'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage.jsx'
 import AdminServicePage from './pages/admin/AdminServicePage.jsx'
 import AdminTablesPage from './pages/admin/AdminTablesPage.jsx'
+import AdminBillingPage from './pages/admin/AdminBillingPage.jsx'
 import AdminAvailabilityPage from './pages/admin/AdminAvailabilityPage.jsx'
 import AdminMenuPage from './pages/admin/AdminMenuPage.jsx'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage.jsx'
@@ -136,6 +137,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                     element={
                       <ProtectedRoute allowedRoles={['owner', 'manager', 'reception']}>
                         <AdminTablesPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="billing"
+                    element={
+                      <ProtectedRoute allowedRoles={['owner', 'manager', 'reception']}>
+                        <AdminBillingPage />
                       </ProtectedRoute>
                     }
                   />

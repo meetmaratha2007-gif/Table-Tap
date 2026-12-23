@@ -18,6 +18,7 @@ import restaurantRoutes from './routes/restaurantRoutes.js'
 import reportRoutes from './routes/reportRoutes.js'
 import guestRoutes from './routes/guestRoutes.js'
 import serviceRequestRoutes from './routes/serviceRequestRoutes.js'
+import billRoutes from './routes/billRoutes.js'
 import { UPLOAD_DIR, initUploadDir } from './utils/imageService.js'
 import { notFoundHandler } from './middleware/notFoundHandler.js'
 import { errorHandler } from './middleware/errorHandler.js'
@@ -155,6 +156,7 @@ app.use('/api/restaurant', restaurantRoutes)
 app.use('/api/reports', reportRoutes)
 app.use('/api/guests', guestRoutes)
 app.use('/api/service-requests', serviceRequestRoutes)
+app.use('/api/bills', billRoutes)
 
 // 6. 404 Not Found Handler
 app.use(notFoundHandler)

@@ -1,0 +1,827 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import {
+  Receipt,
+  Plus,
+  Minus,
+  Trash2,
+  Search,
+  Banknote,
+  QrCode,
+  CreditCard,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  Printer,
+  RefreshCw,
+} from 'lucide-react'
+import api from '../../services/api'
+import { useSocket } from '../../context/SocketContext'
+import { useToast } from '../../components/ui/Toast'
+import Card, { StatCard } from '../../components/ui/Card'
+import Button from '../../components/ui/Button'
+import Badge from '../../components/ui/StatusPill'
+
+const money = (v) => (Number(v) || 0).toFixed(2)
+
+const methodLabel = (m) => {
+  if (m === 'cash') return 'CASH'
+  if (m === 'upi') return 'UPI QR'
+  if (m === 'card') return 'CARD'
+  if (m === 'bank_transfer') return 'BANK'
+  return ''
+}
+
+const formatTime = (iso) => {
+  if (!iso) return ''
+  try {
+    return new Date(iso).toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  } catch {
+    return ''
+  }
+}
+
+export default function AdminBillingPage() {
+  const { subscribe } = useSocket()
+  const { success: toastSuccess, error: toastError } = useToast()
+
+  const [tab, setTab] = useState('create') // 'create' | 'history'
+  const [statusFilter, setStatusFilter] = useState('all') // 'all' | 'unpaid' | 'paid'
+
+  // Data
+  const [menuItems, setMenuItems] = useState([])
+  const [categories, setCategories] = useState([])
+  const [tables, setTables] = useState([])
+  const [restaurant, setRestaurant] = useState(null)
+  const [bills, setBills] = useState([])
+  const [unpaidSessions, setUnpaidSessions] = useState([])
+  const [stats, setStats] = useState({
+    paidCount: 0,
+    unpaidCount: 0,
+    paidTotal: 0,
+    cashTotal: 0,
+    onlineTotal: 0,
+    unpaidTotal: 0,
+  })
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [payingId, setPayingId] = useState(null)
+
+  // Builder state
+  const [search, setSearch] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [billCart, setBillCart] = useState([]) // [{ menuItemId, name, price, quantity }]
+  const [tableNumber, setTableNumber] = useState('Walk-in')
+  const [customerName, setCustomerName] = useState('')
+  const [customerPhone, setCustomerPhone] = useState('')
+  const [discountInput, setDiscountInput] = useState('')
+  const [notes, setNotes] = useState('')
+
+  const loadBills = useCallback(async () => {
+    try {
+      const res = await api.get(`/api/bills?status=${statusFilter}`)
+      setBills(res.data?.bills || [])
+      setUnpaidSessions(res.data?.unpaidSessions || [])
+      if (res.data?.stats) setStats(res.data.stats)
+    } catch (err) {
+      toastError(err.response?.data?.message || 'Unable to load bills')
+    }
+  }, [statusFilter, toastError])
+
+  const loadInitial = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [mRes, cRes, tRes, rRes] = await Promise.all([
+        api.get('/api/menu-items'),
+        api.get('/api/categories'),
+        api.get('/api/tables/status'),
+        api.get('/api/restaurant/me'),
+      ])
+      setMenuItems(mRes.data?.items || mRes.data?.menuItems || [])
+      setCategories(cRes.data?.categories || [])
+      setTables(tRes.data?.tables || [])
+      setRestaurant(rRes.data?.restaurant || null)
+      await loadBills()
+    } catch (err) {
+      toastError('Failed to load billing data')
+    } finally {
+      setLoading(false)
+    }
+  }, [loadBills, toastError])
+
+  useEffect(() => {
+    loadInitial()
+  }, [loadInitial])
+
+  useEffect(() => {
+    loadBills()
+  }, [statusFilter, loadBills])
+
+  // Real-time refresh when orders/sessions change
+  useEffect(() => {
+    const u1 = subscribe('order:new', () => loadBills())
+    const u2 = subscribe('session:closed', () => loadBills())
+    const u3 = subscribe('bill:payment_requested', () => loadBills())
+    return () => {
+      u1?.()
+      u2?.()
+      u3?.()
+    }
+  }, [subscribe, loadBills])
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return menuItems.filter((it) => {
+      if (selectedCategory !== 'all') {
+        const catId = String(it.categoryId?._id || it.categoryId || '')
+        if (catId !== selectedCategory) return false
+      }
+      if (q && !String(it.name || '').toLowerCase().includes(q)) return false
+      return true
+    })
+  }, [menuItems, selectedCategory, search])
+
+  const addItem = (item) => {
+    setBillCart((prev) => {
+      const idx = prev.findIndex((p) => p.menuItemId === item._id || p.menuItemId === item.id)
+      if (idx !== -1) {
+        const next = [...prev]
+        next[idx] = { ...next[idx], quantity: next[idx].quantity + 1 }
+        return next
+      }
+      return [
+        ...prev,
+        {
+          menuItemId: item._id || item.id,
+          name: item.name,
+          price: Number(item.price) || 0,
+          quantity: 1,
+        },
+      ]
+    })
+  }
+
+  const updateQty = (menuItemId, delta) => {
+    setBillCart((prev) =>
+      prev
+        .map((p) =>
+          p.menuItemId === menuItemId ? { ...p, quantity: p.quantity + delta } : p
+        )
+        .filter((p) => p.quantity > 0)
+    )
+  }
+
+  const taxPercent = Number(restaurant?.settings?.taxPercent) || 0
+  const servicePercent = Number(restaurant?.settings?.serviceChargePercent) || 0
+
+  const totals = useMemo(() => {
+    const sub = billCart.reduce((s, it) => s + it.price * it.quantity, 0)
+    const disc = Math.max(0, Math.min(sub, Number(discountInput) || 0))
+    const taxable = Math.max(0, sub - disc)
+    const tax = Number(((taxable * taxPercent) / 100).toFixed(2))
+    const service = Number(((taxable * servicePercent) / 100).toFixed(2))
+    const total = Number((taxable + tax + service).toFixed(2))
+    return { subtotal: sub, discount: disc, tax, service, total }
+  }, [billCart, discountInput, taxPercent, servicePercent])
+
+  const handleSaveBill = async ({ paymentStatus, paymentMethod = '' }) => {
+    if (billCart.length === 0) {
+      toastError('Select at least one menu item first.')
+      return
+    }
+    setSubmitting(true)
+    try {
+      const res = await api.post('/api/bills', {
+        items: billCart,
+        tableNumber,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        discountAmount: totals.discount,
+        notes: notes.trim(),
+        paymentStatus,
+        paymentMethod,
+      })
+      toastSuccess(res.data?.message || 'Bill saved!')
+      setBillCart([])
+      setCustomerName('')
+      setCustomerPhone('')
+      setDiscountInput('')
+      setNotes('')
+      setTableNumber('Walk-in')
+      await loadBills()
+      setTab('history')
+    } catch (err) {
+      toastError(err.response?.data?.message || 'Could not save bill')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handlePaySavedBill = async (billId, method) => {
+    setPayingId(billId)
+    try {
+      const res = await api.post(`/api/bills/${billId}/pay`, { method })
+      toastSuccess(res.data?.message || `Marked paid via ${method.toUpperCase()}`)
+      await loadBills()
+    } catch (err) {
+      toastError(err.response?.data?.message || 'Failed to record payment')
+    } finally {
+      setPayingId(null)
+    }
+  }
+
+  const handleSettleSession = async (sessionId, method) => {
+    setPayingId(sessionId)
+    try {
+      await api.post(`/api/sessions/${sessionId}/pay`, { method, force: true })
+      toastSuccess(`Payment recorded (${methodLabel(method)}) & table is now Free!`)
+      await loadBills()
+    } catch (err) {
+      toastError(err.response?.data?.message || 'Failed to settle table')
+    } finally {
+      setPayingId(null)
+    }
+  }
+
+  const handleDeleteBill = async (billId) => {
+    try {
+      await api.delete(`/api/bills/${billId}`)
+      toastSuccess('Unpaid bill deleted')
+      await loadBills()
+    } catch (err) {
+      toastError(err.response?.data?.message || 'Could not delete bill')
+    }
+  }
+
+  const handlePrintBill = (b) => {
+    const w = window.open('', '_blank', 'width=420,height=640')
+    if (!w) return
+    const rows = (b.items || [])
+      .map(
+        (it) =>
+          `<tr><td style="padding:4px 0">${it.quantity}× ${it.name}</td><td style="text-align:right">₹${money(it.price * it.quantity)}</td></tr>`
+      )
+      .join('')
+    w.document.write(`<html><body style="font-family:monospace;padding:16px;max-width:340px;margin:auto">
+      <h2 style="text-align:center;margin:0">${restaurant?.name || 'Cafe'}</h2>
+      <p style="text-align:center;font-size:12px;margin:4px 0 10px">Bill ${b.billNumber} · Table: ${b.tableNumber}</p>
+      <p style="font-size:11px;margin:0 0 8px">${formatTime(b.createdAt)}${b.customerName ? ` · ${b.customerName}` : ''}</p>
+      <table style="width:100%;border-top:1px dashed #333;border-bottom:1px dashed #333;font-size:12px">${rows}</table>
+      <div style="font-size:12px;margin-top:8px">
+        <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>₹${money(b.subtotal)}</span></div>
+        ${b.discountAmount > 0 ? `<div style="display:flex;justify-content:space-between"><span>Discount</span><span>-₹${money(b.discountAmount)}</span></div>` : ''}
+        ${b.tax > 0 ? `<div style="display:flex;justify-content:space-between"><span>GST/Tax</span><span>₹${money(b.tax)}</span></div>` : ''}
+        ${b.serviceCharge > 0 ? `<div style="display:flex;justify-content:space-between"><span>Service</span><span>₹${money(b.serviceCharge)}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:15px;margin-top:6px;border-top:1px solid #333;padding-top:6px"><span>TOTAL</span><span>₹${money(b.total)}</span></div>
+      </div>
+      <p style="text-align:center;margin-top:12px;font-weight:bold;font-size:12px">${b.paymentStatus === 'paid' ? `PAID VIA ${methodLabel(b.paymentMethod)}` : 'PAYMENT PENDING / UNPAID'}</p>
+      <script>window.print()</script>
+    </body></html>`)
+    w.document.close()
+  }
+
+  return (
+    <div className="space-y-4 pb-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <Receipt className="w-5 h-5 text-orange-600" />
+            <span>Billing &amp; Payment Counter</span>
+          </h1>
+          <p className="text-xs text-slate-500">
+            Select items to generate bills, record manual Cash payments, and track unpaid tables
+          </p>
+        </div>
+        <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={loadBills}>
+          Refresh
+        </Button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatCard label="Paid Revenue" value={`₹${money(stats.paidTotal)}`} />
+        <StatCard label="Cash Collected" value={`₹${money(stats.cashTotal)}`} />
+        <StatCard label="UPI / Card / Bank" value={`₹${money(stats.onlineTotal)}`} />
+        <StatCard
+          label={`Unpaid (${stats.unpaidCount})`}
+          value={`₹${money(stats.unpaidTotal)}`}
+        />
+      </div>
+
+      {/* Tab Switcher */}
+      <div className="flex gap-2 border-b border-slate-200 pb-2">
+        <button
+          type="button"
+          onClick={() => setTab('create')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            tab === 'create'
+              ? 'bg-slate-900 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`}
+        >
+          + Create Bill (Select Items)
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('history')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+            tab === 'history'
+              ? 'bg-slate-900 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`}
+        >
+          <span>Bills &amp; Unpaid Tables</span>
+          {stats.unpaidCount > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">
+              {stats.unpaidCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* ── TAB 1: CREATE BILL (ITEM PICKER) ── */}
+      {tab === 'create' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          {/* Left: Menu Item Picker */}
+          <div className="lg:col-span-2 space-y-3">
+            <Card className="p-3 sm:p-4 space-y-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search menu items..."
+                  className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium focus:bg-white focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('all')}
+                  className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 cursor-pointer border ${
+                    selectedCategory === 'all'
+                      ? 'bg-orange-500 text-white border-orange-500'
+                      : 'bg-slate-50 text-slate-700 border-slate-200'
+                  }`}
+                >
+                  All
+                </button>
+                {categories.map((c) => {
+                  const cid = String(c._id || c.id)
+                  return (
+                    <button
+                      key={cid}
+                      type="button"
+                      onClick={() => setSelectedCategory(cid)}
+                      className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 cursor-pointer border ${
+                        selectedCategory === cid
+                          ? 'bg-orange-500 text-white border-orange-500'
+                          : 'bg-slate-50 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {c.name}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {loading ? (
+                <p className="text-xs text-slate-400 py-6 text-center">Loading menu...</p>
+              ) : filteredItems.length === 0 ? (
+                <p className="text-xs text-slate-400 py-6 text-center">No matching menu items</p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+                  {filteredItems.map((it) => {
+                    const id = it._id || it.id
+                    const inCart = billCart.find((b) => b.menuItemId === id)
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => addItem(it)}
+                        className={`text-left rounded-xl border p-3 transition cursor-pointer ${
+                          inCart
+                            ? 'border-orange-500 bg-orange-50/70'
+                            : 'border-slate-200 bg-white hover:border-orange-300'
+                        }`}
+                      >
+                        <p className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
+                          {it.name}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="text-xs font-extrabold text-orange-600 tabular-nums">
+                            ₹{money(it.price)}
+                          </span>
+                          {inCart && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold">
+                              ×{inCart.quantity}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </Card>
+          </div>
+
+          {/* Right: Live Bill Summary */}
+          <Card className="p-4 space-y-3 lg:sticky lg:top-4">
+            <h3 className="text-sm font-extrabold text-slate-900 flex items-center justify-between">
+              <span>Current Bill</span>
+              <span className="text-xs font-semibold text-slate-500">
+                {billCart.reduce((s, i) => s + i.quantity, 0)} items
+              </span>
+            </h3>
+
+            {/* Table & Guest Info */}
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={tableNumber}
+                onChange={(e) => setTableNumber(e.target.value)}
+                className="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"
+              >
+                <option value="Walk-in">Walk-in / Counter</option>
+                {tables.map((t) => (
+                  <option key={t._id || t.number} value={t.number}>
+                    Table {t.number}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Customer Name"
+                className="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="tel"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="Phone (optional)"
+                className="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
+              />
+              <input
+                type="number"
+                min="0"
+                value={discountInput}
+                onChange={(e) => setDiscountInput(e.target.value)}
+                placeholder="Discount ₹"
+                className="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
+              />
+            </div>
+
+            {/* Selected Items */}
+            <div className="border-t border-b border-slate-100 py-2 max-h-[220px] overflow-y-auto space-y-2">
+              {billCart.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-4">
+                  Tap menu items on the left to add them to this bill
+                </p>
+              ) : (
+                billCart.map((it) => (
+                  <div
+                    key={it.menuItemId}
+                    className="flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-slate-800 truncate">{it.name}</p>
+                      <p className="text-[11px] text-slate-500 tabular-nums">
+                        ₹{money(it.price)} × {it.quantity} = ₹{money(it.price * it.quantity)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => updateQty(it.menuItemId, -1)}
+                        className="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-5 text-center font-bold tabular-nums">{it.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateQty(it.menuItemId, 1)}
+                        className="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Totals */}
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between text-slate-600">
+                <span>Subtotal</span>
+                <span className="tabular-nums font-semibold">₹{money(totals.subtotal)}</span>
+              </div>
+              {totals.discount > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Discount</span>
+                  <span className="tabular-nums font-semibold">-₹{money(totals.discount)}</span>
+                </div>
+              )}
+              {totals.tax > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>GST ({taxPercent}%)</span>
+                  <span className="tabular-nums font-semibold">₹{money(totals.tax)}</span>
+                </div>
+              )}
+              {totals.service > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Service ({servicePercent}%)</span>
+                  <span className="tabular-nums font-semibold">₹{money(totals.service)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
+                <span>Grand Total</span>
+                <span className="tabular-nums text-orange-600">₹{money(totals.total)}</span>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Bill note (optional)"
+              className="w-full h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
+            />
+
+            {/* Action Buttons */}
+            <div className="space-y-2 pt-1">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={submitting || billCart.length === 0}
+                  onClick={() => handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'cash' })}
+                  className="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Banknote className="w-4 h-4" />
+                  <span>Paid · Cash</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting || billCart.length === 0}
+                  onClick={() => handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'upi' })}
+                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Paid · UPI</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={submitting || billCart.length === 0}
+                  onClick={() => handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'card' })}
+                  className="h-9 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>Paid · Card</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting || billCart.length === 0}
+                  onClick={() => handleSaveBill({ paymentStatus: 'unpaid' })}
+                  className="h-9 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 disabled:opacity-50 text-amber-900 text-xs font-bold cursor-pointer"
+                >
+                  Save as Unpaid
+                </button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* ── TAB 2: SAVED BILLS & UNPAID SESSIONS ── */}
+      {tab === 'history' && (
+        <div className="space-y-4">
+          {/* Open / Unpaid Table Sessions (e.g. customer scanned & left without paying) */}
+          {unpaidSessions.length > 0 && (
+            <Card className="p-4 border-rose-200 bg-rose-50/40 space-y-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600" />
+                <h3 className="text-sm font-extrabold text-rose-900">
+                  Active / Unpaid Table Sessions ({unpaidSessions.length})
+                </h3>
+              </div>
+              <p className="text-xs text-rose-700">
+                Payment has not been completed yet for these tables. Collect manually below — the table will automatically become <strong>Free</strong>.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {unpaidSessions.map((s) => (
+                  <div
+                    key={s.sessionId}
+                    className="rounded-xl border border-rose-200 bg-white p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900">
+                          Table {s.tableNumber}
+                          {s.customerName ? ` · ${s.customerName}` : ''}
+                        </p>
+                        <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                          <Clock className="w-3 h-3" />
+                          {s.ordersCount} order(s) · {formatTime(s.createdAt)}
+                        </p>
+                        {s.requestedMethod && (
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                            Guest requested: {methodLabel(s.requestedMethod)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <span className="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase">
+                          UNPAID
+                        </span>
+                        <p className="text-base font-black text-slate-900 tabular-nums mt-0.5">
+                          ₹{money(s.total)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <button
+                        type="button"
+                        disabled={payingId === s.sessionId}
+                        onClick={() => handleSettleSession(s.sessionId, 'cash')}
+                        className="h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Banknote className="w-3.5 h-3.5" />
+                        <span>Cash</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={payingId === s.sessionId}
+                        onClick={() => handleSettleSession(s.sessionId, 'upi')}
+                        className="h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <QrCode className="w-3.5 h-3.5" />
+                        <span>UPI</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={payingId === s.sessionId}
+                        onClick={() => handleSettleSession(s.sessionId, 'card')}
+                        className="h-9 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        <span>Card</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {/* Filter Pills */}
+          <div className="flex gap-2">
+            {[
+              { id: 'all', label: 'All Bills' },
+              { id: 'unpaid', label: 'Unpaid / Pending' },
+              { id: 'paid', label: 'Paid' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setStatusFilter(f.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${
+                  statusFilter === f.id
+                    ? 'bg-orange-500 text-white border-orange-500'
+                    : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Saved Bills List */}
+          {bills.length === 0 ? (
+            <Card className="p-8 text-center text-xs text-slate-500">
+              No saved bills found for this filter.
+            </Card>
+          ) : (
+            <div className="space-y-2.5">
+              {bills.map((b) => {
+                const isPaid = b.paymentStatus === 'paid'
+                return (
+                  <Card key={b.id} className="p-4 space-y-2.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-extrabold text-slate-900">
+                            {b.billNumber}
+                          </span>
+                          <span className="text-xs font-bold text-slate-600">
+                            Table: {b.tableNumber}
+                          </span>
+                          <Badge tone={b.source === 'table_qr' ? 'info' : 'neutral'}>
+                            {b.source === 'table_qr' ? 'QR Order' : 'Manual POS'}
+                          </Badge>
+                          {isPaid ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                              <CheckCircle2 className="w-3 h-3" />
+                              PAID · {methodLabel(b.paymentMethod)}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">
+                              <AlertTriangle className="w-3 h-3" />
+                              PAYMENT NOT RECEIVED
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-1">
+                          {formatTime(b.createdAt)}
+                          {b.customerName ? ` · ${b.customerName}` : ''}
+                          {b.customerPhone ? ` (${b.customerPhone})` : ''}
+                          {isPaid && b.paidByName ? ` · Collected by ${b.paidByName}` : ''}
+                        </p>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="text-lg font-black text-slate-900 tabular-nums">
+                          ₹{money(b.total)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handlePrintBill(b)}
+                          className="text-[11px] font-bold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 mt-0.5 cursor-pointer"
+                        >
+                          <Printer className="w-3 h-3" />
+                          <span>Print</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-slate-700 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                      {(b.items || [])
+                        .map((it) => `${it.quantity}× ${it.name} (₹${money(it.price * it.quantity)})`)
+                        .join(' · ')}
+                    </div>
+
+                    {!isPaid && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={payingId === b.id}
+                          onClick={() => handlePaySavedBill(b.id, 'cash')}
+                          className="px-3 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Banknote className="w-3.5 h-3.5" />
+                          <span>Mark Paid (Cash)</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={payingId === b.id}
+                          onClick={() => handlePaySavedBill(b.id, 'upi')}
+                          className="px-3 h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <QrCode className="w-3.5 h-3.5" />
+                          <span>UPI</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={payingId === b.id}
+                          onClick={() => handlePaySavedBill(b.id, 'card')}
+                          className="px-3 h-8 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          <span>Card</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBill(b.id)}
+                          className="ml-auto px-2.5 h-8 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    )}
+                  </Card>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -24,6 +24,7 @@ import {
   BellRing,
   Check,
   FileSpreadsheet,
+  Receipt,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useSocket } from '../../context/SocketContext'
@@ -372,6 +373,12 @@ export default function AdminLayout() {
               desc: 'Table floor & bills',
             },
             {
+              path: '/admin/billing',
+              label: 'Billing',
+              icon: Receipt,
+              desc: 'POS bills, Cash & Unpaid',
+            },
+            {
               path: '/admin/guests',
               label: 'Guests',
               icon: UserCheck,
@@ -465,6 +472,7 @@ export default function AdminLayout() {
       return role === 'staff' ? 'Waiter Station' : 'Waiter & Floor Service'
     }
     if (pathname.includes('/admin/tables')) return 'Tables & Live Billing'
+    if (pathname.includes('/admin/billing')) return 'Billing & Payments'
     if (pathname.includes('/admin/guests')) return 'Guests & Regulars'
     if (pathname.includes('/admin/availability')) return 'Menu Availability Toggles'
     if (pathname.includes('/admin/menu')) return 'Digital Menu'

@@ -285,6 +285,7 @@ export default function BillScreenSheet({
     }
   }
 
+  const upiId = restaurant?.upiId?.trim() || ''
   const shareSplitText = useMemo(() => {
     const lines = [
       `${restaurant?.name || 'Cafe'} — Table ${tableNumber || ''} Bill Split`,
@@ -321,7 +322,6 @@ export default function BillScreenSheet({
       )}`
     : ''
 
-  const upiId = restaurant?.upiId?.trim() || ''
   const bankDetails = restaurant?.bankDetails?.trim() || ''
   const upiDeepLink =
     upiId && amountToPay > 0

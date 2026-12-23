@@ -609,23 +609,28 @@
   }
 }
 
-/* Mobile admin app-screen lock: removes rubber-band web bounce & horizontal drift */
+/* Mobile admin app-screen lock: removes rubber-band web bounce & horizontal drift while keeping smooth vertical scroll */
 @media screen and (max-width: 767px) {
   html.admin-app-locked,
   body.admin-app-locked {
-    position: fixed;
-    inset: 0;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
+    touch-action: pan-y;
     -webkit-text-size-adjust: 100%;
   }
 
   .admin-shell-root input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
   .admin-shell-root select,
   .admin-shell-root textarea {
-    font-size: 16px;
+    font-size: 16px !important;
+  }
+
+  .admin-shell-main {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -902,7 +907,7 @@
   background-color: #0b346e !important;
 }
 
-/* Crisp form inputs */
+/* Crisp form inputs (keep 16px on mobile to prevent browser auto-zoom) */
 .admin-midnight-ice main input:not([type="checkbox"]):not([type="radio"]),
 .admin-midnight-ice main select,
 .admin-midnight-ice main textarea {
@@ -910,7 +915,13 @@
   border-color: var(--mi-border) !important;
   background-color: #FFFFFF !important;
   color: var(--mi-ink) !important;
-  font-size: 13px !important;
+}
+@media (min-width: 768px) {
+  .admin-midnight-ice main input:not([type="checkbox"]):not([type="radio"]),
+  .admin-midnight-ice main select,
+  .admin-midnight-ice main textarea {
+    font-size: 13px !important;
+  }
 }
 .admin-midnight-ice main input:not([type="checkbox"]):not([type="radio"]):focus,
 .admin-midnight-ice main select:focus,

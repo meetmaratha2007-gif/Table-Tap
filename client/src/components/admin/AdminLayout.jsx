@@ -463,12 +463,13 @@ export default function AdminLayout() {
     return 'Admin Dashboard'
   }
 
-  // Mobile Bottom Navigation: up to 4 items + More button
+  // Mobile Bottom Navigation: top 4 priority items + More button
   const mobileNavItems = [
     ...(isOwnerOrManager ? [{ path: '/admin/home', label: 'Home', icon: Compass }] : []),
     ...(isManagerial ? [{ path: '/admin/orders', label: 'Orders', icon: ClipboardList }] : []),
-    { path: '/admin/service', label: role === 'staff' ? 'Waiter' : 'Service', icon: UtensilsCrossed },
-    ...(isManagerial ? [{ path: '/admin/tables', label: 'Tables', icon: Grid3X3 }] : []),
+    ...(isManagerial ? [{ path: '/admin/billing', label: 'Billing', icon: Receipt }] : []),
+    ...(isOwnerOrManager ? [{ path: '/admin/menu', label: 'Menu', icon: BookOpen }] : []),
+    ...(role === 'staff' ? [{ path: '/admin/service', label: 'Waiter', icon: UtensilsCrossed }] : []),
   ].slice(0, 4)
 
   const isOnMorePage =
@@ -730,7 +731,7 @@ export default function AdminLayout() {
                   aria-expanded={showUserMenu}
                   aria-haspopup="true"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 font-bold text-xs flex items-center justify-center uppercase">
+                  <div className="w-7 h-7 rounded-[6px] bg-[#E6F2FC] text-[#052659] border border-[#C5DCF0] font-bold text-xs flex items-center justify-center uppercase">
                     {user?.name ? user.name.substring(0, 2) : 'U'}
                   </div>
                   <span
@@ -757,7 +758,7 @@ export default function AdminLayout() {
                       <p className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                         {user?.email}
                       </p>
-                      <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-500 border border-orange-500/25">
+                      <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-[4px] bg-[#E6F2FC] text-[#052659] border border-[#C5DCF0]">
                         {role}
                       </span>
                     </div>
@@ -808,20 +809,20 @@ export default function AdminLayout() {
             </div>
           </header>
 
-          {/* Page Body — ONLY this region scrolls inside the locked mobile app shell */}
-          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-3.5 sm:p-6 lg:p-8">
+          {/* Page Body — Smooth native vertical scroll on mobile & desktop */}
+          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain p-3.5 pb-6 sm:p-6 lg:p-8">
             <div key={location.pathname} className="animate-fade-in max-w-7xl mx-auto">
               <Outlet />
             </div>
           </main>
 
-          {/* Phone Bottom App Navigation Bar (shrink-0 real layout row — never overlaps content!) */}
+          {/* Phone Bottom App Navigation Bar — Flat Midnight Ice Theme */}
           <nav
             aria-label="Mobile Navigation"
-            className={`md:hidden shrink-0 backdrop-blur-xl border-t z-30 px-1.5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] transition-colors ${
+            className={`md:hidden shrink-0 border-t z-30 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-colors ${
               isDark
-                ? 'bg-slate-900/95 border-white/10'
-                : 'bg-white/95 border-slate-200/80'
+                ? 'bg-[#052659] border-[#1E4D8C]'
+                : 'bg-white border-[#C5DCF0]'
             }`}
           >
             <div className="flex items-center justify-around">
@@ -832,15 +833,17 @@ export default function AdminLayout() {
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none ${
+                    className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-[6px] min-w-[58px] min-h-[46px] transition select-none ${
                       isActive
-                        ? 'text-orange-500 font-bold bg-orange-500/10'
+                        ? isDark
+                          ? 'bg-[#124285] text-[#C1E8FF] font-semibold'
+                          : 'bg-[#C1E8FF] text-[#021024] font-semibold'
                         : isDark
-                        ? 'text-slate-400 hover:text-white font-medium'
-                        : 'text-slate-500 hover:text-slate-900 font-medium'
+                        ? 'text-[#7DA0CA] hover:text-[#F0F7FF] font-medium'
+                        : 'text-[#5483B3] hover:text-[#021024] font-medium'
                     }`}
                   >
-                    <Icon className="w-5 h-5 shrink-0" />
+                    <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
                     <span className="text-[10px] leading-none">{item.label}</span>
                   </Link>
                 )
@@ -850,16 +853,18 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setShowMobileMore(true)}
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl min-w-[58px] min-h-[46px] transition select-none cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 px-2.5 rounded-[6px] min-w-[58px] min-h-[46px] transition select-none cursor-pointer ${
                   showMobileMore || isOnMorePage
-                    ? 'text-orange-500 font-bold bg-orange-500/10'
+                    ? isDark
+                      ? 'bg-[#124285] text-[#C1E8FF] font-semibold'
+                      : 'bg-[#C1E8FF] text-[#021024] font-semibold'
                     : isDark
-                    ? 'text-slate-400 hover:text-white font-medium'
-                    : 'text-slate-500 hover:text-slate-900 font-medium'
+                    ? 'text-[#7DA0CA] hover:text-[#F0F7FF] font-medium'
+                    : 'text-[#5483B3] hover:text-[#021024] font-medium'
                 }`}
                 aria-label="More navigation items"
               >
-                <MoreHorizontal className="w-5 h-5 shrink-0" />
+                <MoreHorizontal className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
                 <span className="text-[10px] leading-none">More</span>
               </button>
             </div>
@@ -926,11 +931,11 @@ export default function AdminLayout() {
                   onClick={() => setShowMobileMore(false)}
                   className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
                     location.pathname === '/admin/reports'
-                      ? 'border-orange-400 bg-orange-500/10'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                      ? 'border-[#052659] bg-[#C1E8FF] text-[#021024]'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] hover:border-[#5483B3]'
                   }`}
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-orange-600 shrink-0" />
+                  <FileSpreadsheet className="w-4 h-4 text-[#052659] shrink-0" />
                   <span className="text-xs font-semibold text-slate-800 truncate">Report & CSV</span>
                 </Link>
               )}
@@ -940,11 +945,11 @@ export default function AdminLayout() {
                   onClick={() => setShowMobileMore(false)}
                   className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
                     location.pathname === '/admin/guests'
-                      ? 'border-orange-400 bg-orange-500/10'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                      ? 'border-[#052659] bg-[#C1E8FF] text-[#021024]'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] hover:border-[#5483B3]'
                   }`}
                 >
-                  <UserCheck className="w-4 h-4 text-orange-600 shrink-0" />
+                  <UserCheck className="w-4 h-4 text-[#052659] shrink-0" />
                   <span className="text-xs font-semibold text-slate-800 truncate">Guests</span>
                 </Link>
               )}
@@ -954,11 +959,11 @@ export default function AdminLayout() {
                   onClick={() => setShowMobileMore(false)}
                   className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
                     location.pathname === '/admin/menu'
-                      ? 'border-orange-400 bg-orange-500/10'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                      ? 'border-[#052659] bg-[#C1E8FF] text-[#021024]'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] hover:border-[#5483B3]'
                   }`}
                 >
-                  <BookOpen className="w-4 h-4 text-orange-600 shrink-0" />
+                  <BookOpen className="w-4 h-4 text-[#052659] shrink-0" />
                   <span className="text-xs font-semibold text-slate-800 truncate">Dish Catalog</span>
                 </Link>
               )}
@@ -977,11 +982,11 @@ export default function AdminLayout() {
                   onClick={() => setShowMobileMore(false)}
                   className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
                     location.pathname === '/admin/setup/tables'
-                      ? 'border-orange-400 bg-orange-500/10'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                      ? 'border-[#052659] bg-[#C1E8FF] text-[#021024]'
+                      : 'border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] hover:border-[#5483B3]'
                   }`}
                 >
-                  <QrCode className="w-4 h-4 text-orange-600 shrink-0" />
+                  <QrCode className="w-4 h-4 text-[#052659] shrink-0" />
                   <span className="text-xs font-semibold text-slate-800 truncate">Tables & QR</span>
                 </Link>
                 {isOwner && (
@@ -991,11 +996,11 @@ export default function AdminLayout() {
                       onClick={() => setShowMobileMore(false)}
                       className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
                         location.pathname === '/admin/settings'
-                          ? 'border-orange-400 bg-orange-500/10'
-                          : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
+                          ? 'border-[#052659] bg-[#C1E8FF] text-[#021024]'
+                          : 'border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] hover:border-[#5483B3]'
                       }`}
                     >
-                      <Settings className="w-4 h-4 text-orange-600 shrink-0" />
+                      <Settings className="w-4 h-4 text-[#052659] shrink-0" />
                       <span className="text-xs font-semibold text-slate-800 truncate">Settings</span>
                     </Link>
                   </>
@@ -1015,7 +1020,7 @@ export default function AdminLayout() {
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition cursor-pointer"
+                  className="flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] transition cursor-pointer"
                 >
                   {isDark ? (
                     <Sun className="w-4 h-4 text-amber-400 shrink-0" />
@@ -1030,7 +1035,7 @@ export default function AdminLayout() {
                 <button
                   type="button"
                   onClick={handleToggleSound}
-                  className="flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition cursor-pointer"
+                  className="flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] transition cursor-pointer"
                 >
                   {soundOn ? (
                     <Volume2 className="w-4 h-4 text-orange-500 shrink-0" />
@@ -1047,9 +1052,9 @@ export default function AdminLayout() {
                 <button
                   type="button"
                   onClick={handleInstallApp}
-                  className="w-full flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-orange-300 bg-orange-50 text-orange-700 font-bold text-xs hover:bg-orange-100 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-[#052659] bg-[#E6F2FC] text-[#021024] font-bold text-xs hover:bg-[#C1E8FF] transition cursor-pointer"
                 >
-                  <Compass className="w-4 h-4 text-orange-600 shrink-0" />
+                  <Compass className="w-4 h-4 text-[#052659] shrink-0" />
                   <span>Install TableTap App on Home Screen</span>
                 </button>
               )}
@@ -1057,7 +1062,7 @@ export default function AdminLayout() {
               <Link
                 to="/admin/account"
                 onClick={() => setShowMobileMore(false)}
-                className="flex items-center justify-between p-3 min-h-[48px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-orange-50 transition"
+                className="flex items-center justify-between p-3 min-h-[48px] rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-[#E6F2FC] transition"
               >
                 <div className="flex items-center gap-2.5">
                   <User className="w-4 h-4 text-slate-600 shrink-0" />

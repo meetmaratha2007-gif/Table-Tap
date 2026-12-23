@@ -487,11 +487,11 @@ export default function AdminLayout() {
 
   return (
     <div
-      className={`admin-midnight-ice admin-shell-root h-full md:h-screen h-[100dvh] w-full overflow-hidden flex flex-col antialiased transition-colors duration-150 relative ${
+      className={`admin-midnight-ice admin-shell-root min-h-[100dvh] md:h-screen w-full md:overflow-hidden flex flex-col antialiased transition-colors duration-150 relative ${
         isDark ? 'admin-dark' : ''
       }`}
     >
-      <div className="admin-shell-row flex flex-1 min-h-0 relative overflow-hidden">
+      <div className="admin-shell-row flex flex-1 md:min-h-0 relative md:overflow-hidden">
         {/* Desktop & Tablet Flat Midnight Ice Sidebar (224px) */}
         <aside
           className={`mi-sidebar hidden md:flex flex-col min-h-0 transition-all duration-150 shrink-0 z-30 relative overflow-hidden ${
@@ -652,14 +652,14 @@ export default function AdminLayout() {
           </div>
         </aside>
 
-        {/* Main Content Area — Locked 3-row Native App Shell on Mobile */}
-        <div className="admin-shell-col flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        {/* Main Content Area — Natural smooth scroll on mobile, fixed shell on desktop */}
+        <div className="admin-shell-col flex-1 flex flex-col min-w-0 md:min-h-0 md:overflow-hidden">
           {/* Top App Bar */}
           <header
-            className={`min-h-[58px] pt-[env(safe-area-inset-top)] md:pt-0 md:h-16 backdrop-blur-xl border-b px-3.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-20 transition-colors ${
+            className={`sticky top-0 min-h-[58px] pt-[env(safe-area-inset-top)] md:pt-0 md:h-16 border-b px-3.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-30 transition-colors ${
               isDark
-                ? 'bg-slate-900/85 border-white/10'
-                : 'bg-white/90 border-slate-200/75'
+                ? 'bg-[#052659] border-[#1E4D8C]'
+                : 'bg-white border-[#C5DCF0]'
             }`}
           >
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -810,16 +810,16 @@ export default function AdminLayout() {
           </header>
 
           {/* Page Body — Smooth native vertical scroll on mobile & desktop */}
-          <main className="admin-shell-main flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain p-3.5 pb-6 sm:p-6 lg:p-8">
+          <main className="admin-shell-main flex-1 md:min-h-0 md:overflow-y-auto overflow-x-hidden p-3.5 pb-24 sm:p-6 md:pb-8 lg:p-8">
             <div key={location.pathname} className="animate-fade-in max-w-7xl mx-auto">
               <Outlet />
             </div>
           </main>
 
-          {/* Phone Bottom App Navigation Bar — Flat Midnight Ice Theme */}
+          {/* Phone Bottom App Navigation Bar — Fixed & ALWAYS visible above Chrome bar */}
           <nav
             aria-label="Mobile Navigation"
-            className={`md:hidden shrink-0 border-t z-30 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-colors ${
+            className={`md:hidden fixed bottom-0 left-0 right-0 border-t z-40 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-colors ${
               isDark
                 ? 'bg-[#052659] border-[#1E4D8C]'
                 : 'bg-white border-[#C5DCF0]'

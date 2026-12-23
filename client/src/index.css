@@ -609,16 +609,14 @@
   }
 }
 
-/* Mobile admin native app scroll: keep smooth natural vertical scroll, lock horizontal drift & auto-zoom */
+/* Mobile admin native app scroll: keep smooth native window scrolling with zero horizontal drift & zero auto-zoom */
 @media screen and (max-width: 767px) {
-  html.admin-app-locked,
-  body.admin-app-locked {
-    width: 100%;
-    min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    -webkit-text-size-adjust: 100%;
+  .admin-shell-root {
+    overflow-x: clip;
+  }
+
+  .admin-shell-main {
+    overflow: visible !important;
   }
 
   .admin-shell-root input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),

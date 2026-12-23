@@ -305,97 +305,67 @@ export default function AdminGuestsPage() {
   ]
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Top Header: Segment Tabs, Search & Offer/Birthday Setup */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
-          {tabs.map((tab) => {
-            const Icon = tab.icon
-            const isActive = segment === tab.key
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setSegment(tab.key)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+    <div className="space-y-4 pb-12">
+      {/* Row 1: Clean Segment Tabs (no scrollbar) */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {tabs.map((tab) => {
+          const Icon = tab.icon
+          const isActive = segment === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setSegment(tab.key)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <Icon
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  tab.highlight && !isActive ? 'text-rose-500' : ''
+                }`}
+              />
+              <span>{tab.label}</span>
+              <span
+                className={`tabular-nums px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'bg-white/15 text-white'
+                    : tab.highlight
+                    ? 'bg-rose-100 text-rose-700'
+                    : 'bg-slate-200/70 text-slate-600'
                 }`}
               >
-                <Icon
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    tab.highlight && !isActive ? 'text-rose-500' : ''
-                  }`}
-                />
-                <span>{tab.label}</span>
-                <span
-                  className={`tabular-nums px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
-                    isActive
-                      ? 'bg-white/15 text-white'
-                      : tab.highlight
-                      ? 'bg-rose-100 text-rose-700'
-                      : 'bg-slate-200/70 text-slate-600'
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="relative flex-1 sm:flex-initial">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search name or phone..."
-              className="h-9 pl-8 pr-3 w-full sm:w-52 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={openSetupModal}
-            className="h-9 px-3.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
-          >
-            <Gift className="w-3.5 h-3.5" />
-            <span>Offer &amp; Birthday Setup</span>
-          </button>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => fetchGuests()}
-            icon={RefreshCw}
-          >
-            Refresh
-          </Button>
-        </div>
+                {tab.count}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* Context Info Strip */}
-      {segment === 'lapsed' && (
-        <p className="text-xs text-slate-500">
-          Showing repeat guests who haven&apos;t visited in {summary.lapsedDays}+ days. Click{' '}
-          <strong className="text-slate-700">Send Offer</strong> to share discount coupon{' '}
-          <strong className="text-orange-600">{offerSettings.offerCouponCode}</strong> on WhatsApp.
-        </p>
-      )}
-      {segment === 'frequent' && (
-        <p className="text-xs text-slate-500">
-          Showing your most frequent visitors ({summary.frequentMinVisits}+ visits), ranked by total visits.
-        </p>
-      )}
-      {segment === 'birthday' && (
-        <p className="text-xs text-slate-500">
-          Guests with saved birthdays. Send your customized WhatsApp wish + coupon{' '}
-          <strong className="text-rose-600">{offerSettings.birthdayCouponCode}</strong> with one tap.
-        </p>
-      )}
+      {/* Row 2: Search Bar & Offer/Birthday Setup Button on separate clean line */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search name or phone..."
+            className="h-9 pl-8 pr-3 w-full rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-500"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={openSetupModal}
+          className="h-9 px-4 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+        >
+          <Gift className="w-3.5 h-3.5" />
+          <span>Offer &amp; Birthday Setup</span>
+        </button>
+      </div>
 
       {/* Main Guest Directory Card */}
       {loading && guests.length === 0 ? (

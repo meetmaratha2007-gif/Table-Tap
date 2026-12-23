@@ -81,14 +81,17 @@ export default function AdminBillingPage() {
   const [discountInput, setDiscountInput] = useState('')
   const [notes, setNotes] = useState('')
 
-  const loadBills = useCallback(async () => {
+  const loadBills = useCallback(async ({ fresh = false } = {}) => {
     try {
+      if (fresh) {
+        api.clearCache(['/api/bills', '/api/tables/status'])
+      }
       const res = await api.get(`/api/bills?status=${statusFilter}`)
       setBills(res.data?.bills || [])
       setUnpaidSessions(res.data?.unpaidSessions || [])
       if (res.data?.stats) setStats(res.data.stats)
     } catch (err) {
-      toastError(err.response?.data?.message || 'Unable to load bills')
+      toastError(err.response?.data?.message || err.message || 'Unable to load bills')
     }
   }, [statusFilter, toastError])
 
@@ -101,13 +104,16 @@ export default function AdminBillingPage() {
         api.get('/api/tables/status'),
         api.get('/api/restaurant/me'),
       ])
-      setMenuItems(mRes.data?.items || mRes.data?.menuItems || [])
-      setCategories(cRes.data?.categories || [])
-      setTables(tRes.data?.tables || [])
+      const loadedItems = mRes.data?.data || mRes.data?.items || mRes.data?.menuItems || []
+      const loadedCats = cRes.data?.data || cRes.data?.categories || []
+      const loadedTables = tRes.data?.tables || tRes.data?.data || []
+      setMenuItems(Array.isArray(loadedItems) ? loadedItems : [])
+      setCategories(Array.isArray(loadedCats) ? loadedCats : [])
+      setTables(Array.isArray(loadedTables) ? loadedTables : [])
       setRestaurant(rRes.data?.restaurant || null)
-      await loadBills()
+      await loadBills({ fresh: true })
     } catch (err) {
-      toastError('Failed to load billing data')
+      toastError(err.response?.data?.message || err.message || 'Failed to load billing data')
     } finally {
       setLoading(false)
     }
@@ -212,10 +218,10 @@ export default function AdminBillingPage() {
       setDiscountInput('')
       setNotes('')
       setTableNumber('Walk-in')
-      await loadBills()
+      await loadBills({ fresh: true })
       setTab('history')
     } catch (err) {
-      toastError(err.response?.data?.message || 'Could not save bill')
+      toastError(err.response?.data?.message || err.message || 'Could not save bill')
     } finally {
       setSubmitting(false)
     }
@@ -225,10 +231,11 @@ export default function AdminBillingPage() {
     setPayingId(billId)
     try {
       const res = await api.post(`/api/bills/${billId}/pay`, { method })
+      api.clearCache(['/api/bills', '/api/tables/status', '/api/reports'])
       toastSuccess(res.data?.message || `Marked paid via ${method.toUpperCase()}`)
-      await loadBills()
+      await loadBills({ fresh: true })
     } catch (err) {
-      toastError(err.response?.data?.message || 'Failed to record payment')
+      toastError(err.response?.data?.message || err.message || 'Failed to record payment')
     } finally {
       setPayingId(null)
     }
@@ -238,10 +245,11 @@ export default function AdminBillingPage() {
     setPayingId(sessionId)
     try {
       await api.post(`/api/sessions/${sessionId}/pay`, { method, force: true })
+      api.clearCache(['/api/bills', '/api/tables/status', '/api/reports'])
       toastSuccess(`Payment recorded (${methodLabel(method)}) & table is now Free!`)
-      await loadBills()
+      await loadBills({ fresh: true })
     } catch (err) {
-      toastError(err.response?.data?.message || 'Failed to settle table')
+      toastError(err.response?.data?.message || err.message || 'Failed to settle table')
     } finally {
       setPayingId(null)
     }
@@ -250,10 +258,11 @@ export default function AdminBillingPage() {
   const handleDeleteBill = async (billId) => {
     try {
       await api.delete(`/api/bills/${billId}`)
+      api.clearCache(['/api/bills'])
       toastSuccess('Unpaid bill deleted')
-      await loadBills()
+      await loadBills({ fresh: true })
     } catch (err) {
-      toastError(err.response?.data?.message || 'Could not delete bill')
+      toastError(err.response?.data?.message || err.message || 'Could not delete bill')
     }
   }
 
@@ -297,7 +306,16 @@ export default function AdminBillingPage() {
             Select items to generate bills, record manual Cash payments, and track unpaid tables
           </p>
         </div>
-        <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={loadBills}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          icon={RefreshCw}
+          onClick={() => {
+            api.clearCache(['/api/menu-items', '/api/categories', '/api/tables/status', '/api/bills'])
+            loadInitial()
+          }}
+        >
           Refresh
         </Button>
       </div>

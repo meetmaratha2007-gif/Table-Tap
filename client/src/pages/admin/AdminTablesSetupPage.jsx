@@ -29,12 +29,12 @@ export default function AdminTablesSetupPage() {
   const isOwnerOrManager = ['owner', 'manager'].includes(user?.role)
 
   const [activeView, setActiveView] = useState(() =>
-    searchParams.get('view') === 'qr' ? 'qr' : 'tables'
+    searchParams.get('view') === 'list' ? 'list' : 'qr'
   )
 
   const switchView = (next) => {
     setActiveView(next)
-    setSearchParams(next === 'qr' ? { view: 'qr' } : {}, { replace: true })
+    setSearchParams(next === 'list' ? { view: 'list' } : {}, { replace: true })
   }
 
   const [tables, setTables] = useState(
@@ -376,10 +376,10 @@ export default function AdminTablesSetupPage() {
             <Button
               variant="secondary"
               size="sm"
-              icon={Printer}
-              onClick={() => switchView(activeView === 'qr' ? 'tables' : 'qr')}
+              icon={activeView === 'list' ? QrCode : Layers}
+              onClick={() => switchView(activeView === 'list' ? 'qr' : 'list')}
             >
-              {activeView === 'qr' ? 'Back to Tables' : 'Print QR Sheet'}
+              {activeView === 'list' ? 'Back to QR Grid' : 'See Tables'}
             </Button>
 
             <Button
@@ -411,7 +411,7 @@ export default function AdminTablesSetupPage() {
                     type="button"
                     onClick={() => {
                       setHeaderMenuOpen(false)
-                      switchView('qr')
+                      window.print()
                     }}
                     className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer text-left"
                   >
@@ -449,22 +449,116 @@ export default function AdminTablesSetupPage() {
         )}
       </div>
 
-      {/* Main Table Card */}
-      {activeView === 'qr' ? (
-        <AdminQrPrintPage onBack={() => switchView('tables')} />
-      ) : loading ? (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-16 flex items-center justify-center shadow-card">
+      {/* Main Content: Tables List OR 4-Column QR Card Grid */}
+      {loading ? (
+        <div className="bg-white rounded-[8px] border border-[#C5DCF0] p-16 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs font-semibold text-slate-500">Loading tables...</p>
+            <div className="w-7 h-7 border-2 border-[#052659] border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs font-semibold text-[#5483B3]">Loading tables...</p>
           </div>
         </div>
       ) : error ? (
-        <div className="bg-white rounded-2xl border border-rose-200 p-8 text-center shadow-card">
-          <p className="text-sm font-bold text-rose-700">{error}</p>
+        <div className="bg-white rounded-[8px] border border-[#C5DCF0] p-8 text-center">
+          <p className="text-sm font-bold text-[#B91C1C]">{error}</p>
           <Button variant="primary" size="sm" onClick={() => fetchTables()} className="mt-4">
             Retry
           </Button>
+        </div>
+      ) : activeView === 'list' ? (
+        <div className="bg-white border border-[#C5DCF0] rounded-[8px] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#E6F2FC] border-b border-[#C5DCF0] text-[11px] font-semibold uppercase tracking-wider text-[#335682]">
+                  <th className="px-4 py-3">Table</th>
+                  <th className="px-4 py-3">Label</th>
+                  <th className="px-4 py-3">Section</th>
+                  <th className="px-4 py-3">QR Route</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#C5DCF0]/60 text-xs">
+                {tables.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-10 text-center text-[#5483B3]">
+                      No tables created yet. Click &ldquo;+ Add Table&rdquo; to begin.
+                    </td>
+                  </tr>
+                ) : (
+                  tables.map((tbl) => {
+                    const isActive = tbl.isActive !== false
+                    return (
+                      <tr key={tbl._id} className="hover:bg-[#F2F7FC] transition-colors">
+                        <td className="px-4 py-3 font-mono font-semibold text-[#021024]">
+                          {formatTableCode(tbl.number)}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-[#021024]">
+                          {tbl.label || `Table ${tbl.number}`}
+                        </td>
+                        <td className="px-4 py-3 text-[#335682]">
+                          {tbl.section || 'Main Dining'}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[#5483B3]">
+                          /t/{String(tbl.number).padStart(2, '0')}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`px-2 py-0.5 rounded-[4px] text-[10px] font-semibold ${
+                              isActive
+                                ? 'bg-[#ECFDF3] text-[#15803D]'
+                                : 'bg-[#FEF2F2] text-[#B91C1C]'
+                            }`}
+                          >
+                            {isActive ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadQr(tbl)}
+                              className="px-2.5 h-8 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#E6F2FC] text-[#021024] text-[11px] font-semibold cursor-pointer"
+                            >
+                              Download QR
+                            </button>
+                            {isOwnerOrManager && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingTable(tbl)
+                                    setEditFormData({
+                                      label: tbl.label || `Table ${tbl.number}`,
+                                      section: tbl.section || 'Main Dining Hall',
+                                    })
+                                    setEditError(null)
+                                    setEditModalOpen(true)
+                                  }}
+                                  title="Edit Table"
+                                  className="w-8 h-8 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#E6F2FC] text-[#335682] flex items-center justify-center cursor-pointer"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteTable(tbl)}
+                                  title="Delete Table"
+                                  className="w-8 h-8 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

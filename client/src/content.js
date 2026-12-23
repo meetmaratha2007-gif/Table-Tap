@@ -16,8 +16,8 @@ export const content = {
     hero: {
       badge: 'Now in limited pilot — apply today',
       headlineStart: 'Never lose a customer to a',
-      headlineAccent: 'missed call or a slow waiter.',
-      sub: 'QR table ordering + AI call assistant for restaurants and cafes.',
+      headlineAccent: 'slow waiter or missed order.',
+      sub: 'Smart QR table ordering, live kitchen alerts & auto billing for restaurants and cafes.',
       cta1: 'Get Free 1-Month Pilot',
       cta2: 'See How It Works',
       scroll: 'Scroll to explore',
@@ -29,8 +29,8 @@ export const content = {
       sub: 'Every day, restaurant owners lose revenue and guests to problems that technology can easily solve. Sound familiar?',
       cards: [
         {
-          title: 'Missed Calls During Rush Hours',
-          body: 'Your phone rings off the hook during dinner service. Staff are juggling tables — calls go unanswered and customers hang up frustrated.',
+          title: 'Long Waits & Missed Orders',
+          body: 'During dinner rush, tables wait just to place an order or ask for the bill. Slow service hurts table turnover and repeat visits.',
         },
         {
           title: 'Waiters Too Busy to Take Orders',
@@ -51,7 +51,7 @@ export const content = {
       heading: 'Everything your restaurant needs',
       sub: 'Built for Indian restaurants and cafes who want to delight guests and grow revenue.',
       items: [
-        { title: 'AI Call Assistant', description: 'Our AI answers your phone 24/7, takes orders, handles queries and sends a summary to your dashboard.' },
+        { title: 'Google Sheets Auto-Sync', description: 'Every order and settled payment automatically saves into your Google Sheet in real time — ready for accounting.' },
         { title: 'QR Table Ordering', description: 'Guests scan a QR code at their table and order directly — no app download needed.' },
         { title: 'Spice & Custom Choices', description: 'Guests choose their spice level, extras and preferences right from the menu.' },
         { title: 'Reorder Without Staff', description: 'One tap to reorder a previous item without flagging a waiter.' },
@@ -83,7 +83,7 @@ export const content = {
       sub: 'Everything you need to run a smarter, more profitable restaurant — right at your fingertips.',
       bullets: [
         'Live dashboard showing all table orders',
-        'AI call summary: who called, what they wanted, what was done',
+        'WhatsApp CRM: send offers & birthday coupons in 1 tap',
         'Revenue reports, peak hours, top dishes',
       ],
     },
@@ -117,7 +117,7 @@ export const content = {
       },
     },
     footer: {
-      tagline: 'QR table ordering + AI call assistant for restaurants and cafes.',
+      tagline: 'Smart QR table ordering, live kitchen alerts & auto billing for restaurants and cafes.',
       product: 'Product',
       contact: 'Contact',
       whatsapp: 'Chat on WhatsApp',
@@ -136,8 +136,8 @@ export const content = {
     hero: {
       badge: 'सीमित पायलट में — आज ही आवेदन करें',
       headlineStart: 'कोई भी ग्राहक न खोएँ',
-      headlineAccent: 'मिस्ड कॉल या धीमे वेटर की वजह से।',
-      sub: 'रेस्टोरेंट और कैफे के लिए QR टेबल ऑर्डरिंग + AI कॉल असिस्टेंट।',
+      headlineAccent: 'धीमे वेटर या छूटे हुए ऑर्डर की वजह से।',
+      sub: 'रेस्टोरेंट और कैफे के लिए स्मार्ट QR टेबल ऑर्डरिंग, लाइव किचन अलर्ट और ऑटो बिलिंग।',
       cta1: 'निःशुल्क 1 महीने का पायलट पाएँ',
       cta2: 'देखें कैसे काम करता है',
       scroll: 'नीचे स्क्रॉल करें',
@@ -148,7 +148,7 @@ export const content = {
       headingAccent: 'उससे कहीं ज़्यादा मुश्किल है जितना होना चाहिए',
       sub: 'हर दिन रेस्टोरेंट मालिक उन समस्याओं से राजस्व और ग्राहक खो देते हैं जिन्हें तकनीक आसानी से हल कर सकती है।',
       cards: [
-        { title: 'भीड़ के समय मिस्ड कॉल', body: 'डिनर सर्विस के दौरान फोन बजता रहता है। स्टाफ टेबल संभाल रहा होता है — कॉल अनुत्तरित रह जाती हैं।' },
+        { title: 'भीड़ के समय छूटे हुए ऑर्डर', body: 'डिनर सर्विस में ग्राहक सिर्फ़ ऑर्डर देने या बिल माँगने के लिए इंतज़ार करते रहते हैं — धीमी सर्विस से कमाई घटती है।' },
         { title: 'व्यस्त वेटर, धीमी सेवा', body: 'पीक ऑवर में स्टाफ इधर-उधर भागता है। ग्राहक इंतज़ार करते रहते हैं और राजस्व कम होता है।' },
         { title: 'गलत मसाला = नाराज़ ग्राहक', body: 'मौखिक ऑर्डर में गड़बड़ होती है। "थोड़ा तीखा" बन जाता है "बहुत तीखा" — और वो एक गलती 5-स्टार रिव्यू ले जाती है।' },
         { title: 'मेनू में उपलब्ध न होने वाले व्यंजन', body: 'ग्राहक अपनी पसंद ऑर्डर करते हैं और सुनते हैं "माफ़ करें, वो आज उपलब्ध नहीं है।" डिजिटल मेनू इसे खत्म करता है।' },
@@ -159,7 +159,7 @@ export const content = {
       heading: 'आपके रेस्टोरेंट को चाहिए सब कुछ',
       sub: 'भारतीय रेस्टोरेंट और कैफे के लिए बनाया गया, जो ग्राहकों को खुश और कमाई को बढ़ाना चाहते हैं।',
       items: [
-        { title: 'AI कॉल असिस्टेंट', description: 'हमारा AI 24/7 आपका फोन उठाता है, ऑर्डर लेता है और डैशबोर्ड पर सारांश भेजता है।' },
+        { title: 'Google Sheets ऑटो-सिंक', description: 'हर ऑर्डर और पेमेंट अपने आप आपकी Google Sheet में रियल-टाइम सेव होता है — हिसाब रखना एकदम आसान।' },
         { title: 'QR टेबल ऑर्डरिंग', description: 'ग्राहक टेबल पर QR स्कैन करके सीधे ऑर्डर करते हैं — कोई ऐप डाउनलोड नहीं।' },
         { title: 'मसाला और कस्टम विकल्प', description: 'ग्राहक मेनू से ही मसाले का स्तर, एक्स्ट्रा और पसंद चुन सकते हैं।' },
         { title: 'वेटर के बिना दोबारा ऑर्डर', description: 'एक टैप में पिछला आइटम दोबारा ऑर्डर करें — वेटर की ज़रूरत नहीं।' },
@@ -191,7 +191,7 @@ export const content = {
       sub: 'स्मार्ट और मुनाफेदार रेस्टोरेंट चलाने के लिए सब कुछ — आपकी उँगलियों पर।',
       bullets: [
         'सभी टेबल ऑर्डर दिखाने वाला लाइव डैशबोर्ड',
-        'AI कॉल सारांश: किसने कॉल किया, क्या चाहिए था, क्या हुआ',
+        'WhatsApp CRM: नियमित ग्राहकों को ऑफर और जन्मदिन कूपन 1 क्लिक में',
         'राजस्व रिपोर्ट, पीक आवर, टॉप व्यंजन',
       ],
     },
@@ -225,7 +225,7 @@ export const content = {
       },
     },
     footer: {
-      tagline: 'रेस्टोरेंट और कैफे के लिए QR टेबल ऑर्डरिंग + AI कॉल असिस्टेंट।',
+      tagline: 'रेस्टोरेंट और कैफे के लिए स्मार्ट QR टेबल ऑर्डरिंग, लाइव किचन अलर्ट और ऑटो बिलिंग।',
       product: 'उत्पाद',
       contact: 'संपर्क',
       whatsapp: 'WhatsApp पर बात करें',

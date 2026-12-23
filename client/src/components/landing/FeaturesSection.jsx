@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion'
 import {
-  Bot,
+  FileSpreadsheet,
   QrCode,
   Flame,
   RefreshCw,
@@ -15,7 +15,7 @@ import {
 import { useLang } from '../../context/LangContext'
 
 const FEATURE_ICONS = [
-  Bot,
+  FileSpreadsheet,
   QrCode,
   Flame,
   RefreshCw,
@@ -27,7 +27,7 @@ const FEATURE_ICONS = [
 
 const FEATURE_META = {
   en: [
-    { stat: '24/7 AI', detail: 'Never misses dinner-rush phone calls or takeaway orders.' },
+    { stat: 'Live Sync', detail: 'Every order and paid bill backs up automatically to your Google Sheet.' },
     { stat: '0 Apps', detail: 'Opens in 1 second inside any phone camera & browser.' },
     { stat: '100% Clear', detail: 'Spice, portion size, extras & allergies shown cleanly.' },
     { stat: '1-Tap', detail: 'Repeat drinks & starters boost average table bill by 20%.' },
@@ -37,7 +37,7 @@ const FEATURE_META = {
     { stat: 'UPI + Split', detail: 'Table split billing, coupons, tips & auto Google Sheet log.' },
   ],
   hi: [
-    { stat: '24/7 AI', detail: 'भीड़भाड़ में भी कोई फ़ोन कॉल या ऑर्डर नहीं छूटता।' },
+    { stat: 'लाइव सिंक', detail: 'हर ऑर्डर और पेमेंट अपने आप आपकी Google Sheet में सेव होता है।' },
     { stat: '0 ऐप्स', detail: 'सीधे मोबाइल कैमरा और ब्राउज़र में 1 सेकंड में खुलता है।' },
     { stat: '100% साफ', detail: 'तीखापन, साइज, ऐड-ऑन और एलर्जी सीधे किचन तक पहुँचते हैं।' },
     { stat: '1-टैप', detail: 'बिना वेटर बुलाए ड्रिंक्स व स्नैक्स रिऑर्डर — बिल बढ़ता है।' },

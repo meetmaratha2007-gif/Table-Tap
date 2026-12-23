@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { Bot } from 'lucide-react'
+import { FileSpreadsheet } from 'lucide-react'
 import { useLang } from '../../context/LangContext'
 
 const tables = [
@@ -42,7 +42,7 @@ const CheckIcon = () => (
 const stats = [
   { label: 'Orders Today', value: '142' },
   { label: 'Revenue', value: '₹28,400' },
-  { label: 'Missed Calls Handled', value: '23' },
+  { label: 'Commission', value: '₹0' },
 ]
 
 export default function ForOwnersSection() {
@@ -201,20 +201,20 @@ export default function ForOwnersSection() {
                   </div>
                 </div>
 
-                {/* AI summary */}
+                {/* Live sync & CRM summary */}
                 <div className="bg-gradient-to-br from-orange-500/10 to-amber-500/5 border border-orange-500/20 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Bot className="w-4 h-4 text-orange-400 shrink-0" aria-hidden="true" />
+                    <FileSpreadsheet className="w-4 h-4 text-orange-400 shrink-0" aria-hidden="true" />
                     <span className="text-orange-300 text-xs font-bold uppercase tracking-widest">
-                      AI Summary
+                      Auto-Sync &amp; CRM
                     </span>
                   </div>
                   <p className="text-white/80 text-xs leading-relaxed">
-                    AI handled{' '}
-                    <span className="text-orange-300 font-semibold">23 calls</span> today.
-                    Top request:{' '}
+                    Synced{' '}
+                    <span className="text-orange-300 font-semibold">142 orders</span> to Google Sheets.
+                    Top dish:{' '}
                     <span className="text-white font-semibold">Butter Chicken</span>.
-                    Suggested follow-up:{' '}
+                    Repeat guest offers ready:{' '}
                     <span className="text-amber-300 font-semibold">4 customers</span>.
                   </p>
                 </div>

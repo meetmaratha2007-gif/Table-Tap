@@ -82,7 +82,7 @@ export default function PastOrdersPanel({
                 className="w-full min-h-[40px] rounded-xl bg-stone-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Receipt className="w-3.5 h-3.5 text-orange-400" />
-                <span>{lang === 'hi' ? 'बिल देखें और भुगतान करें' : 'View Bill & Pay at Table'}</span>
+                <span>{lang === 'hi' ? 'बिल देखें और अनुरोध भेजें' : 'View Bill & Req for Bill'}</span>
               </button>
             </div>
           )}

@@ -259,8 +259,8 @@ export default function CustomerSidebar({
                           ? `वर्तमान बिल ₹${billTotal} • टिप और भुगतान`
                           : `Current ₹${billTotal} • Tip & Pay`
                         : lang === 'hi'
-                        ? 'टिप और टेबल पर भुगतान करें'
-                        : 'Coupons, tip & Pay at Table'}
+                        ? 'कूपन, टिप और बिल अनुरोध'
+                        : 'Coupons, tip & Req for Bill'}
                     </span>
                   </div>
                 </div>

@@ -1059,6 +1059,7 @@ export default function CustomerMenuPage() {
         pastOrders={pastOrders}
         cartTotal={cartTotal}
         customerName={customerName}
+        customerPhone={customerPhone}
         appliedCoupon={appliedCoupon}
         onApplyCoupon={handleApplyCoupon}
         onRemoveCoupon={handleRemoveCoupon}

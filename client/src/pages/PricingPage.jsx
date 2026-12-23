@@ -191,6 +191,13 @@ export default function PricingPage() {
         .tt-sleigh-float {
           animation: ttSleighFloat 4.5s ease-in-out infinite;
         }
+        .tt-hero-3d {
+          text-shadow:
+            0 2px 0 rgba(120, 53, 15, 0.9),
+            0 4px 0 rgba(69, 26, 3, 0.8),
+            0 10px 28px rgba(0, 0, 0, 0.92),
+            0 0 42px rgba(245, 158, 11, 0.32);
+        }
         .tt-ornament {
           transform-origin: top center;
           animation: ttOrnamentSway 5.5s ease-in-out infinite;
@@ -358,33 +365,48 @@ export default function PricingPage() {
       </header>
 
       {/* Main Centered Pricing Layout */}
-      <main className="relative z-10 w-full max-w-5xl mx-auto px-5 py-4 sm:py-6 flex-1 flex flex-col justify-center">
-        {/* Santa Sleigh + Title */}
-        <div className="flex flex-col items-center text-center mb-7 sm:mb-8">
-          <div className="relative mb-2 sm:mb-3 flex items-center justify-center">
-            <div
-              className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/12 blur-2xl scale-95"
-              aria-hidden="true"
-            />
+      <main className="relative z-10 w-full max-w-5xl mx-auto px-5 py-2 sm:py-4 flex-1 flex flex-col justify-center">
+        {/* Giant Santa Sleigh Backdrop with Layered 3D Hero Text */}
+        <div className="relative w-full min-h-[190px] sm:min-h-[235px] md:min-h-[270px] flex flex-col items-center justify-center text-center mb-5 sm:mb-7 overflow-visible">
+          {/* Warm cinematic backlight behind Santa */}
+          <div
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-[92%] max-w-[760px] h-[72%] rounded-full bg-gradient-to-r from-red-600/12 via-amber-400/20 to-emerald-600/12 blur-[70px]"
+            aria-hidden="true"
+          />
+
+          {/* Giant Santa Sleigh Layer (Centered Wrapper so float animation doesn't override translate) */}
+          <div
+            className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[540px] md:w-[680px] lg:w-[760px] z-0"
+            aria-hidden="true"
+          >
             <img
               src="/santa-sleigh.png"
               alt="Santa sleigh delivering Christmas offers"
               width={322}
               height={138}
-              className="tt-sleigh-float relative w-44 sm:w-52 md:w-56 h-auto object-contain select-none pointer-events-none drop-shadow-[0_10px_24px_rgba(245,158,11,0.28)]"
+              className="tt-sleigh-float w-full h-auto object-contain opacity-90 drop-shadow-[0_18px_38px_rgba(0,0,0,0.85)]"
             />
           </div>
 
-          <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/30 text-amber-300 text-[11px] sm:text-xs font-semibold tracking-wide mb-2.5">
-            <Snowflake className="w-3 h-3 text-amber-300" />
-            <span>Christmas Offer · ₹0 commission</span>
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Choose your plan
-          </h1>
-          <p className="text-white/55 text-xs sm:text-sm mt-1.5">
-            Limited-time festive rates locked for your cafe
-          </p>
+          {/* Subtle center contrast veil so 3D text pops cleanly over antlers/sleigh */}
+          <div
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-[310px] sm:w-[460px] md:w-[540px] h-[116px] sm:h-[138px] rounded-full bg-black/55 blur-2xl z-[1]"
+            aria-hidden="true"
+          />
+
+          {/* Foreground 3D Text Layer */}
+          <div className="relative z-10 flex flex-col items-center px-3">
+            <p className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#1a0909]/85 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] sm:text-xs font-semibold tracking-wide mb-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.75)]">
+              <Snowflake className="w-3 h-3 text-amber-300" />
+              <span>Christmas Offer · ₹0 commission</span>
+            </p>
+            <h1 className="tt-hero-3d font-display text-4xl sm:text-5xl md:text-[56px] font-extrabold text-white tracking-tight leading-none">
+              Choose your plan
+            </h1>
+            <p className="text-white/85 text-xs sm:text-sm font-medium mt-2.5 drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]">
+              Limited-time festive rates locked for your cafe
+            </p>
+          </div>
         </div>
 
         {/* 3 Balanced Festive Cards */}

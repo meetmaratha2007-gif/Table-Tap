@@ -6,6 +6,7 @@ import { MenuItem } from '../models/MenuItem.js'
 import { TableSession } from '../models/TableSession.js'
 import { Order } from '../models/Order.js'
 import { ServiceRequest } from '../models/ServiceRequest.js'
+import { Customer, pickAvatarColor } from '../models/Customer.js'
 import { getNextSequence } from '../models/Counter.js'
 import { getIO } from '../config/socket.js'
 import { syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
@@ -269,6 +270,50 @@ export const createBill = async (req, res, next) => {
       createdBy: req.user._id,
       createdByName: req.user.name || '',
     })
+
+    // Upsert customer profile into Guests directory when phone is entered on manual bill
+    let normalizedPhone = String(customerPhone || '').replace(/[\s\-()]/g, '')
+    if (normalizedPhone.startsWith('+91') && normalizedPhone.length === 13) {
+      normalizedPhone = normalizedPhone.slice(3)
+    } else if (normalizedPhone.startsWith('91') && normalizedPhone.length === 12) {
+      normalizedPhone = normalizedPhone.slice(2)
+    } else if (normalizedPhone.startsWith('0') && normalizedPhone.length === 11) {
+      normalizedPhone = normalizedPhone.slice(1)
+    }
+
+    if (/^[6-9][0-9]{9}$/.test(normalizedPhone)) {
+      try {
+        const cleanName = String(customerName || '').trim().slice(0, 80)
+        const existingCustomer = await Customer.findOne({
+          restaurantId,
+          phone: normalizedPhone,
+        })
+        if (!existingCustomer) {
+          await Customer.create({
+            restaurantId,
+            phone: normalizedPhone,
+            name: cleanName || 'Guest',
+            avatarColor: pickAvatarColor(normalizedPhone + cleanName),
+            visitCount: 1,
+            totalOrders: 1,
+            totalSpentPaise: totalPaise,
+            firstVisitAt: new Date(),
+            lastVisitAt: new Date(),
+            lastTableNumber: bill.tableNumber,
+          })
+        } else {
+          if (cleanName) existingCustomer.name = cleanName
+          existingCustomer.visitCount = (existingCustomer.visitCount || 0) + 1
+          existingCustomer.totalOrders = (existingCustomer.totalOrders || 0) + 1
+          existingCustomer.totalSpentPaise = (existingCustomer.totalSpentPaise || 0) + totalPaise
+          existingCustomer.lastVisitAt = new Date()
+          existingCustomer.lastTableNumber = bill.tableNumber
+          await existingCustomer.save()
+        }
+      } catch (custErr) {
+        console.warn('Manual bill guest upsert skipped:', custErr.message)
+      }
+    }
 
     // Sync paid manual bill to Google Sheets in background
     if (isPaid) {

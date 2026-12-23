@@ -302,6 +302,7 @@ export default function AdminBillingPage() {
       setDiscountInput('')
       setNotes('')
       setTableNumber('Walk-in')
+      api.clearCache(['/api/guests', '/api/bills', '/api/tables/status', '/api/reports'])
       await loadBills({ fresh: true })
       setTab('history')
     } catch (err) {

@@ -70,10 +70,17 @@ export default function PricingPage() {
           50% { transform: translateY(50vh) translateX(14px) rotate(180deg); }
           100% { transform: translateY(105vh) translateX(-10px) rotate(360deg); }
         }
+        @keyframes ttSleighFloat {
+          0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+          50% { transform: translateY(-6px) rotate(0.8deg); }
+        }
         .tt-snowflake {
           animation-name: ttSnowfall;
           animation-timing-function: linear;
           animation-iteration-count: infinite;
+        }
+        .tt-sleigh-float {
+          animation: ttSleighFloat 4.5s ease-in-out infinite;
         }
       `}</style>
 
@@ -131,9 +138,23 @@ export default function PricingPage() {
       </header>
 
       {/* Main Centered Pricing Layout */}
-      <main className="relative z-10 w-full max-w-4xl mx-auto px-5 py-10 sm:py-14 flex-1 flex flex-col justify-center">
-        {/* Title */}
-        <div className="text-center mb-10 sm:mb-12">
+      <main className="relative z-10 w-full max-w-4xl mx-auto px-5 py-6 sm:py-8 flex-1 flex flex-col justify-center">
+        {/* Santa Sleigh + Title */}
+        <div className="flex flex-col items-center text-center mb-8 sm:mb-10">
+          <div className="relative mb-3 sm:mb-4 flex items-center justify-center">
+            <div
+              className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/10 blur-2xl scale-90"
+              aria-hidden="true"
+            />
+            <img
+              src="/santa-sleigh.png"
+              alt="Santa sleigh delivering Christmas offers"
+              width={322}
+              height={138}
+              className="tt-sleigh-float relative w-52 sm:w-64 md:w-72 h-auto object-contain select-none pointer-events-none drop-shadow-[0_10px_24px_rgba(245,158,11,0.22)]"
+            />
+          </div>
+
           <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/30 text-amber-300 text-[11px] sm:text-xs font-semibold tracking-wide mb-3">
             <Snowflake className="w-3 h-3 text-amber-300" />
             <span>Christmas Offer · ₹0 commission</span>

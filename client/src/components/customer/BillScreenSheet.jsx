@@ -147,14 +147,19 @@ export default function BillScreenSheet({
   const amountToPay = activeShare ? activeShare.amount : grandTotal
 
   const upiId = restaurant?.upiId?.trim() || ''
-  const upiDeepLink =
-    upiId && amountToPay > 0
-      ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
+  const buildUpiUrl = (scheme, amt, note) =>
+    upiId && amt > 0
+      ? `${scheme}://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
           restaurant?.name || 'TableTap Cafe'
-        )}&am=${amountToPay.toFixed(2)}&cu=INR&tn=${encodeURIComponent(
-          `Table ${tableNumber || ''} Bill`
-        )}`
+        )}&am=${Number(amt).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`
       : ''
+
+  const upiDeepLink = buildUpiUrl('upi', amountToPay, `Table ${tableNumber || ''} Bill`)
+  const paytmDeepLink = buildUpiUrl(
+    'paytmmp',
+    amountToPay,
+    `Table ${tableNumber || ''}${activeShare ? ` ${activeShare.name}` : ''} Split`
+  )
 
   const shareSplitText = useMemo(() => {
     const lines = [
@@ -163,7 +168,9 @@ export default function BillScreenSheet({
       '',
       ...splitShares.map((s) => `• ${s.name}: ₹${formatINR(s.amount)}`),
     ]
-    if (upiId) lines.push('', `Pay via UPI: ${upiId}`)
+    if (upiId) {
+      lines.push('', `Pay via Paytm / GPay / PhonePe: ${upiId}`)
+    }
     return lines.join('\n')
   }, [restaurant?.name, tableNumber, grandTotal, tipAmount, splitShares, upiId])
 
@@ -464,12 +471,21 @@ export default function BillScreenSheet({
                     </>
                   )}
                 </button>
+                {paytmDeepLink && (
+                  <a
+                    href={paytmDeepLink}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#002970] text-white text-[11px] font-semibold hover:bg-[#001d52] flex items-center gap-1"
+                  >
+                    <span>Paytm</span>
+                    <ExternalLink className="w-3 h-3 text-[#00BAF2]" />
+                  </a>
+                )}
                 {upiDeepLink && (
                   <a
                     href={upiDeepLink}
                     className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 flex items-center gap-1"
                   >
-                    <span>Pay App</span>
+                    <span>UPI App</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
@@ -637,15 +653,28 @@ export default function BillScreenSheet({
                   )
                 })}
               </div>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(shareSplitText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Share Split on WhatsApp</span>
-              </a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {upiId && (
+                  <a
+                    href={paytmDeepLink}
+                    className="w-full h-10 rounded-xl bg-[#002970] hover:bg-[#001d52] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <Smartphone className="w-3.5 h-3.5 text-[#00BAF2]" />
+                    <span>
+                      Pay ₹{formatINR(amountToPay)} in Paytm
+                    </span>
+                  </a>
+                )}
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(shareSplitText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Share Split on WhatsApp</span>
+                </a>
+              </div>
             </div>
           )}
         </div>

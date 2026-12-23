@@ -585,6 +585,7 @@ export default function AdminMenuPage() {
           setItems((prev) =>
             prev.map((it) => (it._id === savedItem._id ? { ...it, image: updatedImage } : it))
           )
+          api.clearCache(['/api/menu-items'])
           toastSuccess('Photo uploaded successfully')
         } catch (uploadErr) {
           toastError(uploadErr.message || 'Dish saved, but photo upload failed.')

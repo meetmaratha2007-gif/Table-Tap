@@ -75,50 +75,37 @@ export const validateImageMagicBytes = (buffer) => {
 }
 
 /**
- * Process image with sharp and save main WebP and thumbnail WebP.
- * - Cover-crop 800x600 (quality 80)
- * - Thumbnail 400x300 (quality 80)
- * - EXIF rotation, metadata stripped
- * - limitInputPixels ~40 megapixels
+ * Process image with sharp and return permanent WebP data URIs (main + thumbnail).
+ * Storing compact WebP data URIs directly in MongoDB ensures dish photos:
+ *  - never break with 404s across Vercel/Render origins or missing VITE_API_URL
+ *  - never vanish when Render restarts its ephemeral filesystem
  */
 export const processAndSaveDishImage = async (buffer, restaurantId) => {
-  const restaurantDir = path.join(UPLOAD_DIR, restaurantId.toString())
-  if (!fs.existsSync(restaurantDir)) {
-    fs.mkdirSync(restaurantDir, { recursive: true })
-  }
-
-  const randomHex = crypto.randomBytes(16).toString('hex')
-  const mainFilename = `${randomHex}.webp`
-  const thumbFilename = `${randomHex}_t.webp`
-
-  const mainFilePath = path.join(restaurantDir, mainFilename)
-  const thumbFilePath = path.join(restaurantDir, thumbFilename)
-
   const limitInputPixels = 40000000 // 40 MP
 
-  // 800x600 cover-crop WebP
-  await sharp(buffer, { limitInputPixels })
+  // Compact 640x480 cover-crop WebP (~18-35 KB)
+  const mainBuffer = await sharp(buffer, { limitInputPixels })
     .rotate() // rotate according to EXIF
-    .resize(800, 600, {
+    .resize(640, 480, {
       fit: 'cover',
       position: 'centre',
     })
-    .webp({ quality: 80 })
-    .toFile(mainFilePath)
+    .webp({ quality: 72 })
+    .toBuffer()
 
-  // 400x300 cover-crop WebP thumbnail
-  await sharp(buffer, { limitInputPixels })
+  // Compact 360x270 cover-crop WebP thumbnail (~8-15 KB)
+  const thumbBuffer = await sharp(buffer, { limitInputPixels })
     .rotate()
-    .resize(400, 300, {
+    .resize(360, 270, {
       fit: 'cover',
       position: 'centre',
     })
-    .webp({ quality: 80 })
-    .toFile(thumbFilePath)
+    .webp({ quality: 70 })
+    .toBuffer()
 
   return {
-    url: `/uploads/${restaurantId}/${mainFilename}`,
-    thumbUrl: `/uploads/${restaurantId}/${thumbFilename}`,
+    url: `data:image/webp;base64,${mainBuffer.toString('base64')}`,
+    thumbUrl: `data:image/webp;base64,${thumbBuffer.toString('base64')}`,
   }
 }
 

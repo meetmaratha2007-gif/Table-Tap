@@ -404,42 +404,71 @@ export default function AdminBillingPage() {
         </Button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Paid Revenue" value={`₹${money(stats.paidTotal)}`} />
-        <StatCard label="Cash Collected" value={`₹${money(stats.cashTotal)}`} />
-        <StatCard label="UPI / Card / Bank" value={`₹${money(stats.onlineTotal)}`} />
-        <StatCard
-          label={`Unpaid (${stats.unpaidCount})`}
-          value={`₹${money(stats.unpaidTotal)}`}
-        />
+      {/* Flat 4-Metric Midnight Ice KPI Strip (1px hairline dividers, no bubbly cards) */}
+      <div className="bg-white border border-[#C5DCF0] rounded-[8px] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#C5DCF0] overflow-hidden">
+        <div className="px-4 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5483B3]">
+            Paid Revenue
+          </p>
+          <p className="text-xl font-semibold text-[#021024] tabular-nums mt-0.5">
+            ₹{money(stats.paidTotal)}
+          </p>
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5483B3]">
+            Cash Collected
+          </p>
+          <p className="text-xl font-semibold text-[#021024] tabular-nums mt-0.5">
+            ₹{money(stats.cashTotal)}
+          </p>
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5483B3]">
+            Online (UPI)
+          </p>
+          <p className="text-xl font-semibold text-[#021024] tabular-nums mt-0.5">
+            ₹{money(stats.onlineTotal)}
+          </p>
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5483B3]">
+            Unpaid ({stats.unpaidCount})
+          </p>
+          <p
+            className={`text-xl font-semibold tabular-nums mt-0.5 ${
+              stats.unpaidCount > 0 ? 'text-[#B91C1C]' : 'text-[#021024]'
+            }`}
+          >
+            ₹{money(stats.unpaidTotal)}
+          </p>
+        </div>
       </div>
 
-      {/* Tab Switcher */}
-      <div className="flex gap-2 border-b border-slate-200 pb-2">
+      {/* Flat Underline Tab Switcher (Midnight Ice style) */}
+      <div className="flex gap-5 border-b border-[#C5DCF0]">
         <button
           type="button"
           onClick={() => setTab('create')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+          className={`pb-2.5 text-[13px] font-semibold transition cursor-pointer border-b-2 -mb-px ${
             tab === 'create'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'border-[#021024] text-[#021024]'
+              : 'border-transparent text-[#5483B3] hover:text-[#021024]'
           }`}
         >
-          + Create Bill (Select Items)
+          Counter POS
         </button>
         <button
           type="button"
           onClick={() => setTab('history')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+          className={`pb-2.5 text-[13px] font-semibold transition cursor-pointer border-b-2 -mb-px flex items-center gap-1.5 ${
             tab === 'history'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'border-[#021024] text-[#021024]'
+              : 'border-transparent text-[#5483B3] hover:text-[#021024]'
           }`}
         >
           <span>Bills &amp; Unpaid Tables</span>
           {stats.unpaidCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">
+            <span className="px-1.5 py-0.5 rounded-[4px] bg-[#FEF2F2] text-[#B91C1C] text-[10px] font-bold tabular-nums">
               {stats.unpaidCount}
             </span>
           )}

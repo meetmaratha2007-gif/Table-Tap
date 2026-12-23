@@ -731,3 +731,263 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   TABLETAP MIDNIGHT ICE DESIGN SYSTEM (Admin Panel Only)
+   Palette: #021024 (midnight navy), #052659 (royal navy), #5483B3 (steel),
+            #7DA0CA (mist), #C1E8FF (pale ice), #C5DCF0 (hairline border),
+            #E6F2FC (subtle surface), #F2F7FC (canvas ground)
+   Fonts:   Archivo (headings) · Open Sans (UI) · Spline Sans Mono (numbers)
+══════════════════════════════════════════════════════════════════════ */
+.admin-midnight-ice {
+  --mi-bg: #F2F7FC;
+  --mi-surface: #FFFFFF;
+  --mi-subtle: #E6F2FC;
+  --mi-active: #C1E8FF;
+  --mi-border: #C5DCF0;
+  --mi-ink: #021024;
+  --mi-ink-2: #335682;
+  --mi-muted: #5483B3;
+  --mi-primary: #021024;
+  --mi-accent: #052659;
+
+  background-color: var(--mi-bg) !important;
+  background-image: none !important;
+  color: var(--mi-ink) !important;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.admin-midnight-ice h1,
+.admin-midnight-ice h2,
+.admin-midnight-ice h3,
+.admin-midnight-ice h4 {
+  font-family: 'Archivo', 'Open Sans', sans-serif !important;
+  letter-spacing: -0.02em;
+  color: var(--mi-ink);
+}
+
+.admin-midnight-ice .tabular-nums,
+.admin-midnight-ice code,
+.admin-midnight-ice .font-mono {
+  font-family: 'Spline Sans Mono', 'JetBrains Mono', monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat crisp sidebar (no glassmorphism / no gradient blobs) */
+.admin-midnight-ice .mi-sidebar {
+  background: var(--mi-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right: 1px solid var(--mi-border) !important;
+  box-shadow: none !important;
+}
+
+/* Flat crisp top header */
+.admin-midnight-ice header {
+  background: var(--mi-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid var(--mi-border) !important;
+  box-shadow: none !important;
+}
+
+/* Flatten cards & sharpen POS corners (8px cards, 6px controls, 1px steel-blue hairline) */
+.admin-midnight-ice main .bg-white {
+  background-color: var(--mi-surface) !important;
+  box-shadow: none !important;
+}
+
+.admin-midnight-ice main .rounded-2xl,
+.admin-midnight-ice main .rounded-3xl {
+  border-radius: 8px !important;
+}
+
+.admin-midnight-ice main .rounded-xl {
+  border-radius: 6px !important;
+}
+
+.admin-midnight-ice main .border-slate-100,
+.admin-midnight-ice main .border-slate-200,
+.admin-midnight-ice main .border-slate-200\/80,
+.admin-midnight-ice main .border-slate-200\/90,
+.admin-midnight-ice main .border-slate-300 {
+  border-color: var(--mi-border) !important;
+}
+
+.admin-midnight-ice main .shadow-card,
+.admin-midnight-ice main .shadow-sm,
+.admin-midnight-ice main .shadow-xs,
+.admin-midnight-ice main .shadow-2xs,
+.admin-midnight-ice main .shadow-md {
+  box-shadow: none !important;
+}
+
+/* Replace warm slate text with crisp Midnight Ice navy ink hierarchy */
+.admin-midnight-ice main .text-slate-900,
+.admin-midnight-ice main .text-slate-800 {
+  color: var(--mi-ink) !important;
+}
+
+.admin-midnight-ice main .text-slate-700,
+.admin-midnight-ice main .text-slate-600 {
+  color: var(--mi-ink-2) !important;
+}
+
+.admin-midnight-ice main .text-slate-500,
+.admin-midnight-ice main .text-slate-400 {
+  color: var(--mi-muted) !important;
+}
+
+/* Soft ice inset surfaces */
+.admin-midnight-ice main .bg-slate-50,
+.admin-midnight-ice main .bg-slate-50\/50,
+.admin-midnight-ice main .bg-slate-100 {
+  background-color: var(--mi-subtle) !important;
+}
+
+/* Primary CTA buttons: Midnight Navy (#021024) instead of orange */
+.admin-midnight-ice main .bg-orange-500,
+.admin-midnight-ice main .bg-orange-600 {
+  background-color: #021024 !important;
+  color: #FFFFFF !important;
+  border-color: #021024 !important;
+}
+.admin-midnight-ice main .bg-orange-500:hover,
+.admin-midnight-ice main .bg-orange-600:hover,
+.admin-midnight-ice main .hover\:bg-orange-600:hover,
+.admin-midnight-ice main .hover\:bg-orange-700:hover {
+  background-color: #052659 !important;
+  border-color: #052659 !important;
+}
+
+/* Active borders & highlights use Royal Navy / Pale Ice */
+.admin-midnight-ice main .text-orange-600,
+.admin-midnight-ice main .text-orange-500,
+.admin-midnight-ice main .text-orange-700 {
+  color: #052659 !important;
+}
+.admin-midnight-ice main .border-orange-500,
+.admin-midnight-ice main .border-orange-400,
+.admin-midnight-ice main .border-orange-300 {
+  border-color: #052659 !important;
+}
+.admin-midnight-ice main .bg-orange-50,
+.admin-midnight-ice main .bg-orange-50\/70,
+.admin-midnight-ice main .bg-orange-100 {
+  background-color: #E6F2FC !important;
+}
+
+/* Active pills / dark buttons -> Midnight Navy */
+.admin-midnight-ice main .bg-slate-900,
+.admin-midnight-ice main .bg-slate-800 {
+  background-color: #021024 !important;
+  color: #FFFFFF !important;
+}
+.admin-midnight-ice main .bg-slate-900:hover,
+.admin-midnight-ice main .bg-slate-800:hover {
+  background-color: #052659 !important;
+}
+
+/* Cash / Online action buttons tuned to Midnight Ice hierarchy */
+.admin-midnight-ice main .bg-emerald-600 {
+  background-color: #021024 !important;
+}
+.admin-midnight-ice main .bg-emerald-600:hover {
+  background-color: #052659 !important;
+}
+.admin-midnight-ice main .bg-sky-600 {
+  background-color: #052659 !important;
+}
+.admin-midnight-ice main .bg-sky-600:hover {
+  background-color: #0b346e !important;
+}
+
+/* Crisp form inputs */
+.admin-midnight-ice main input:not([type="checkbox"]):not([type="radio"]),
+.admin-midnight-ice main select,
+.admin-midnight-ice main textarea {
+  border-radius: 6px !important;
+  border-color: var(--mi-border) !important;
+  background-color: #FFFFFF !important;
+  color: var(--mi-ink) !important;
+  font-size: 13px !important;
+}
+.admin-midnight-ice main input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-midnight-ice main select:focus,
+.admin-midnight-ice main textarea:focus {
+  border-color: #052659 !important;
+  outline: 2px solid #C1E8FF !important;
+  outline-offset: 0px !important;
+}
+
+/* Remove floating ambient glows in admin */
+.admin-midnight-ice .admin-ambient-glow {
+  display: none !important;
+}
+
+/* Crisp focus rings inside admin */
+.admin-midnight-ice :focus-visible {
+  outline: 2px solid #052659 !important;
+  outline-offset: 1px !important;
+}
+
+/* Active sidebar item (flat Pale Ice highlight) */
+.admin-midnight-ice .mi-nav-item {
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #335682;
+  transition: background-color 100ms ease-out, color 100ms ease-out;
+}
+.admin-midnight-ice .mi-nav-item:hover {
+  background-color: #E6F2FC;
+  color: #021024;
+}
+.admin-midnight-ice .mi-nav-item-active {
+  background-color: #C1E8FF !important;
+  color: #021024 !important;
+  font-weight: 600 !important;
+}
+
+/* ── Dark Mode Midnight Ice ── */
+.admin-midnight-ice.admin-dark {
+  --mi-bg: #021024;
+  --mi-surface: #052659;
+  --mi-subtle: #0B346E;
+  --mi-active: #124285;
+  --mi-border: #1E4D8C;
+  --mi-ink: #F0F7FF;
+  --mi-ink-2: #7DA0CA;
+  --mi-muted: #5483B3;
+  --mi-primary: #C1E8FF;
+  --mi-accent: #C1E8FF;
+}
+.admin-midnight-ice.admin-dark .mi-nav-item {
+  color: #7DA0CA;
+}
+.admin-midnight-ice.admin-dark .mi-nav-item:hover {
+  background-color: #0B346E;
+  color: #F0F7FF;
+}
+.admin-midnight-ice.admin-dark .mi-nav-item-active {
+  background-color: #124285 !important;
+  color: #C1E8FF !important;
+}
+.admin-midnight-ice.admin-dark main .bg-orange-500,
+.admin-midnight-ice.admin-dark main .bg-orange-600,
+.admin-midnight-ice.admin-dark main .bg-slate-900 {
+  background-color: #C1E8FF !important;
+  color: #021024 !important;
+  border-color: #C1E8FF !important;
+}
+.admin-midnight-ice.admin-dark main input:not([type="checkbox"]):not([type="radio"]),
+.admin-midnight-ice.admin-dark main select,
+.admin-midnight-ice.admin-dark main textarea {
+  background-color: #0B346E !important;
+  border-color: #1E4D8C !important;
+  color: #F0F7FF !important;
+}
+.admin-midnight-ice.admin-dark main .text-orange-600,
+.admin-midnight-ice.admin-dark main .text-orange-500 {
+  color: #C1E8FF !important;
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Building2,
   Receipt,
@@ -23,7 +24,9 @@ import {
   MapPin,
   LocateFixed,
   Mail,
+  Users,
 } from 'lucide-react'
+import AdminStaffPage from './AdminStaffPage'
 import api from '../../services/api'
 import { useToast } from '../../components/ui/Toast'
 import { resolveImageUrl } from '../../utils/imageUrl'
@@ -41,11 +44,13 @@ const SECTION_TABS = [
   { id: 'branding', label: 'Profile & Brand', icon: Building2 },
   { id: 'payments', label: 'Billing & Payments', icon: Wallet },
   { id: 'offers', label: 'Offers & WiFi', icon: Tag },
+  { id: 'staff', label: 'Staff & Roles', icon: Users },
   { id: 'contact', label: 'Contact & Plan', icon: Star },
 ]
 
 export default function AdminSettingsPage() {
   const { success: toastSuccess, error: toastError } = useToast()
+  const [searchParams] = useSearchParams()
 
   const cachedRest = api.getCached('/api/restaurant/me')?.data?.restaurant
   const cachedForm = cachedRest
@@ -77,7 +82,10 @@ export default function AdminSettingsPage() {
       }
     : null
 
-  const [activeTab, setActiveTab] = useState('branding')
+  const [activeTab, setActiveTab] = useState(() => {
+    const t = searchParams.get('tab')
+    return SECTION_TABS.some((s) => s.id === t) ? t : 'branding'
+  })
   const [loading, setLoading] = useState(!cachedRest)
   const [saving, setSaving] = useState(false)
   const [uploadingLogo, setUploadingLogo] = useState(false)
@@ -1532,6 +1540,13 @@ export default function AdminSettingsPage() {
             </div>
           )}
         </form>
+      )}
+
+      {/* ── Tab: Staff & Roles (rendered outside Settings form so Add/Edit/Remove never trigger settings submit) ── */}
+      {!loading && activeTab === 'staff' && (
+        <div className="space-y-4">
+          <AdminStaffPage />
+        </div>
       )}
 
       {/* Floating Save & Reset Bar (always visible right above mobile bottom nav when dirty!) */}

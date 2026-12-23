@@ -423,16 +423,10 @@ export default function AdminLayout() {
       ...(isOwner
         ? [
             {
-              path: '/admin/staff',
-              label: 'Staff',
-              icon: Users,
-              desc: 'Staff accounts & roles',
-            },
-            {
               path: '/admin/settings',
               label: 'Settings',
               icon: Settings,
-              desc: 'Restaurant profile & taxes',
+              desc: 'Profile, staff & taxes',
             },
           ]
         : []),
@@ -1027,18 +1021,6 @@ export default function AdminLayout() {
                 </Link>
                 {isOwner && (
                   <>
-                    <Link
-                      to="/admin/staff"
-                      onClick={() => setShowMobileMore(false)}
-                      className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
-                        location.pathname === '/admin/staff'
-                          ? 'border-orange-400 bg-orange-500/10'
-                          : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
-                      }`}
-                    >
-                      <Users className="w-4 h-4 text-orange-600 shrink-0" />
-                      <span className="text-xs font-semibold text-slate-800 truncate">Staff Accounts</span>
-                    </Link>
                     <Link
                       to="/admin/settings"
                       onClick={() => setShowMobileMore(false)}

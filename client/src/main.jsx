@@ -198,11 +198,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                   />
                   <Route
                     path="staff"
-                    element={
-                      <ProtectedRoute allowedRoles={['owner']}>
-                        <AdminStaffPage />
-                      </ProtectedRoute>
-                    }
+                    element={<Navigate to="/admin/settings?tab=staff" replace />}
                   />
                   <Route
                     path="account"

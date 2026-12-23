@@ -196,3 +196,37 @@ export const updateStaff = async (req, res, next) => {
     next(error)
   }
 }
+
+/**
+ * @route   DELETE /api/staff/:id
+ * @desc    Permanently remove a staff member from this restaurant
+ * @access  Owner only
+ */
+export const deleteStaff = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    const restaurantId = req.user.restaurantId
+
+    const deleted = await User.findOneAndDelete({
+      _id: id,
+      restaurantId,
+      role: { $in: ALLOWED_STAFF_ROLES },
+    })
+
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        message: 'Staff member not found',
+      })
+    }
+
+    disconnectUserSockets(deleted._id)
+
+    return res.status(200).json({
+      success: true,
+      message: 'Staff member removed successfully',
+    })
+  } catch (error) {
+    next(error)
+  }
+}

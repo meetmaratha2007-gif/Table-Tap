@@ -11,6 +11,8 @@ import {
   Sparkles,
   ShieldCheck,
   AlertCircle,
+  Pencil,
+  Trash2,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
@@ -57,6 +59,13 @@ export default function AdminStaffPage() {
   const [resetSubmitting, setResetSubmitting] = useState(false)
   const [resetError, setResetError] = useState(null)
 
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState(null)
+  const [editForm, setEditForm] = useState({ name: '', phone: '', role: 'staff' })
+  const [editSubmitting, setEditSubmitting] = useState(false)
+  const [editError, setEditError] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+
   const fetchStaff = useCallback(async ({ silent = false } = {}) => {
     const hasCached = Boolean(api.getCached('/api/staff'))
     try {
@@ -86,6 +95,58 @@ export default function AdminStaffPage() {
       pwd += chars.charAt(Math.floor(Math.random() * chars.length))
     }
     return pwd
+  }
+
+  const openEdit = (member) => {
+    setEditTarget(member)
+    setEditForm({
+      name: member.name || '',
+      phone: member.phone || '',
+      role: member.role || 'staff',
+    })
+    setEditError(null)
+    setEditModalOpen(true)
+  }
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault()
+    if (!editTarget) return
+    setEditSubmitting(true)
+    setEditError(null)
+    try {
+      const id = editTarget.id || editTarget._id
+      await api.patch(`/api/staff/${id}`, {
+        name: editForm.name.trim(),
+        phone: editForm.phone.trim(),
+        role: editForm.role,
+      })
+      api.clearCache(['/api/staff'])
+      toastSuccess('Staff member updated')
+      setEditModalOpen(false)
+      setEditTarget(null)
+      await fetchStaff({ silent: true })
+    } catch (err) {
+      setEditError(err.response?.data?.message || err.message || 'Failed to update staff member')
+    } finally {
+      setEditSubmitting(false)
+    }
+  }
+
+  const handleRemoveStaff = async (member) => {
+    const id = member.id || member._id
+    const ok = window.confirm(`Remove "${member.name}" permanently from your staff list?`)
+    if (!ok) return
+    setDeletingId(id)
+    try {
+      await api.delete(`/api/staff/${id}`)
+      api.clearCache(['/api/staff'])
+      toastSuccess(`${member.name} removed`)
+      await fetchStaff({ silent: true })
+    } catch (err) {
+      toastError(err.response?.data?.message || err.message || 'Failed to remove staff member')
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   const handleGenerateAddPassword = () => {
@@ -283,11 +344,11 @@ export default function AdminStaffPage() {
                   </div>
                 </div>
 
-                {/* Right: Status Switch & Password Reset */}
-                <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                {/* Right: Status Switch, Edit, Password Reset & Remove */}
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                   {!isOwner ? (
                     <>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 mr-1">
                         <span className="text-xs text-slate-500 font-medium">
                           {member.isActive ? 'Active' : 'Inactive'}
                         </span>
@@ -301,10 +362,29 @@ export default function AdminStaffPage() {
                       <Button
                         variant="secondary"
                         size="sm"
+                        icon={Pencil}
+                        onClick={() => openEdit(member)}
+                      >
+                        Edit
+                      </Button>
+
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         icon={KeyRound}
                         onClick={() => openReset(member)}
                       >
-                        Reset Password
+                        Password
+                      </Button>
+
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        icon={Trash2}
+                        loading={deletingId === (member.id || member._id)}
+                        onClick={() => handleRemoveStaff(member)}
+                      >
+                        Remove
                       </Button>
                     </>
                   ) : (
@@ -493,6 +573,64 @@ export default function AdminStaffPage() {
             </Button>
             <Button variant="danger" size="md" type="submit" loading={resetSubmitting}>
               Reset & Invalidate Sessions
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* ── Edit Staff Modal ── */}
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Staff Member"
+        description={editTarget ? `Update details for ${editTarget.email}` : ''}
+        size="md"
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-4">
+          {editError && (
+            <div className="p-3 bg-rose-50 text-rose-700 text-xs rounded-xl border border-rose-200">
+              {editError}
+            </div>
+          )}
+
+          <Input
+            label="Full Name"
+            required
+            value={editForm.name}
+            onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+            placeholder="e.g. Ramesh Kumar"
+          />
+
+          <Input
+            label="Phone"
+            type="tel"
+            value={editForm.phone}
+            onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+            placeholder="10-digit mobile"
+          />
+
+          <Select
+            label="Role"
+            value={editForm.role}
+            onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+            options={[
+              { value: 'staff', label: 'Waiter / Floor Staff' },
+              { value: 'reception', label: 'Reception / Billing Counter' },
+              { value: 'manager', label: 'Manager' },
+            ]}
+          />
+
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => setEditModalOpen(false)}
+              disabled={editSubmitting}
+            >
+              Cancel
+            </Button>
+            <Button variant="primary" size="md" type="submit" loading={editSubmitting}>
+              Save Changes
             </Button>
           </div>
         </form>

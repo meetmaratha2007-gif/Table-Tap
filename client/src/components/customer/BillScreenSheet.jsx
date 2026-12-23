@@ -5,9 +5,7 @@ import {
   Smartphone,
   Banknote,
   Check,
-  Copy,
   Mail,
-  ExternalLink,
   Tag,
   HeartHandshake,
   X,
@@ -89,7 +87,6 @@ export default function BillScreenSheet({
   const [paying, setPaying] = useState(false)
   const [paySuccess, setPaySuccess] = useState(null)
   const [payError, setPayError] = useState(null)
-  const [copiedUpi, setCopiedUpi] = useState(false)
 
   const [receiptSending, setReceiptSending] = useState(false)
   const [receiptMsg, setReceiptMsg] = useState(null)
@@ -113,37 +110,6 @@ export default function BillScreenSheet({
     () => Number((baseBillTotal + tipAmount).toFixed(2)),
     [baseBillTotal, tipAmount]
   )
-
-  const upiId = restaurant?.upiId?.trim() || ''
-  const buildUpiUrl = (scheme, amt, note) =>
-    upiId && amt > 0
-      ? `${scheme}://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
-          restaurant?.name || 'TableTap Cafe'
-        )}&am=${Number(amt).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`
-      : ''
-
-  const upiDeepLink = buildUpiUrl('upi', amountToPay, `Table ${tableNumber || ''} Bill`)
-  const paytmDeepLink = buildUpiUrl('paytmmp', amountToPay, `Table ${tableNumber || ''} Bill`)
-
-  const handleCopyUpi = async () => {
-    if (!upiId) return
-    try {
-      await navigator.clipboard.writeText(upiId)
-    } catch {
-      const ta = document.createElement('textarea')
-      ta.value = upiId
-      ta.style.position = 'fixed'
-      ta.style.opacity = '0'
-      document.body.appendChild(ta)
-      ta.select()
-      try {
-        document.execCommand('copy')
-      } catch {}
-      document.body.removeChild(ta)
-    }
-    setCopiedUpi(true)
-    setTimeout(() => setCopiedUpi(false), 1800)
-  }
 
   const handleApplyCoupon = async (codeOverride) => {
     const code = (codeOverride || couponInput).trim().toUpperCase()
@@ -396,54 +362,6 @@ export default function BillScreenSheet({
               )
             })}
           </div>
-
-          {selectedMethod === 'upi' && upiId && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                  Cafe UPI ID
-                </p>
-                <p className="text-xs font-bold text-slate-800 truncate">{upiId}</p>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleCopyUpi}
-                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
-                >
-                  {copiedUpi ? (
-                    <>
-                      <Check className="w-3 h-3 text-emerald-600" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3 h-3" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-                {paytmDeepLink && (
-                  <a
-                    href={paytmDeepLink}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#002970] text-white text-[11px] font-semibold hover:bg-[#001d52] flex items-center gap-1"
-                  >
-                    <span>Paytm</span>
-                    <ExternalLink className="w-3 h-3 text-[#00BAF2]" />
-                  </a>
-                )}
-                {upiDeepLink && (
-                  <a
-                    href={upiDeepLink}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 flex items-center gap-1"
-                  >
-                    <span>UPI App</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
         </div>
 
         <hr className="border-slate-100" />

@@ -13,9 +13,10 @@ const PLANS = [
     mobileOrder: 'order-2 lg:order-1',
     features: [
       'Up to 8 tables',
-      'QR menu and ordering',
-      'Live kitchen alerts',
-      'Google Sheets billing',
+      'QR menu & table ordering',
+      'Live Orders Counter & chime',
+      'Waiter Station & Service Bell',
+      'GST, UPI, card & cash billing',
     ],
   },
   {
@@ -26,11 +27,11 @@ const PLANS = [
     recommended: true,
     mobileOrder: 'order-1 lg:order-2',
     features: [
-      'Up to 25 tables',
+      'Up to 25 tables & 5 staff',
       'Everything in Starter',
-      'WhatsApp CRM',
-      'We set up your menu',
-      'Priority support',
+      'Google Sheets auto-sync',
+      'WhatsApp CRM & birthday offers',
+      'Custom banners, coupons & tips',
     ],
   },
   {
@@ -41,11 +42,11 @@ const PLANS = [
     recommended: false,
     mobileOrder: 'order-3 lg:order-3',
     features: [
-      'Unlimited tables',
+      'Unlimited tables & staff',
       'Everything in Growth',
-      'Printed QR stands',
-      'Multiple outlets',
-      'Dedicated support',
+      'Menu & A4 QR card setup',
+      'Full brand colors & dark mode',
+      '7-day analytics & priority support',
     ],
   },
 ]

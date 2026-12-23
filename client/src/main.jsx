@@ -190,11 +190,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                   />
                   <Route
                     path="setup/qr-print"
-                    element={
-                      <ProtectedRoute allowedRoles={['owner', 'manager']}>
-                        <AdminQrPrintPage />
-                      </ProtectedRoute>
-                    }
+                    element={<Navigate to="/admin/setup/tables?view=qr" replace />}
                   />
                   <Route
                     path="staff"

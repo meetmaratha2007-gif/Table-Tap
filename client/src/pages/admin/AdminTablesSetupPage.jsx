@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import AdminQrPrintPage from './AdminQrPrintPage'
 import {
   Printer,
   RefreshCw,
@@ -24,7 +25,17 @@ import Modal from '../../components/ui/Modal'
 export default function AdminTablesSetupPage() {
   const { user } = useAuth()
   const { success: toastSuccess, error: toastError } = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
   const isOwnerOrManager = ['owner', 'manager'].includes(user?.role)
+
+  const [activeView, setActiveView] = useState(() =>
+    searchParams.get('view') === 'qr' ? 'qr' : 'tables'
+  )
+
+  const switchView = (next) => {
+    setActiveView(next)
+    setSearchParams(next === 'qr' ? { view: 'qr' } : {}, { replace: true })
+  }
 
   const [tables, setTables] = useState(
     () => api.getCached('/api/tables')?.data?.data || []
@@ -311,7 +322,16 @@ export default function AdminTablesSetupPage() {
         {isOwnerOrManager && (
           <div className="flex items-center gap-2 shrink-0" ref={headerMenuRef}>
             <Button
-              variant="primary"
+              variant={activeView === 'qr' ? 'primary' : 'secondary'}
+              size="sm"
+              icon={Printer}
+              onClick={() => switchView(activeView === 'qr' ? 'tables' : 'qr')}
+            >
+              {activeView === 'qr' ? 'Back to Tables' : 'Print QR'}
+            </Button>
+
+            <Button
+              variant={activeView === 'tables' ? 'primary' : 'secondary'}
               size="sm"
               icon={Plus}
               onClick={() => {
@@ -335,14 +355,17 @@ export default function AdminTablesSetupPage() {
 
               {headerMenuOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-modal py-1.5 z-40">
-                  <Link
-                    to="/admin/setup/qr-print"
-                    onClick={() => setHeaderMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeaderMenuOpen(false)
+                      switchView('qr')
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer text-left"
                   >
                     <Printer className="w-3.5 h-3.5 text-slate-400" />
                     <span>Print QR Cards</span>
-                  </Link>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -375,7 +398,9 @@ export default function AdminTablesSetupPage() {
       </div>
 
       {/* Main Table Card */}
-      {loading ? (
+      {activeView === 'qr' ? (
+        <AdminQrPrintPage />
+      ) : loading ? (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-16 flex items-center justify-center shadow-card">
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin" />

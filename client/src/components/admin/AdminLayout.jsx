@@ -408,15 +408,9 @@ export default function AdminLayout() {
             },
             {
               path: '/admin/setup/tables',
-              label: 'Tables Setup',
+              label: 'Tables & QR',
               icon: QrCode,
-              desc: 'Manage tables & QR',
-            },
-            {
-              path: '/admin/setup/qr-print',
-              label: 'Print QR',
-              icon: Printer,
-              desc: 'QR cards & PDF print',
+              desc: 'Add tables & print QR',
             },
           ]
         : []),
@@ -1005,19 +999,7 @@ export default function AdminLayout() {
                   }`}
                 >
                   <QrCode className="w-4 h-4 text-orange-600 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-800 truncate">Tables Setup</span>
-                </Link>
-                <Link
-                  to="/admin/setup/qr-print"
-                  onClick={() => setShowMobileMore(false)}
-                  className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
-                    location.pathname === '/admin/setup/qr-print'
-                      ? 'border-orange-400 bg-orange-500/10'
-                      : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
-                  }`}
-                >
-                  <Printer className="w-4 h-4 text-orange-600 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-800 truncate">Print QR Cards</span>
+                  <span className="text-xs font-semibold text-slate-800 truncate">Tables & QR</span>
                 </Link>
                 {isOwner && (
                   <>

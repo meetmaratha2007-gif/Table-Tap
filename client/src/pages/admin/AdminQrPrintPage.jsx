@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Printer, AlertTriangle, Lock } from 'lucide-react'
 import api from '../../services/api'
 
-export default function AdminQrPrintPage() {
+export default function AdminQrPrintPage({ onBack = null }) {
   const cachedQr = api.getCached('/api/tables/qr/all')?.data
   const cachedTables = cachedQr?.data || []
 
@@ -144,23 +144,31 @@ export default function AdminQrPrintPage() {
       `}</style>
 
       {/* ── Top Bar Controls (Hidden in Print) ── */}
-      <div className="no-print mb-6">
-        <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-500">
-          <Link to="/admin/setup/tables" className="hover:text-orange-600">
-            ← Back to Tables Setup
-          </Link>
+      <div className="no-print mb-5">
+        <div className="flex items-center gap-2 mb-3 text-xs font-semibold">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#E6F2FC] text-[#052659] transition-colors cursor-pointer"
+            >
+              ← Back to Tables Setup
+            </button>
+          ) : (
+            <Link
+              to="/admin/setup/tables"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#E6F2FC] text-[#052659] transition-colors"
+            >
+              ← Back to Tables Setup
+            </Link>
+          )}
         </div>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <Printer className="w-6 h-6 text-orange-600" />
-              <span>Print Table QR Cards</span>
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5 font-medium">
-              A4 print-ready sheets with high-resolution vector QR codes for your dining tables
-            </p>
-          </div>
+          <h1 className="text-lg md:text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+            <Printer className="w-5 h-5 text-[#052659]" />
+            <span>Print Table QR Cards</span>
+          </h1>
 
           <div className="flex items-center gap-3 flex-wrap">
             {/* Size Selector */}
@@ -230,17 +238,7 @@ export default function AdminQrPrintPage() {
             </div>
           </div>
         </div>
-      ) : (
-        baseUrl && (
-          <div className="no-print mb-4 text-xs text-slate-500 font-medium flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Safe QR base URL in use:</span>
-            </span>
-            <code className="bg-slate-200/60 px-1.5 py-0.5 rounded font-mono text-[11px] text-slate-700">{baseUrl}</code>
-          </div>
-        )
-      )}
+      ) : null}
 
       {/* ── Filter / Table Selection Toolbar (Hidden in Print) ── */}
       <div className="no-print mb-4 p-3 bg-white border border-slate-200 rounded-xl flex items-center justify-between gap-2 flex-wrap text-xs">

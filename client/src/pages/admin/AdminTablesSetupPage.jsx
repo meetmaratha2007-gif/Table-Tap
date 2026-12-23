@@ -399,7 +399,7 @@ export default function AdminTablesSetupPage() {
 
       {/* Main Table Card */}
       {activeView === 'qr' ? (
-        <AdminQrPrintPage />
+        <AdminQrPrintPage onBack={() => switchView('tables')} />
       ) : loading ? (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-16 flex items-center justify-center shadow-card">
           <div className="flex flex-col items-center gap-3">

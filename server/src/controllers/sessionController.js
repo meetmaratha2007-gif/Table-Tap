@@ -7,6 +7,8 @@ import { getNextSequence } from '../models/Counter.js'
 import { getIO } from '../config/socket.js'
 import { recalculateSessionTotals } from '../utils/orderCalculations.js'
 import { syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
+import { Restaurant } from '../models/Restaurant.js'
+import { buildReceiptHtml, sendEmail, getEmailServiceStatus } from '../utils/emailService.js'
 
 /**
  * @route   GET /api/sessions/:id
@@ -311,6 +313,41 @@ export const paySession = async (req, res, next) => {
 
     // 7. Non-blocking Google Sheets payment auto-sync
     void syncPaymentToGoogleSheet(restaurantId, updatedSession)
+
+    // 8. Auto-send digital receipt email ONLY after payment is confirmed (non-blocking)
+    if (updatedSession.customerEmail && getEmailServiceStatus().ready) {
+      void (async () => {
+        try {
+          const rest = await Restaurant.findById(restaurantId)
+            .select('name address city phone')
+            .lean()
+          const html = buildReceiptHtml({
+            restaurantName: rest?.name || 'Cafe',
+            restaurantAddress: [rest?.address, rest?.city].filter(Boolean).join(', '),
+            restaurantPhone: rest?.phone || '',
+            tableNumber: updatedSession.tableNumber,
+            customerName: updatedSession.customerName || '',
+            orders,
+            subtotal: updatedSession.subtotal || 0,
+            tax: updatedSession.tax || 0,
+            serviceCharge: updatedSession.serviceCharge || 0,
+            discountAmount: updatedSession.discountAmount || 0,
+            couponCode: updatedSession.couponCode || '',
+            tipAmount: updatedSession.tipAmount || 0,
+            total: Number(((updatedSession.total || 0) + (updatedSession.tipAmount || 0)).toFixed(2)),
+            paymentMethod: updatedSession.paymentMethod,
+            issuedAt: updatedSession.paidAt || new Date(),
+          })
+          await sendEmail({
+            to: updatedSession.customerEmail,
+            subject: `Payment Receipt — ${rest?.name || 'Cafe'} (Table ${updatedSession.tableNumber})`,
+            html,
+          })
+        } catch (emailErr) {
+          console.warn('Auto payment receipt email skipped:', emailErr.message)
+        }
+      })()
+    }
 
     // Return sanitized session without sessionToken or internal tokens
     return res.status(200).json({

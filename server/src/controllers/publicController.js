@@ -285,6 +285,8 @@ export const requestBillPayment = async (req, res, next) => {
       amount = 0,
       splitWays = 1,
       payerName = '',
+      customerPhone = '',
+      customerEmail = '',
       sessionToken,
     } = req.body || {}
 
@@ -333,6 +335,18 @@ export const requestBillPayment = async (req, res, next) => {
     }
 
     if (sessionToken && typeof sessionToken === 'string') {
+      const sessionUpdates = {
+        tipAmount: Number(parsedTip.toFixed(2)),
+        lastActivityAt: new Date(),
+      }
+      if (safePayer) sessionUpdates.customerName = safePayer
+      const safePhone = String(customerPhone || '').replace(/[\s\-()]/g, '').slice(0, 15)
+      if (safePhone) sessionUpdates.customerPhone = safePhone
+      const safeEmail = String(customerEmail || '').trim().toLowerCase()
+      if (safeEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeEmail)) {
+        sessionUpdates.customerEmail = safeEmail
+      }
+
       await TableSession.findOneAndUpdate(
         {
           restaurantId: restaurant._id,
@@ -341,10 +355,7 @@ export const requestBillPayment = async (req, res, next) => {
           status: { $in: ['open', 'billed'] },
         },
         {
-          $set: {
-            tipAmount: Number(parsedTip.toFixed(2)),
-            lastActivityAt: new Date(),
-          },
+          $set: sessionUpdates,
         }
       )
     }

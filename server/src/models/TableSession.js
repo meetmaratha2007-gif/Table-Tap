@@ -45,6 +45,12 @@ const tableSessionSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    customerEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: '',
+    },
     subtotal: {
       type: Number,
       default: 0,

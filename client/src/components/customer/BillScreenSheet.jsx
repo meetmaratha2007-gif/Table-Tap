@@ -83,14 +83,10 @@ export default function BillScreenSheet({
   const [couponLoading, setCouponLoading] = useState(false)
   const [couponError, setCouponError] = useState(null)
 
-  // 5. Request & Email Receipt states
+  // 5. Request state
   const [paying, setPaying] = useState(false)
   const [paySuccess, setPaySuccess] = useState(null)
   const [payError, setPayError] = useState(null)
-
-  const [receiptSending, setReceiptSending] = useState(false)
-  const [receiptMsg, setReceiptMsg] = useState(null)
-  const [receiptErr, setReceiptErr] = useState(null)
 
   // Totals
   const hasPlacedOrders = (pastOrders || []).filter((o) => o.status !== 'cancelled').length > 0
@@ -126,44 +122,6 @@ export default function BillScreenSheet({
     }
   }
 
-  const handleSendReceiptEmail = async (emailOverride) => {
-    const trimmed = String(emailOverride ?? guestEmail).trim()
-    setReceiptErr(null)
-    setReceiptMsg(null)
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setReceiptErr(lang === 'hi' ? 'सही ईमेल पता डालें।' : 'Please enter a valid email.')
-      return
-    }
-    setReceiptSending(true)
-    try {
-      const res = await api.post(
-        `/api/public/${encodeURIComponent(restaurantSlug)}/send-receipt`,
-        {
-          email: trimmed,
-          tableNumber: tableNumber || '1',
-          sessionToken: sessionToken || undefined,
-          tipAmount,
-          paymentMethod: selectedMethod,
-          customerName: guestName.trim(),
-          fallbackTotal: amountToPay,
-          fallbackOrders: pastOrders,
-        }
-      )
-      setReceiptMsg(
-        res.data?.message ||
-          (lang === 'hi' ? `रसीद ${trimmed} पर भेजी गई` : `Receipt sent to ${trimmed}`)
-      )
-    } catch (err) {
-      setReceiptErr(
-        err.response?.data?.message ||
-          err.message ||
-          (lang === 'hi' ? 'ईमेल रसीद अभी उपलब्ध नहीं है।' : 'Email receipt could not be sent right now.')
-      )
-    } finally {
-      setReceiptSending(false)
-    }
-  }
-
   const handleRequestBill = async () => {
     if (paying) return
     setPayError(null)
@@ -182,6 +140,14 @@ export default function BillScreenSheet({
       return
     }
 
+    const trimmedEmail = guestEmail.trim()
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setPayError(
+        lang === 'hi' ? 'कृपया सही ईमेल पता दर्ज करें या खाली छोड़ दें।' : 'Please enter a valid email address or leave it blank.'
+      )
+      return
+    }
+
     setPaying(true)
     try {
       await api.post(`/api/public/${encodeURIComponent(restaurantSlug)}/bill-payment-request`, {
@@ -190,20 +156,21 @@ export default function BillScreenSheet({
         tipAmount,
         amount: amountToPay,
         payerName: guestName.trim(),
+        customerPhone: cleanPhone || '',
+        customerEmail: trimmedEmail || '',
         sessionToken: sessionToken || undefined,
       })
 
       const methodLabel = selectedMethod === 'cash' ? 'Cash' : 'UPI'
       setPaySuccess(
         lang === 'hi'
-          ? `टेबल ${tableNumber || ''} के लिए ₹${formatINR(amountToPay)} (${methodLabel}) का बिल अनुरोध स्टाफ को भेज दिया गया है।`
-          : `Bill request sent for ₹${formatINR(amountToPay)} (${methodLabel}). Staff will reach Table ${tableNumber || ''} shortly.`
+          ? `टेबल ${tableNumber || ''} के लिए ₹${formatINR(amountToPay)} (${methodLabel}) का बिल अनुरोध भेजा गया है।${
+              trimmedEmail ? ' भुगतान कन्फर्म होते ही रसीद ईमेल पर भेज दी जाएगी।' : ''
+            }`
+          : `Bill request sent for ₹${formatINR(amountToPay)} (${methodLabel}).${
+              trimmedEmail ? ' Your receipt will be emailed automatically once payment is confirmed.' : ''
+            }`
       )
-
-      const trimmedEmail = guestEmail.trim()
-      if (trimmedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        void handleSendReceiptEmail(trimmedEmail)
-      }
     } catch (err) {
       setPayError(
         err.response?.data?.message ||
@@ -295,24 +262,21 @@ export default function BillScreenSheet({
               value={guestEmail}
               onChange={(e) => {
                 setGuestEmail(e.target.value)
-                setReceiptErr(null)
-                setReceiptMsg(null)
+                setPayError(null)
               }}
               placeholder={
                 lang === 'hi'
-                  ? 'ईमेल (वैकल्पिक — रसीद के लिए)'
-                  : 'Email (optional — for digital receipt)'
+                  ? 'ईमेल (वैकल्पिक — पेमेंट के बाद रसीद के लिए)'
+                  : 'Email (optional — receipt sent after payment)'
               }
               className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-900 focus:outline-none text-sm font-medium text-slate-900"
             />
           </div>
-          {receiptMsg && (
-            <p className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
-              <Check className="w-3.5 h-3.5" />
-              <span>{receiptMsg}</span>
-            </p>
-          )}
-          {receiptErr && <p className="text-[11px] font-medium text-rose-600">{receiptErr}</p>}
+          <p className="text-[11px] text-slate-400">
+            {lang === 'hi'
+              ? 'भुगतान कन्फर्म होने के बाद ही रसीद ईमेल पर भेजी जाएगी।'
+              : 'Receipt is emailed automatically only after your payment is confirmed.'}
+          </p>
         </div>
 
         <hr className="border-slate-100" />
@@ -506,18 +470,6 @@ export default function BillScreenSheet({
             </span>
           )}
         </button>
-
-        {guestEmail.trim() && !receiptMsg && (
-          <button
-            type="button"
-            disabled={receiptSending}
-            onClick={() => handleSendReceiptEmail()}
-            className="w-full h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>{receiptSending ? 'Sending...' : 'Email Digital Receipt Now'}</span>
-          </button>
-        )}
       </div>
     </BottomSheet>
   )

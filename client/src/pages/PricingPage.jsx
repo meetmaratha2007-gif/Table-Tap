@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Snowflake, Gift } from 'lucide-react'
+import { ArrowLeft, Snowflake, Gift, Check } from 'lucide-react'
 import { WHATSAPP_URL } from '../content'
 
 const PLANS = [
@@ -74,6 +74,21 @@ const RIGHT_ORNAMENTS = [
 const DEMO_WHATSAPP_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
   'Hi TableTap! I would like a quick demo and details on the Christmas Special Offer.'
 )}`
+
+const ALL_FEATURES = [
+  { title: 'QR Table Ordering', desc: 'Scan & order directly — no app download' },
+  { title: 'Live Kitchen Alerts', desc: 'Instant table-wise orders & prep timers' },
+  { title: 'Custom Choices & Combos', desc: 'Spice level, sizes, extras & kitchen notes' },
+  { title: '1-Tap Reorder', desc: 'Guests reorder without waiting for staff' },
+  { title: 'Live Menu & Stock Toggle', desc: 'Turn dishes on/off & edit banners anytime' },
+  { title: 'Google Sheets Auto-Sync', desc: 'Every order & payment saved live in sheet' },
+  { title: 'WhatsApp CRM', desc: 'Send offers & repeat-guest promos in 1 click' },
+  { title: 'Easy Table Billing', desc: 'UPI, card or cash with GST & bill split' },
+  { title: 'Wait-Time Engagement', desc: 'Games, WiFi info & rewards while waiting' },
+  { title: 'Mobile Admin App', desc: 'Run orders, tables & menu from your phone' },
+  { title: 'Sales & Peak Reports', desc: 'Track revenue, peak hours & top dishes' },
+  { title: '₹0 Order Commission', desc: 'Keep 100% of every order you serve' },
+]
 
 function PineCorner({ className = '' }) {
   return (
@@ -431,7 +446,7 @@ export default function PricingPage() {
         {/* Clean 2-Line Footnote */}
         <div className="text-center mt-7 space-y-1.5 text-xs sm:text-[13px]">
           <p className="text-white/65">
-            Every plan: QR table ordering · Live kitchen alerts · WhatsApp CRM · Google Sheets billing
+            Every plan includes all features below · Setup in 30 minutes
           </p>
           <p className="text-white/50">
             14-day free trial · No card needed ·{' '}
@@ -445,6 +460,39 @@ export default function PricingPage() {
             </a>
           </p>
         </div>
+
+        {/* Complete Features List (Short & Scannable) */}
+        <section
+          aria-label="Included features"
+          className="mt-10 sm:mt-12 rounded-2xl border border-white/[0.09] bg-[#121212]/80 backdrop-blur-sm px-5 py-6 sm:px-7 sm:py-7"
+        >
+          <div className="text-center mb-5 sm:mb-6">
+            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              Everything included in every plan
+            </h2>
+            <p className="text-xs text-white/45 mt-1">
+              Full TableTap system — no hidden add-ons or extra charges
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+            {ALL_FEATURES.map((feat) => (
+              <div key={feat.title} className="flex items-start gap-2.5">
+                <span className="mt-0.5 w-4 h-4 rounded-full bg-amber-400/15 border border-amber-400/35 flex items-center justify-center shrink-0">
+                  <Check className="w-2.5 h-2.5 text-amber-300" strokeWidth={2.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-[13px] font-semibold text-white/95 leading-snug">
+                    {feat.title}
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-white/45 leading-snug mt-0.5">
+                    {feat.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
       <footer className="relative z-10 pb-4 text-center text-[11px] text-white/30">

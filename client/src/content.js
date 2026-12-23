@@ -58,7 +58,7 @@ export const content = {
         { title: 'Tappable Menu Sections', description: 'Smart categorised menu: starters, mains, drinks, desserts — all instant.' },
         { title: 'Live Dish Availability', description: "Toggle any dish on/off in real time. No more 'sorry, it's not available.'" },
         { title: 'Games While Waiting', description: 'Keep guests happy and engaged while their order is being prepared.' },
-        { title: 'Easy Payments', description: 'Integrated bill & payment at the table. Split bills, tip, done.' },
+        { title: 'Easy Payments', description: 'Integrated bill & payment at the table. Cash or UPI, coupons, tip — done.' },
       ],
     },
     howItWorks: {
@@ -166,7 +166,7 @@ export const content = {
         { title: 'टैपेबल मेनू सेक्शन', description: 'स्टार्टर, मेन कोर्स, ड्रिंक्स, डेज़र्ट — सब तुरंत, स्मार्ट कैटेगरी में।' },
         { title: 'लाइव डिश उपलब्धता', description: 'किसी भी व्यंजन को रियल टाइम में चालू/बंद करें। अब और "माफ़ करें, उपलब्ध नहीं" नहीं।' },
         { title: 'इंतज़ार में गेम्स', description: 'ऑर्डर तैयार होने के दौरान ग्राहकों को खुश और व्यस्त रखें।' },
-        { title: 'आसान भुगतान', description: 'टेबल पर ही बिल और पेमेंट। बिल बाँटें, टिप दें, हो गया।' },
+        { title: 'आसान भुगतान', description: 'टेबल पर ही बिल और पेमेंट। कैश या UPI, कूपन और टिप के साथ।' },
       ],
     },
     howItWorks: {

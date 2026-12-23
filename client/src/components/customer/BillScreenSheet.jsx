@@ -2,13 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react'
 import {
   Receipt,
   User,
-  Users,
   Smartphone,
   Banknote,
   Check,
   Copy,
   Mail,
-  MessageCircle,
   ExternalLink,
   Tag,
   HeartHandshake,
@@ -17,7 +15,6 @@ import {
 import BottomSheet from '../ui/BottomSheet'
 import api from '../../services/api'
 
-const DEFAULT_SPLIT_NAMES = ['Guest 1', 'Guest 2', 'Guest 3', 'Guest 4']
 const TIP_PRESETS = [10, 20, 30]
 
 const PAYMENT_OPTIONS = [
@@ -62,18 +59,10 @@ export default function BillScreenSheet({
     if (customerPhone?.trim() && !guestPhone) setGuestPhone(customerPhone.trim())
   }, [customerPhone, guestPhone])
 
-  // 2. Split & Tip
-  const [splitWays, setSplitWays] = useState(1)
-  const [splitNames, setSplitNames] = useState(() => [
-    customerName?.trim() || DEFAULT_SPLIT_NAMES[0],
-    DEFAULT_SPLIT_NAMES[1],
-    DEFAULT_SPLIT_NAMES[2],
-    DEFAULT_SPLIT_NAMES[3],
-  ])
-  const [selectedShareIdx, setSelectedShareIdx] = useState(null)
+  // 2. Tip
   const [tipAmount, setTipAmount] = useState(0)
 
-  // 3. Payment Method (ONLY Cash & UPI — no Card, no Bank Transfer)
+  // 3. Payment Method (ONLY Cash & UPI)
   const enabledPaymentOptions = useMemo(() => {
     const pm = restaurant?.paymentModes || {}
     const filtered = PAYMENT_OPTIONS.filter((opt) => pm[opt.modeKey] !== false)
@@ -120,31 +109,10 @@ export default function BillScreenSheet({
     ? Number(sessionSummary?.total ?? sessionOrdersFallback) || 0
     : Number(cartTotal) || 0
 
-  const grandTotal = useMemo(
+  const amountToPay = useMemo(
     () => Number((baseBillTotal + tipAmount).toFixed(2)),
     [baseBillTotal, tipAmount]
   )
-
-  const splitShares = useMemo(() => {
-    const count = Math.max(1, splitWays)
-    const totalPaise = Math.round(grandTotal * 100)
-    const basePaise = Math.floor(totalPaise / count)
-    const remainder = totalPaise - basePaise * count
-    return Array.from({ length: count }, (_, idx) => ({
-      index: idx,
-      name: splitNames[idx] || (idx === 0 && guestName.trim() ? guestName.trim() : `Guest ${idx + 1}`),
-      amount: Number(((basePaise + (idx < remainder ? 1 : 0)) / 100).toFixed(2)),
-    }))
-  }, [grandTotal, splitWays, splitNames, guestName])
-
-  useEffect(() => {
-    if (splitWays === 1) setSelectedShareIdx(null)
-    else if (selectedShareIdx !== null && selectedShareIdx >= splitWays) setSelectedShareIdx(null)
-  }, [splitWays, selectedShareIdx])
-
-  const activeShare =
-    splitWays > 1 && selectedShareIdx !== null ? splitShares[selectedShareIdx] : null
-  const amountToPay = activeShare ? activeShare.amount : grandTotal
 
   const upiId = restaurant?.upiId?.trim() || ''
   const buildUpiUrl = (scheme, amt, note) =>
@@ -155,24 +123,7 @@ export default function BillScreenSheet({
       : ''
 
   const upiDeepLink = buildUpiUrl('upi', amountToPay, `Table ${tableNumber || ''} Bill`)
-  const paytmDeepLink = buildUpiUrl(
-    'paytmmp',
-    amountToPay,
-    `Table ${tableNumber || ''}${activeShare ? ` ${activeShare.name}` : ''} Split`
-  )
-
-  const shareSplitText = useMemo(() => {
-    const lines = [
-      `${restaurant?.name || 'Cafe'} — Table ${tableNumber || ''} Bill Split`,
-      `Total: ₹${formatINR(grandTotal)}${tipAmount > 0 ? ` (incl. ₹${formatINR(tipAmount)} tip)` : ''}`,
-      '',
-      ...splitShares.map((s) => `• ${s.name}: ₹${formatINR(s.amount)}`),
-    ]
-    if (upiId) {
-      lines.push('', `Pay via Paytm / GPay / PhonePe: ${upiId}`)
-    }
-    return lines.join('\n')
-  }, [restaurant?.name, tableNumber, grandTotal, tipAmount, splitShares, upiId])
+  const paytmDeepLink = buildUpiUrl('paytmmp', amountToPay, `Table ${tableNumber || ''} Bill`)
 
   const handleCopyUpi = async () => {
     if (!upiId) return
@@ -228,7 +179,7 @@ export default function BillScreenSheet({
           tipAmount,
           paymentMethod: selectedMethod,
           customerName: guestName.trim(),
-          fallbackTotal: grandTotal,
+          fallbackTotal: amountToPay,
           fallbackOrders: pastOrders,
         }
       )
@@ -272,8 +223,7 @@ export default function BillScreenSheet({
         method: selectedMethod,
         tipAmount,
         amount: amountToPay,
-        splitWays,
-        payerName: activeShare ? activeShare.name : guestName.trim(),
+        payerName: guestName.trim(),
         sessionToken: sessionToken || undefined,
       })
 
@@ -284,7 +234,6 @@ export default function BillScreenSheet({
           : `Bill request sent for ₹${formatINR(amountToPay)} (${methodLabel}). Staff will reach Table ${tableNumber || ''} shortly.`
       )
 
-      // Auto-send receipt if customer entered an optional email
       const trimmedEmail = guestEmail.trim()
       if (trimmedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
         void handleSendReceiptEmail(trimmedEmail)
@@ -321,7 +270,7 @@ export default function BillScreenSheet({
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                {activeShare ? `${activeShare.name}'s Share` : lang === 'hi' ? 'कुल बिल' : 'Total Payable'}
+                {lang === 'hi' ? 'कुल बिल' : 'Total Payable'}
               </p>
               <p className="text-[11px] text-slate-400 truncate tabular-nums">
                 {hasPlacedOrders && sessionSummary
@@ -383,7 +332,11 @@ export default function BillScreenSheet({
                 setReceiptErr(null)
                 setReceiptMsg(null)
               }}
-              placeholder={lang === 'hi' ? 'ईमेल (वैकल्पिक — रसीद के लिए)' : 'Email (optional — for digital receipt)'}
+              placeholder={
+                lang === 'hi'
+                  ? 'ईमेल (वैकल्पिक — रसीद के लिए)'
+                  : 'Email (optional — for digital receipt)'
+              }
               className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-900 focus:outline-none text-sm font-medium text-slate-900"
             />
           </div>
@@ -444,9 +397,8 @@ export default function BillScreenSheet({
             })}
           </div>
 
-          {/* UPI quick copy / open app */}
           {selectedMethod === 'upi' && upiId && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
                   Cafe UPI ID
@@ -601,82 +553,6 @@ export default function BillScreenSheet({
               )
             })}
           </div>
-        </div>
-
-        {/* ── 5. Split Bill (Compact) ── */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <Users className="w-3.5 h-3.5" />
-              <span>{lang === 'hi' ? 'बिल स्प्लिट करें' : 'Split Bill'}</span>
-            </div>
-            <div className="flex items-center border border-slate-200 bg-slate-50 rounded-lg overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setSplitWays((n) => Math.max(1, n - 1))}
-                className="w-7 h-7 text-sm font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
-              >
-                −
-              </button>
-              <span className="px-2.5 text-xs font-bold text-slate-900 tabular-nums">
-                {splitWays} {splitWays === 1 ? 'person' : 'people'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSplitWays((n) => Math.min(10, n + 1))}
-                className="w-7 h-7 text-sm font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {splitWays > 1 && (
-            <div className="space-y-2 pt-1">
-              <div className="grid grid-cols-2 gap-2">
-                {splitShares.map((p) => {
-                  const sel = selectedShareIdx === p.index
-                  return (
-                    <button
-                      key={p.index}
-                      type="button"
-                      onClick={() => setSelectedShareIdx((prev) => (prev === p.index ? null : p.index))}
-                      className={`px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
-                        sel
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-200 bg-slate-50 text-slate-800'
-                      }`}
-                    >
-                      <p className="text-[11px] font-semibold truncate opacity-80">{p.name}</p>
-                      <p className="text-sm font-extrabold tabular-nums">₹{formatINR(p.amount)}</p>
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {upiId && (
-                  <a
-                    href={paytmDeepLink}
-                    className="w-full h-10 rounded-xl bg-[#002970] hover:bg-[#001d52] text-white text-xs font-bold flex items-center justify-center gap-1.5"
-                  >
-                    <Smartphone className="w-3.5 h-3.5 text-[#00BAF2]" />
-                    <span>
-                      Pay ₹{formatINR(amountToPay)} in Paytm
-                    </span>
-                  </a>
-                )}
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(shareSplitText)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Share Split on WhatsApp</span>
-                </a>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* ── Feedback & Submit CTA ── */}

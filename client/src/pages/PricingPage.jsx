@@ -100,7 +100,7 @@ const FEATURE_GROUPS = [
     items: [
       { title: 'Live Kitchen Alerts', desc: 'Instant table-wise orders & timers' },
       { title: 'Live Menu & Stock', desc: 'Toggle dishes & edit banners anytime' },
-      { title: 'Easy Table Billing', desc: 'UPI, card or cash with GST & split' },
+      { title: 'Easy Table Billing', desc: 'Cash or UPI with GST, coupons & tips' },
       { title: 'Mobile Admin App', desc: 'Run orders & tables from your phone' },
     ],
   },

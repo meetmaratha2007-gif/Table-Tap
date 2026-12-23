@@ -34,7 +34,7 @@ const FEATURE_META = {
     { stat: 'Instant', detail: 'Veg filter, live search & photo-first dish cards.' },
     { stat: 'Real-Time', detail: 'Toggle out-of-stock dishes off across every table instantly.' },
     { stat: 'Fun Wait', detail: 'Engages guests while food is freshly cooked in the kitchen.' },
-    { stat: 'UPI + Split', detail: 'Table split billing, coupons, tips & auto Google Sheet log.' },
+    { stat: 'Cash + UPI', detail: 'Coupons, tips, email receipts & auto Google Sheet log.' },
   ],
   hi: [
     { stat: 'लाइव सिंक', detail: 'हर ऑर्डर और पेमेंट अपने आप आपकी Google Sheet में सेव होता है।' },
@@ -44,7 +44,7 @@ const FEATURE_META = {
     { stat: 'तुरंत खोज', detail: 'वेज फ़िल्टर, लाइव सर्च और फोटो वाले मेन्यू कार्ड्स।' },
     { stat: 'रियल-टाइम', detail: 'खत्म हुई डिश 1 क्लिक में हर टेबल से तुरंत हाइड करें।' },
     { stat: 'मजेदार वेट', detail: 'खाना बनने तक गेस्ट्स का मूड फ्रेश और एंगेज रहता है।' },
-    { stat: 'UPI + स्प्लिट', detail: 'कूपन, टिप, बिल स्प्लिट और गूगल शीट में ऑटो सेव।' },
+    { stat: 'कैश + UPI', detail: 'कूपन, टिप, ईमेल रसीद और गूगल शीट में ऑटो सेव।' },
   ],
 }
 

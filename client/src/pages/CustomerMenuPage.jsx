@@ -1047,7 +1047,7 @@ export default function CustomerMenuPage() {
         lang={lang}
       />
 
-      {/* ── 11. Bill Screen (Total, Split, Tip, Pay at Table & Cafe Links) ── */}
+      {/* ── 11. Bill Screen (Requesting for Bill, Cash/UPI, Coupon, Tip) ── */}
       <BillScreenSheet
         isOpen={isBillOpen}
         onClose={() => setIsBillOpen(false)}

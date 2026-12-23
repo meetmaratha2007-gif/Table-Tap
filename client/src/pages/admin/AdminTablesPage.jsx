@@ -697,7 +697,7 @@ export default function AdminTablesPage() {
                       </p>
                       <p className="text-xs text-slate-600 mt-0.5 truncate">
                         {req.payerName ? `By ${req.payerName}` : 'Selected by guest from table QR'}
-                        {req.splitWays > 1 ? ` • Split ${req.splitWays} ways` : ''}
+                        {req.payerName ? ` • ${req.payerName}` : ''}
                         {req.tipAmount > 0 ? ` • Tip ₹${formatMoney(req.tipAmount)}` : ''}
                       </p>
                     </div>

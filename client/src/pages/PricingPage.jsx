@@ -45,34 +45,98 @@ const PLANS = [
 ]
 
 const SNOWFLAKES = [
-  { left: '5%', size: 12, delay: '0s', duration: '11s', opacity: 0.35 },
-  { left: '14%', size: 8, delay: '3s', duration: '14s', opacity: 0.25 },
-  { left: '24%', size: 10, delay: '1.5s', duration: '12s', opacity: 0.3 },
-  { left: '36%', size: 14, delay: '5s', duration: '16s', opacity: 0.2 },
-  { left: '48%', size: 9, delay: '2s', duration: '13s', opacity: 0.28 },
-  { left: '60%', size: 11, delay: '4s', duration: '15s', opacity: 0.24 },
-  { left: '72%', size: 13, delay: '0.8s', duration: '12.5s', opacity: 0.32 },
-  { left: '83%', size: 8, delay: '6s', duration: '14.5s', opacity: 0.26 },
-  { left: '92%', size: 12, delay: '2.5s', duration: '13.5s', opacity: 0.3 },
+  { left: '4%', size: 12, delay: '0s', duration: '11s', opacity: 0.42 },
+  { left: '10%', size: 9, delay: '3.2s', duration: '13.5s', opacity: 0.34 },
+  { left: '18%', size: 13, delay: '1.1s', duration: '15s', opacity: 0.3 },
+  { left: '26%', size: 8, delay: '4.5s', duration: '12s', opacity: 0.28 },
+  { left: '35%', size: 11, delay: '2.2s', duration: '14s', opacity: 0.24 },
+  { left: '46%', size: 9, delay: '5.5s', duration: '16s', opacity: 0.22 },
+  { left: '56%', size: 10, delay: '1.8s', duration: '13s', opacity: 0.25 },
+  { left: '68%', size: 12, delay: '4s', duration: '15.5s', opacity: 0.28 },
+  { left: '78%', size: 9, delay: '0.6s', duration: '12.5s', opacity: 0.32 },
+  { left: '86%', size: 14, delay: '2.8s', duration: '14.5s', opacity: 0.36 },
+  { left: '93%', size: 10, delay: '5s', duration: '11.5s', opacity: 0.4 },
+  { left: '97%', size: 8, delay: '1.4s', duration: '13s', opacity: 0.3 },
+]
+
+const LEFT_ORNAMENTS = [
+  { left: '3.5%', height: 108, size: 30, color: 'from-amber-200 via-amber-400 to-amber-700', delay: '0s' },
+  { left: '8.5%', height: 158, size: 38, color: 'from-red-400 via-red-600 to-red-900', delay: '0.9s' },
+  { left: '14%', height: 84, size: 22, color: 'from-emerald-300 via-emerald-600 to-emerald-950', delay: '1.6s' },
+]
+
+const RIGHT_ORNAMENTS = [
+  { right: '3.5%', height: 124, size: 34, color: 'from-red-400 via-red-600 to-red-900', delay: '0.4s' },
+  { right: '9%', height: 168, size: 38, color: 'from-amber-200 via-amber-400 to-amber-700', delay: '1.2s' },
+  { right: '14.5%', height: 92, size: 24, color: 'from-emerald-300 via-emerald-600 to-emerald-950', delay: '2s' },
 ]
 
 const DEMO_WHATSAPP_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
   'Hi TableTap! I would like a quick demo and details on the Christmas Special Offer.'
 )}`
 
+function PineCorner({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 220 260"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Subtle geometric Christmas pine silhouette */}
+      <path
+        d="M110 18L142 74H122L158 134H132L176 202H44L88 134H62L98 74H78L110 18Z"
+        fill="url(#pineGrad)"
+        fillOpacity="0.34"
+        stroke="#34d399"
+        strokeOpacity="0.16"
+        strokeWidth="1.2"
+      />
+      <rect x="101" y="202" width="18" height="28" rx="3" fill="#92400e" fillOpacity="0.4" />
+      {/* Top star */}
+      <path
+        d="M110 4L114 14L124 15L116 21L119 31L110 25L101 31L104 21L96 15L106 14L110 4Z"
+        fill="#fbbf24"
+        fillOpacity="0.7"
+      />
+      {/* Warm ornament dots */}
+      <circle cx="94" cy="96" r="4.5" fill="#ef4444" fillOpacity="0.75" />
+      <circle cx="128" cy="112" r="4" fill="#fbbf24" fillOpacity="0.85" />
+      <circle cx="80" cy="154" r="5" fill="#fbbf24" fillOpacity="0.8" />
+      <circle cx="116" cy="148" r="4.5" fill="#f87171" fillOpacity="0.8" />
+      <circle cx="144" cy="178" r="5" fill="#ef4444" fillOpacity="0.75" />
+      <circle cx="92" cy="184" r="4" fill="#fef08a" fillOpacity="0.75" />
+      <defs>
+        <linearGradient id="pineGrad" x1="110" y1="18" x2="110" y2="202" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#10b981" />
+          <stop offset="1" stopColor="#064e3b" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )
+}
+
 export default function PricingPage() {
   return (
     <div className="relative min-h-screen bg-[#0a0a0a] text-white flex flex-col justify-between overflow-x-clip antialiased selection:bg-amber-500 selection:text-black">
-      {/* Subtle Pure-CSS Snowfall Keyframes */}
+      {/* Pure-CSS Festive Animations */}
       <style>{`
         @keyframes ttSnowfall {
-          0% { transform: translateY(-20px) translateX(0px) rotate(0deg); }
+          0% { transform: translateY(-24px) translateX(0px) rotate(0deg); }
           50% { transform: translateY(50vh) translateX(14px) rotate(180deg); }
           100% { transform: translateY(105vh) translateX(-10px) rotate(360deg); }
         }
         @keyframes ttSleighFloat {
           0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
-          50% { transform: translateY(-6px) rotate(0.8deg); }
+          50% { transform: translateY(-5px) rotate(0.8deg); }
+        }
+        @keyframes ttOrnamentSway {
+          0%, 100% { transform: rotate(-2.2deg); }
+          50% { transform: rotate(2.2deg); }
+        }
+        @keyframes ttLightTwinkle {
+          0%, 100% { opacity: 0.45; transform: scale(0.9); }
+          50% { opacity: 1; transform: scale(1.15); }
         }
         .tt-snowflake {
           animation-name: ttSnowfall;
@@ -82,14 +146,125 @@ export default function PricingPage() {
         .tt-sleigh-float {
           animation: ttSleighFloat 4.5s ease-in-out infinite;
         }
+        .tt-ornament {
+          transform-origin: top center;
+          animation: ttOrnamentSway 5.5s ease-in-out infinite;
+        }
+        .tt-light {
+          animation: ttLightTwinkle 3.2s ease-in-out infinite;
+        }
       `}</style>
 
-      {/* Festive Ambient Background Glows */}
+      {/* Festive Ambient Background Layer */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-        <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-red-600/12 blur-[120px]" />
-        <div className="absolute -top-20 -right-20 w-[420px] h-[420px] rounded-full bg-emerald-600/10 blur-[120px]" />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full bg-amber-500/8 blur-[130px]" />
+        {/* Warm rich glows filling left, right, and center */}
+        <div className="absolute -top-16 -left-24 w-[480px] h-[480px] rounded-full bg-red-700/18 blur-[130px]" />
+        <div className="absolute -top-16 -right-24 w-[480px] h-[480px] rounded-full bg-emerald-700/16 blur-[130px]" />
+        <div className="absolute top-[28%] left-[4%] w-[260px] h-[260px] rounded-full bg-amber-500/8 blur-[110px]" />
+        <div className="absolute top-[28%] right-[4%] w-[260px] h-[260px] rounded-full bg-amber-500/8 blur-[110px]" />
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[620px] h-[220px] rounded-full bg-amber-500/8 blur-[130px]" />
 
+        {/* Draped Golden Fairy Lights (Top Corners) */}
+        <svg
+          className="hidden lg:block absolute top-9 left-0 w-[340px] h-[120px] opacity-80"
+          viewBox="0 0 340 120"
+          fill="none"
+        >
+          <path d="M-10 10 Q 120 110 310 12" stroke="#f59e0b" strokeOpacity="0.28" strokeWidth="1.2" />
+          {[
+            { cx: 28, cy: 36, c: '#fbbf24', d: '0s' },
+            { cx: 74, cy: 61, c: '#f87171', d: '0.6s' },
+            { cx: 126, cy: 71, c: '#fde68a', d: '1.2s' },
+            { cx: 180, cy: 65, c: '#34d399', d: '1.8s' },
+            { cx: 232, cy: 48, c: '#fbbf24', d: '0.4s' },
+            { cx: 278, cy: 27, c: '#f87171', d: '1s' },
+          ].map((b, i) => (
+            <circle
+              key={i}
+              cx={b.cx}
+              cy={b.cy}
+              r="3.2"
+              fill={b.c}
+              className="tt-light"
+              style={{ animationDelay: b.d, filter: `drop-shadow(0 0 6px ${b.c})` }}
+            />
+          ))}
+        </svg>
+
+        <svg
+          className="hidden lg:block absolute top-9 right-0 w-[340px] h-[120px] opacity-80"
+          viewBox="0 0 340 120"
+          fill="none"
+        >
+          <path d="M350 10 Q 220 110 30 12" stroke="#f59e0b" strokeOpacity="0.28" strokeWidth="1.2" />
+          {[
+            { cx: 62, cy: 27, c: '#fbbf24', d: '0.3s' },
+            { cx: 108, cy: 48, c: '#34d399', d: '0.9s' },
+            { cx: 160, cy: 65, c: '#fde68a', d: '1.5s' },
+            { cx: 214, cy: 71, c: '#f87171', d: '2.1s' },
+            { cx: 266, cy: 61, c: '#fbbf24', d: '0.7s' },
+            { cx: 312, cy: 36, c: '#f87171', d: '1.3s' },
+          ].map((b, i) => (
+            <circle
+              key={i}
+              cx={b.cx}
+              cy={b.cy}
+              r="3.2"
+              fill={b.c}
+              className="tt-light"
+              style={{ animationDelay: b.d, filter: `drop-shadow(0 0 6px ${b.c})` }}
+            />
+          ))}
+        </svg>
+
+        {/* Hanging Christmas Baubles (Left & Right Desktop Margins) */}
+        <div className="hidden lg:block">
+          {LEFT_ORNAMENTS.map((o, i) => (
+            <div
+              key={i}
+              className="tt-ornament absolute top-9 flex flex-col items-center"
+              style={{ left: o.left, animationDelay: o.delay }}
+            >
+              <div
+                className="w-px bg-gradient-to-b from-amber-300/60 to-amber-200/35"
+                style={{ height: `${o.height}px` }}
+              />
+              <div className="w-2.5 h-1.5 rounded-t-sm bg-amber-300/85 border border-amber-200/60 -mb-0.5" />
+              <div
+                className={`rounded-full bg-gradient-to-br ${o.color} border border-white/25 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] relative overflow-hidden`}
+                style={{ width: `${o.size}px`, height: `${o.size}px` }}
+              >
+                <div className="absolute top-1.5 left-2 w-2 h-2 rounded-full bg-white/45 blur-[1px]" />
+              </div>
+            </div>
+          ))}
+
+          {RIGHT_ORNAMENTS.map((o, i) => (
+            <div
+              key={i}
+              className="tt-ornament absolute top-9 flex flex-col items-center"
+              style={{ right: o.right, animationDelay: o.delay }}
+            >
+              <div
+                className="w-px bg-gradient-to-b from-amber-300/60 to-amber-200/35"
+                style={{ height: `${o.height}px` }}
+              />
+              <div className="w-2.5 h-1.5 rounded-t-sm bg-amber-300/85 border border-amber-200/60 -mb-0.5" />
+              <div
+                className={`rounded-full bg-gradient-to-br ${o.color} border border-white/25 shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] relative overflow-hidden`}
+                style={{ width: `${o.size}px`, height: `${o.size}px` }}
+              >
+                <div className="absolute top-1.5 left-2 w-2 h-2 rounded-full bg-white/45 blur-[1px]" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Subtle Pine Trees Framing Bottom Left & Right */}
+        <PineCorner className="hidden xl:block absolute bottom-0 left-3 w-48 h-auto opacity-75" />
+        <PineCorner className="hidden xl:block absolute bottom-0 right-3 w-48 h-auto opacity-75 scale-x-[-1]" />
+
+        {/* Falling Snowflakes */}
         {SNOWFLAKES.map((f, i) => (
           <Snowflake
             key={i}
@@ -107,8 +282,8 @@ export default function PricingPage() {
       </div>
 
       {/* Top Christmas Offer Ribbon */}
-      <div className="relative z-10 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#14532d] border-b border-amber-400/25">
-        <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wide text-amber-100">
+      <div className="relative z-10 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#14532d] border-b border-amber-400/30 shadow-[0_4px_24px_-8px_rgba(185,28,28,0.65)]">
+        <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wide text-amber-100">
           <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
           <span>Christmas Special Sale — Up to 67% OFF on TableTap Plans</span>
           <Snowflake className="w-3.5 h-3.5 text-amber-200/80 shrink-0 hidden sm:inline" />
@@ -116,7 +291,7 @@ export default function PricingPage() {
       </div>
 
       {/* Subtle Top Bar */}
-      <header className="relative z-10 w-full max-w-4xl mx-auto px-5 pt-5 flex items-center justify-between">
+      <header className="relative z-10 w-full max-w-5xl mx-auto px-5 pt-4 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2.5">
           <img
             src="/tabletap-logo.png"
@@ -130,7 +305,7 @@ export default function PricingPage() {
 
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-white/55 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-white/60 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Home</span>
@@ -138,12 +313,12 @@ export default function PricingPage() {
       </header>
 
       {/* Main Centered Pricing Layout */}
-      <main className="relative z-10 w-full max-w-4xl mx-auto px-5 py-6 sm:py-8 flex-1 flex flex-col justify-center">
+      <main className="relative z-10 w-full max-w-5xl mx-auto px-5 py-4 sm:py-6 flex-1 flex flex-col justify-center">
         {/* Santa Sleigh + Title */}
-        <div className="flex flex-col items-center text-center mb-8 sm:mb-10">
-          <div className="relative mb-3 sm:mb-4 flex items-center justify-center">
+        <div className="flex flex-col items-center text-center mb-7 sm:mb-8">
+          <div className="relative mb-2 sm:mb-3 flex items-center justify-center">
             <div
-              className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/10 blur-2xl scale-90"
+              className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/12 blur-2xl scale-95"
               aria-hidden="true"
             />
             <img
@@ -151,33 +326,33 @@ export default function PricingPage() {
               alt="Santa sleigh delivering Christmas offers"
               width={322}
               height={138}
-              className="tt-sleigh-float relative w-52 sm:w-64 md:w-72 h-auto object-contain select-none pointer-events-none drop-shadow-[0_10px_24px_rgba(245,158,11,0.22)]"
+              className="tt-sleigh-float relative w-44 sm:w-52 md:w-56 h-auto object-contain select-none pointer-events-none drop-shadow-[0_10px_24px_rgba(245,158,11,0.28)]"
             />
           </div>
 
-          <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/30 text-amber-300 text-[11px] sm:text-xs font-semibold tracking-wide mb-3">
+          <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/30 text-amber-300 text-[11px] sm:text-xs font-semibold tracking-wide mb-2.5">
             <Snowflake className="w-3 h-3 text-amber-300" />
             <span>Christmas Offer · ₹0 commission</span>
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
             Choose your plan
           </h1>
-          <p className="text-white/50 text-xs sm:text-sm mt-2">
+          <p className="text-white/55 text-xs sm:text-sm mt-1.5">
             Limited-time festive rates locked for your cafe
           </p>
         </div>
 
-        {/* 3 Compact Festive Cards (Annually first on mobile, center & elevated on desktop) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        {/* 3 Balanced Festive Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-center">
           {PLANS.map((plan) => {
             const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent(plan.msg)}`
             return (
               <div
                 key={plan.id}
-                className={`${plan.mobileOrder} rounded-2xl overflow-hidden flex flex-col transition-all ${
+                className={`${plan.mobileOrder} rounded-2xl overflow-hidden flex flex-col transition-all backdrop-blur-sm ${
                   plan.featured
-                    ? 'bg-gradient-to-b from-[#1a120b] to-[#12100d] border border-amber-400 shadow-[0_0_55px_-16px_rgba(245,158,11,0.5)] md:scale-[1.04]'
-                    : 'bg-[#141414]/95 border border-white/[0.1] hover:border-amber-400/30'
+                    ? 'bg-gradient-to-b from-[#1a120b]/95 to-[#12100d]/95 border border-amber-400 shadow-[0_0_55px_-16px_rgba(245,158,11,0.55)] md:scale-[1.03]'
+                    : 'bg-[#141414]/90 border border-white/[0.11] hover:border-amber-400/35'
                 }`}
               >
                 {/* Top Label Bar */}
@@ -193,13 +368,13 @@ export default function PricingPage() {
                 </div>
 
                 {/* Card Body */}
-                <div className="px-6 py-7 flex flex-col items-center text-center">
+                <div className="px-5 sm:px-6 py-5 sm:py-6 flex flex-col items-center text-center">
                   <h2 className="text-lg font-bold text-white tracking-tight">
                     {plan.name}
                   </h2>
 
                   {/* Strikethrough Regular Price */}
-                  <div className="mt-3 flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+                  <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs sm:text-sm">
                     <span className="text-white/40 line-through decoration-red-500 decoration-2 tabular-nums">
                       {plan.originalPrice}/mo
                     </span>
@@ -210,13 +385,13 @@ export default function PricingPage() {
 
                   {/* Special Christmas Price */}
                   <div className="mt-1 flex items-baseline justify-center gap-1">
-                    <span className="text-4xl sm:text-[42px] font-extrabold text-white tracking-tight tabular-nums leading-none">
+                    <span className="text-4xl font-extrabold text-white tracking-tight tabular-nums leading-none">
                       {plan.price}
                     </span>
                     <span className="text-sm text-white/55 font-medium">/mo</span>
                   </div>
 
-                  <p className="text-xs text-white/55 mt-2.5">
+                  <p className="text-xs text-white/55 mt-2">
                     {plan.billed}
                     {plan.wasBilled && (
                       <span className="ml-1.5 text-white/35 line-through decoration-red-500/80 tabular-nums">
@@ -226,7 +401,7 @@ export default function PricingPage() {
                   </p>
 
                   <span
-                    className={`mt-3 inline-block px-3 py-1 rounded-full text-[11px] font-semibold border ${
+                    className={`mt-2.5 inline-block px-3 py-1 rounded-full text-[11px] font-semibold border ${
                       plan.featured
                         ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
                         : 'bg-amber-400/12 border-amber-400/25 text-amber-300'
@@ -239,7 +414,7 @@ export default function PricingPage() {
                     href={waHref}
                     target="_blank"
                     rel="noreferrer"
-                    className={`mt-6 w-full h-11 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition ${
+                    className={`mt-5 w-full h-10 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition ${
                       plan.featured
                         ? 'bg-amber-400 hover:bg-amber-300 text-black'
                         : 'bg-transparent hover:bg-amber-400/10 border border-amber-400/45 text-amber-300'
@@ -254,7 +429,7 @@ export default function PricingPage() {
         </div>
 
         {/* Clean 2-Line Footnote */}
-        <div className="text-center mt-9 space-y-2 text-xs sm:text-[13px]">
+        <div className="text-center mt-7 space-y-1.5 text-xs sm:text-[13px]">
           <p className="text-white/65">
             Every plan: QR table ordering · Live kitchen alerts · WhatsApp CRM · Google Sheets billing
           </p>
@@ -272,7 +447,7 @@ export default function PricingPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 pb-5 text-center text-[11px] text-white/25">
+      <footer className="relative z-10 pb-4 text-center text-[11px] text-white/30">
         © {new Date().getFullYear()} TableTap
       </footer>
     </div>

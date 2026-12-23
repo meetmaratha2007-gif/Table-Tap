@@ -26,6 +26,8 @@ import {
   isValidAppsScriptWebhookUrl,
   getSheetsBridgeStatus,
 } from '../utils/googleSheetsService.js'
+import { getEmailServiceStatus } from '../utils/emailService.js'
+import { isValidCoordinate } from '../utils/geo.js'
 
 const serializeSettings = (restaurant) => {
   const sheetId = restaurant.settings?.googleSheetsId || DEFAULT_GOOGLE_SHEET_ID
@@ -70,6 +72,12 @@ const serializeSettings = (restaurant) => {
       restaurant.settings?.birthdayWishTemplate ||
       'Happy Birthday {name}! Wishing you a wonderful year ahead from {cafe}. Celebrate with us & enjoy *{discount}* off using coupon *{coupon}*!',
     birthdayCouponCode: restaurant.settings?.birthdayCouponCode || 'BDAY25',
+    geofenceEnabled: Boolean(restaurant.settings?.geofenceEnabled),
+    latitude: restaurant.settings?.latitude ?? null,
+    longitude: restaurant.settings?.longitude ?? null,
+    allowedRadiusMeters: restaurant.settings?.allowedRadiusMeters ?? 150,
+    emailServiceReady: getEmailServiceStatus().ready,
+    emailServiceProvider: getEmailServiceStatus().provider,
   }
 }
 
@@ -165,6 +173,10 @@ export const updateMyRestaurant = async (req, res, next) => {
       offerCouponCode,
       birthdayWishTemplate,
       birthdayCouponCode,
+      geofenceEnabled,
+      latitude,
+      longitude,
+      allowedRadiusMeters,
     } = req.body
 
     // 1. Validate name (1 to 80 chars)
@@ -306,6 +318,40 @@ export const updateMyRestaurant = async (req, res, next) => {
         })
       }
       restaurant.settings.themeMode = themeMode
+    }
+
+    // 8b. Order Location Geofence (100–150m radius check)
+    if (geofenceEnabled !== undefined) {
+      restaurant.settings.geofenceEnabled = Boolean(geofenceEnabled)
+    }
+    if (latitude !== undefined || longitude !== undefined) {
+      const clearLat = latitude === null || latitude === ''
+      const clearLng = longitude === null || longitude === ''
+      if (clearLat && clearLng) {
+        restaurant.settings.latitude = null
+        restaurant.settings.longitude = null
+      } else {
+        const nextLat = latitude !== undefined ? Number(latitude) : restaurant.settings.latitude
+        const nextLng = longitude !== undefined ? Number(longitude) : restaurant.settings.longitude
+        if (!isValidCoordinate(nextLat, nextLng)) {
+          return res.status(400).json({
+            success: false,
+            message: 'Please enter valid latitude (-90 to 90) and longitude (-180 to 180).',
+          })
+        }
+        restaurant.settings.latitude = Number(nextLat.toFixed(6))
+        restaurant.settings.longitude = Number(nextLng.toFixed(6))
+      }
+    }
+    if (allowedRadiusMeters !== undefined) {
+      const rNum = Number(allowedRadiusMeters)
+      if (!Number.isFinite(rNum) || rNum < 30 || rNum > 1000) {
+        return res.status(400).json({
+          success: false,
+          message: 'Allowed radius must be between 30 and 1000 meters.',
+        })
+      }
+      restaurant.settings.allowedRadiusMeters = Math.round(rNum)
     }
 
     // 8b. Customer ordering screen banner images (up to 3 slots)

@@ -1,4 +1,5 @@
 import React from 'react'
+import { Gamepad2 } from 'lucide-react'
 
 const STATUS_STEPS = [
   { key: 'placed', en: 'Received', hi: 'प्राप्त हुआ' },
@@ -65,6 +66,7 @@ export default function OrderStatusScreen({
   order,
   tableNumber,
   onDismiss,
+  onOpenGames,
   lang = 'en',
 }) {
   if (!order) return null
@@ -122,14 +124,30 @@ export default function OrderStatusScreen({
           </div>
         </div>
 
-        {/* ── Order More Items Button ── */}
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="w-full min-h-[46px] bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl text-xs transition-all shadow-sm cursor-pointer select-none"
-        >
-          {lang === 'hi' ? 'और व्यंजन देखें' : 'Order More Items'}
-        </button>
+        {/* ── Action Buttons ── */}
+        <div className="space-y-2">
+          {onOpenGames && (
+            <button
+              type="button"
+              onClick={onOpenGames}
+              className="w-full min-h-[46px] bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer select-none"
+            >
+              <Gamepad2 className="w-4 h-4" />
+              <span>
+                {lang === 'hi'
+                  ? 'इंतज़ार में गेम खेलें (टेबल / कैफे)'
+                  : 'Play Games While Waiting'}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="w-full min-h-[46px] bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl text-xs transition-all shadow-sm cursor-pointer select-none"
+          >
+            {lang === 'hi' ? 'और व्यंजन देखें' : 'Order More Items'}
+          </button>
+        </div>
       </div>
     </div>
   )

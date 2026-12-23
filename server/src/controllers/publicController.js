@@ -7,6 +7,8 @@ import { MenuItem } from '../models/MenuItem.js'
 import { getMenuCache, setMenuCache } from '../utils/menuCache.js'
 import { safeTokenCompare } from '../utils/qrHelper.js'
 import { getIO } from '../config/socket.js'
+import { Order } from '../models/Order.js'
+import { buildReceiptHtml, sendEmail } from '../utils/emailService.js'
 
 /**
  * @route   GET /api/public/:slug/menu?table=<number>
@@ -142,6 +144,12 @@ export const getPublicMenu = async (req, res, next) => {
             cash: restaurant.settings?.paymentModes?.cash !== false,
             bankTransfer: restaurant.settings?.paymentModes?.bankTransfer !== false,
           },
+          geofenceEnabled: Boolean(
+            restaurant.settings?.geofenceEnabled &&
+            restaurant.settings?.latitude !== null &&
+            restaurant.settings?.longitude !== null
+          ),
+          allowedRadiusMeters: restaurant.settings?.allowedRadiusMeters ?? 150,
         },
         categories: formattedCategories,
       }
@@ -475,6 +483,126 @@ export const applyPublicCoupon = async (req, res, next) => {
       discountAmount,
       session: updatedSession,
       message: `Coupon ${coupon.code} applied!`,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   POST /api/public/:slug/send-receipt
+ * @desc    Send a formatted digital bill receipt to the customer's email address
+ * @access  Public (Rate limited)
+ */
+export const sendEmailReceipt = async (req, res, next) => {
+  try {
+    const { slug } = req.params
+    const {
+      email,
+      tableNumber,
+      sessionToken,
+      tipAmount = 0,
+      paymentMethod = '',
+      customerName = '',
+      fallbackTotal = 0,
+      fallbackOrders = [],
+    } = req.body || {}
+
+    const trimmedEmail = String(email || '').trim().toLowerCase()
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a valid email address.',
+      })
+    }
+
+    const restaurant = await Restaurant.findOne({
+      slug: String(slug || '').toLowerCase().trim(),
+      isActive: true,
+    }).lean()
+
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: 'Restaurant not found' })
+    }
+
+    let orders = []
+    let subtotal = 0
+    let tax = 0
+    let serviceCharge = 0
+    let discountAmount = 0
+    let couponCode = ''
+    let tip = Math.max(0, Number(tipAmount) || 0)
+    let total = 0
+    let guestName = String(customerName || '').trim()
+
+    if (sessionToken && tableNumber) {
+      const session = await TableSession.findOne({
+        restaurantId: restaurant._id,
+        tableNumber: String(tableNumber).trim(),
+        sessionToken: String(sessionToken).trim(),
+      }).lean()
+
+      if (session) {
+        orders = await Order.find({
+          sessionId: session._id,
+          restaurantId: restaurant._id,
+          status: { $ne: 'cancelled' },
+        })
+          .sort({ createdAt: 1 })
+          .lean()
+        subtotal = session.subtotal || 0
+        tax = session.tax || 0
+        serviceCharge = session.serviceCharge || 0
+        discountAmount = session.discountAmount || 0
+        couponCode = session.couponCode || ''
+        tip = Math.max(tip, session.tipAmount || 0)
+        total = Number(((session.total || 0) + tip).toFixed(2))
+        if (!guestName) guestName = session.customerName || ''
+      }
+    }
+
+    if (orders.length === 0) {
+      orders = Array.isArray(fallbackOrders) ? fallbackOrders : []
+      total = Math.max(0, Number(fallbackTotal) || 0)
+      subtotal = Number(Math.max(0, total - tip).toFixed(2))
+    }
+
+    const html = buildReceiptHtml({
+      restaurantName: restaurant.name,
+      restaurantAddress: [restaurant.address, restaurant.city].filter(Boolean).join(', '),
+      restaurantPhone: restaurant.phone || '',
+      tableNumber: String(tableNumber || '1'),
+      customerName: guestName,
+      orders,
+      subtotal,
+      tax,
+      serviceCharge,
+      discountAmount,
+      couponCode,
+      tipAmount: tip,
+      total,
+      paymentMethod: String(paymentMethod || ''),
+      issuedAt: new Date(),
+    })
+
+    const result = await sendEmail({
+      to: trimmedEmail,
+      subject: `Your Bill Receipt — ${restaurant.name} (Table ${tableNumber || '1'})`,
+      html,
+    })
+
+    if (!result.sent) {
+      return res.status(503).json({
+        success: false,
+        configured: false,
+        message:
+          result.reason || 'Email receipt service is not configured yet on the server.',
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Receipt sent to ${trimmedEmail}`,
     })
   } catch (error) {
     next(error)

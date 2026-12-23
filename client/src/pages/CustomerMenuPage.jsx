@@ -21,6 +21,7 @@ import ServiceScreenSheet from '../components/customer/ServiceScreenSheet'
 import BillScreenSheet from '../components/customer/BillScreenSheet'
 import CustomerSidebar from '../components/customer/CustomerSidebar'
 import ContactUsSheet from '../components/customer/ContactUsSheet'
+import GamesSheet from '../components/customer/GamesSheet'
 import {
   CustomerMenuSkeleton,
   RestaurantNotFound,
@@ -102,6 +103,7 @@ export default function CustomerMenuPage() {
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isServiceOpen, setIsServiceOpen] = useState(false)
   const [isBillOpen, setIsBillOpen] = useState(false)
+  const [isGamesOpen, setIsGamesOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isContactOpen, setIsContactOpen] = useState(false)
 
@@ -718,6 +720,35 @@ export default function CustomerMenuPage() {
     }
 
     try {
+      let customerLocation = undefined
+      if (data?.restaurant?.geofenceEnabled) {
+        if (!navigator.geolocation) {
+          throw new Error(
+            lang === 'hi'
+              ? 'ऑर्डर करने के लिए लोकेशन सपोर्ट ज़रूरी है।'
+              : 'Your browser does not support location verification required by this cafe.'
+          )
+        }
+        customerLocation = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) =>
+              resolve({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+              }),
+            () =>
+              reject(
+                new Error(
+                  lang === 'hi'
+                    ? 'कृपया ऑर्डर करने के लिए लोकेशन की अनुमति दें (100–150m सीमा)।'
+                    : 'Please allow location access to confirm you are inside the cafe.'
+                )
+              ),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+          )
+        })
+      }
+
       const res = await placeOrder({
         slug: restaurantSlug,
         tableNumber,
@@ -739,6 +770,7 @@ export default function CustomerMenuPage() {
         sessionToken,
         qrToken: qrToken || qrKeyFromUrl,
         couponCode: appliedCoupon?.code || undefined,
+        customerLocation,
       })
 
       // Success
@@ -997,6 +1029,10 @@ export default function CustomerMenuPage() {
           order={placedOrderSuccess}
           tableNumber={tableNumber}
           onDismiss={() => setPlacedOrderSuccess(null)}
+          onOpenGames={() => {
+            setPlacedOrderSuccess(null)
+            setIsGamesOpen(true)
+          }}
           lang={lang}
         />
       )}
@@ -1043,9 +1079,20 @@ export default function CustomerMenuPage() {
         onToggleVegOnly={() => setVegOnly((v) => !v)}
         onOpenService={() => setIsServiceOpen(true)}
         onOpenBill={() => setIsBillOpen(true)}
+        onOpenGames={() => setIsGamesOpen(true)}
         onOpenContact={() => setIsContactOpen(true)}
         billTotal={sessionSummary?.total || 0}
         activeOrdersCount={(pastOrders || []).filter((o) => o.status !== 'cancelled').length}
+      />
+
+      {/* ── 12b. Wait-Time Multiplayer Games Sheet ── */}
+      <GamesSheet
+        isOpen={isGamesOpen}
+        onClose={() => setIsGamesOpen(false)}
+        socket={customerSocketRef.current}
+        tableNumber={tableNumber || '1'}
+        customerName={customerName}
+        lang={lang}
       />
 
       {/* ── 13. Contact Us Sheet (Phone, Email, WhatsApp, Address & Map) ── */}

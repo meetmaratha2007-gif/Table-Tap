@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken'
 import { isAllowedOrigin } from '../app.js'
 import { Restaurant } from '../models/Restaurant.js'
 import { TableSession } from '../models/TableSession.js'
+import { registerGameHandlers } from '../utils/gameRooms.js'
 
 let io = null
 
@@ -20,8 +21,13 @@ async function joinCustomerRooms(socket, { slug, tableNumber, sessionToken }) {
 
   if (!restaurant) return
 
-  // Public room receives ONLY public menu availability events (never staff-only order:new)
-  socket.join(`public:${restaurant._id.toString()}`)
+  // Public room receives ONLY public menu availability & game lobby events (never staff-only order:new)
+  const restIdStr = restaurant._id.toString()
+  socket.customerRestaurantId = restIdStr
+  if (tableNumber) {
+    socket.customerTableNumber = String(tableNumber).trim()
+  }
+  socket.join(`public:${restIdStr}`)
 
   if (sessionToken && tableNumber) {
     const session = await TableSession.findOne({
@@ -92,6 +98,8 @@ export const initSocket = (httpServer) => {
       try {
         await joinCustomerRooms(socket, { slug, tableNumber, sessionToken })
       } catch {}
+
+      registerGameHandlers(io, socket)
 
       // Allow customer page to join its session room immediately after placing first order
       socket.on('customer:join_session', async (payload = {}) => {

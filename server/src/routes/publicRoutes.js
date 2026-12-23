@@ -4,6 +4,7 @@ import {
   requestWaiter,
   requestBillPayment,
   applyPublicCoupon,
+  sendEmailReceipt,
 } from '../controllers/publicController.js'
 import { createPublicOrder, getPublicOrderStatus } from '../controllers/orderController.js'
 import {
@@ -37,5 +38,8 @@ router.post('/:slug/bill-payment-request', publicOrderStatusRateLimiter, request
 
 // Customer discount coupon validation / application
 router.post('/:slug/apply-coupon', publicOrderStatusRateLimiter, applyPublicCoupon)
+
+// Customer digital receipt via email
+router.post('/:slug/send-receipt', publicOrderStatusRateLimiter, sendEmailReceipt)
 
 export default router

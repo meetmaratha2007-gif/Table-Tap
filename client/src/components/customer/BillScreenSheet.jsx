@@ -96,6 +96,11 @@ export default function BillScreenSheet({
   const [couponLoading, setCouponLoading] = useState(false)
   const [couponError, setCouponError] = useState(null)
 
+  const [receiptEmail, setReceiptEmail] = useState('')
+  const [receiptSending, setReceiptSending] = useState(false)
+  const [receiptMsg, setReceiptMsg] = useState(null)
+  const [receiptErr, setReceiptErr] = useState(null)
+
   const [paying, setPaying] = useState(false)
   const [paySuccess, setPaySuccess] = useState(null)
   const [payError, setPayError] = useState(null)
@@ -234,6 +239,65 @@ export default function BillScreenSheet({
     }
   }
 
+  const handleSendEmailReceipt = async () => {
+    const trimmed = receiptEmail.trim()
+    setReceiptErr(null)
+    setReceiptMsg(null)
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setReceiptErr(
+        lang === 'hi'
+          ? 'कृपया सही ईमेल पता दर्ज करें।'
+          : 'Please enter a valid email address.'
+      )
+      return
+    }
+    setReceiptSending(true)
+    try {
+      const res = await api.post(
+        `/api/public/${encodeURIComponent(restaurantSlug)}/send-receipt`,
+        {
+          email: trimmed,
+          tableNumber: tableNumber || '1',
+          sessionToken: sessionToken || undefined,
+          tipAmount,
+          paymentMethod: selectedMethod,
+          customerName,
+          fallbackTotal: grandTotal,
+          fallbackOrders: pastOrders,
+        }
+      )
+      setReceiptMsg(
+        res?.message ||
+          (lang === 'hi'
+            ? `रसीद ${trimmed} पर भेज दी गई है।`
+            : `Receipt sent to ${trimmed}`)
+      )
+    } catch (err) {
+      setReceiptErr(
+        err.response?.data?.message ||
+          err.message ||
+          (lang === 'hi'
+            ? 'ईमेल रसीद अभी नहीं भेजी जा सकी।'
+            : 'Could not send email receipt right now.')
+      )
+    } finally {
+      setReceiptSending(false)
+    }
+  }
+
+  const shareSplitText = useMemo(() => {
+    const lines = [
+      `${restaurant?.name || 'Cafe'} — Table ${tableNumber || ''} Bill Split`,
+      `Total: ₹${formatINR(grandTotal)}${tipAmount > 0 ? ` (incl. ₹${formatINR(tipAmount)} tip)` : ''}`,
+      '',
+      ...splitShares.map((s) => `• ${s.name}: ₹${formatINR(s.amount)}`),
+    ]
+    if (upiId) {
+      lines.push('', `Pay via UPI: ${upiId}`)
+    }
+    return lines.join('\n')
+  }, [restaurant?.name, tableNumber, grandTotal, tipAmount, splitShares, upiId])
+
   // Cafe review & contact URLs
   const googleReviewHref =
     restaurant?.googleReviewUrl?.trim() ||
@@ -345,31 +409,68 @@ export default function BillScreenSheet({
             )}
           </div>
 
-          {/* 1 | 2 way | 3 | 4 */}
-          <div className="grid grid-cols-4 gap-2">
-            {[
-              { count: 1, label: '1' },
-              { count: 2, label: lang === 'hi' ? '2 हिस्से' : '2 way' },
-              { count: 3, label: '3' },
-              { count: 4, label: '4' },
-            ].map((opt) => {
-              const active = splitWays === opt.count
-              return (
-                <button
-                  key={opt.count}
-                  type="button"
-                  onClick={() => setSplitWays(opt.count)}
-                  className={`min-h-[40px] rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-orange-500 text-white border-orange-500 shadow-xs'
-                      : 'bg-stone-50 text-slate-700 border-stone-200 hover:bg-stone-100'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              )
-            })}
+          {/* 1 | 2 way | 3 | 4 | up to 10 stepper */}
+          <div className="flex items-center gap-2">
+            <div className="grid grid-cols-4 gap-1.5 flex-1">
+              {[
+                { count: 1, label: '1' },
+                { count: 2, label: lang === 'hi' ? '2' : '2' },
+                { count: 3, label: '3' },
+                { count: 4, label: '4' },
+              ].map((opt) => {
+                const active = splitWays === opt.count
+                return (
+                  <button
+                    key={opt.count}
+                    type="button"
+                    onClick={() => setSplitWays(opt.count)}
+                    className={`min-h-[38px] rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-orange-500 text-white border-orange-500 shadow-xs'
+                        : 'bg-stone-50 text-slate-700 border-stone-200 hover:bg-stone-100'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="flex items-center border border-stone-200 bg-stone-50 rounded-xl overflow-hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => setSplitWays((n) => Math.max(1, n - 1))}
+                className="w-8 h-[38px] text-sm font-bold text-slate-700 hover:bg-stone-100 cursor-pointer"
+              >
+                −
+              </button>
+              <span className="px-2 text-xs font-extrabold text-slate-900 tabular-nums">
+                {splitWays}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSplitWays((n) => Math.min(10, n + 1))}
+                className="w-8 h-[38px] text-sm font-bold text-slate-700 hover:bg-stone-100 cursor-pointer"
+              >
+                +
+              </button>
+            </div>
           </div>
+
+          {splitWays > 1 && (
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareSplitText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[38px] rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+              <span>
+                {lang === 'hi'
+                  ? 'दोस्तों को WhatsApp पर स्प्लिट भेजें'
+                  : 'Share Split on WhatsApp'}
+              </span>
+            </a>
+          )}
 
           {/* Split person cards (e.g. Aman ₹600 | Riya ₹600) */}
           {splitWays > 1 && (
@@ -722,6 +823,55 @@ export default function BillScreenSheet({
               </span>
             )}
           </button>
+        </section>
+
+        {/* ── 4b. Send Receipt to Email ── */}
+        <section className="rounded-2xl border border-stone-200 bg-white p-4 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <Mail className="w-4 h-4 text-sky-600" />
+            <h4 className="text-sm font-bold text-slate-900">
+              {lang === 'hi' ? 'ईमेल पर रसीद मंगाएं' : 'Get Receipt on Email'}
+            </h4>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            {lang === 'hi'
+              ? 'अपना ईमेल डालें और पूरा बिल सीधे इनबॉक्स में पाएं।'
+              : 'Enter your email to receive a digital copy of this bill.'}
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="email"
+              value={receiptEmail}
+              onChange={(e) => {
+                setReceiptEmail(e.target.value)
+                setReceiptErr(null)
+                setReceiptMsg(null)
+              }}
+              placeholder="you@example.com"
+              className="flex-1 min-h-[40px] px-3 bg-stone-50 border border-stone-200 rounded-xl text-xs font-medium text-slate-800 focus:bg-white focus:border-sky-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={receiptSending}
+              onClick={handleSendEmailReceipt}
+              className="min-h-[40px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer shrink-0"
+            >
+              {receiptSending
+                ? '...'
+                : lang === 'hi'
+                ? 'भेजें'
+                : 'Send'}
+            </button>
+          </div>
+          {receiptErr && (
+            <p className="text-[11px] text-rose-600 font-medium">{receiptErr}</p>
+          )}
+          {receiptMsg && (
+            <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+              <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>{receiptMsg}</span>
+            </p>
+          )}
         </section>
 
         {/* ── 5. Cafe Links: Google Reviews, Email, WhatsApp ── */}

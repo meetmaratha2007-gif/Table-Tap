@@ -191,6 +191,28 @@ const restaurantSchema = new mongoose.Schema(
         uppercase: true,
         maxlength: 24,
       },
+      geofenceEnabled: {
+        type: Boolean,
+        default: false,
+      },
+      latitude: {
+        type: Number,
+        default: null,
+        min: -90,
+        max: 90,
+      },
+      longitude: {
+        type: Number,
+        default: null,
+        min: -180,
+        max: 180,
+      },
+      allowedRadiusMeters: {
+        type: Number,
+        default: 150,
+        min: 30,
+        max: 1000,
+      },
     },
   },
   {

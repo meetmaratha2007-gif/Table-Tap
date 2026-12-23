@@ -14,6 +14,7 @@ import {
   MapPin,
   ChevronRight,
   UtensilsCrossed,
+  Gamepad2,
 } from 'lucide-react'
 import { FoodMark } from '../ui/StatusPill'
 import { resolveImageUrl } from '../../utils/imageUrl'
@@ -31,6 +32,7 @@ export default function CustomerSidebar({
   onToggleVegOnly,
   onOpenService,
   onOpenBill,
+  onOpenGames,
   onOpenContact,
   billTotal = 0,
   activeOrdersCount = 0,
@@ -264,6 +266,40 @@ export default function CustomerSidebar({
                 </div>
                 <ChevronRight className="w-4 h-4 opacity-40 shrink-0" />
               </button>
+
+              {/* Wait-Time Multiplayer Games */}
+              {onOpenGames && (
+                <button
+                  type="button"
+                  onClick={() => runAndClose(onOpenGames)}
+                  className={`w-full px-3 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 border transition cursor-pointer ${
+                    isDark
+                      ? 'bg-white/6 hover:bg-white/12 border-white/10 text-slate-100'
+                      : 'bg-white/80 hover:bg-white border-stone-200/80 text-slate-800 shadow-2xs'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                      <Gamepad2 className="w-4 h-4" />
+                    </div>
+                    <div className="text-left min-w-0">
+                      <span className="text-xs font-bold block">
+                        {lang === 'hi' ? 'वेट-टाइम गेम्स' : 'Wait-Time Games'}
+                      </span>
+                      <span
+                        className={`text-[10px] block truncate ${
+                          isDark ? 'text-slate-400' : 'text-stone-500'
+                        }`}
+                      >
+                        {lang === 'hi'
+                          ? 'टेबल या पूरे कैफे के साथ खेलें'
+                          : 'Play with your table or cafe'}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-40 shrink-0" />
+                </button>
+              )}
 
               {/* Contact Us */}
               <button

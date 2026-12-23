@@ -20,6 +20,9 @@ import {
   Moon,
   Check,
   Image as ImageIcon,
+  MapPin,
+  LocateFixed,
+  Mail,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useToast } from '../../components/ui/Toast'
@@ -116,6 +119,10 @@ export default function AdminSettingsPage() {
         cash: true,
         bankTransfer: true,
       },
+      geofenceEnabled: false,
+      latitude: '',
+      longitude: '',
+      allowedRadiusMeters: 150,
     }
   )
 
@@ -125,7 +132,9 @@ export default function AdminSettingsPage() {
     slug: cachedRest?.slug || '',
     planStatus: cachedRest?.plan?.status || 'pilot',
     pilotEndsAt: cachedRest?.plan?.pilotEndsAt || null,
+    emailServiceReady: Boolean(cachedRest?.settings?.emailServiceReady),
   })
+  const [locatingGps, setLocatingGps] = useState(false)
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -161,6 +170,16 @@ export default function AdminSettingsPage() {
             cash: r.settings?.paymentModes?.cash !== false,
             bankTransfer: r.settings?.paymentModes?.bankTransfer !== false,
           },
+          geofenceEnabled: Boolean(r.settings?.geofenceEnabled),
+          latitude:
+            r.settings?.latitude !== null && r.settings?.latitude !== undefined
+              ? String(r.settings.latitude)
+              : '',
+          longitude:
+            r.settings?.longitude !== null && r.settings?.longitude !== undefined
+              ? String(r.settings.longitude)
+              : '',
+          allowedRadiusMeters: r.settings?.allowedRadiusMeters ?? 150,
         }
 
         applyBrandColor(data.brandColor)
@@ -170,6 +189,7 @@ export default function AdminSettingsPage() {
           slug: r.slug || '',
           planStatus: r.plan?.status || 'pilot',
           pilotEndsAt: r.plan?.pilotEndsAt || null,
+          emailServiceReady: Boolean(r.settings?.emailServiceReady),
         })
         setLoading(false)
       } catch (err) {
@@ -481,6 +501,19 @@ export default function AdminSettingsPage() {
           cash: true,
           bankTransfer: true,
         },
+        geofenceEnabled: Boolean(formData.geofenceEnabled),
+        latitude:
+          formData.latitude === '' || formData.latitude === null
+            ? null
+            : Number(formData.latitude),
+        longitude:
+          formData.longitude === '' || formData.longitude === null
+            ? null
+            : Number(formData.longitude),
+        allowedRadiusMeters: Math.max(
+          30,
+          Math.min(1000, Number(formData.allowedRadiusMeters) || 150)
+        ),
       }
       if (trimmedLogo !== (initialData?.logoUrl || '')) {
         payload.logoUrl = trimmedLogo
@@ -1348,6 +1381,153 @@ export default function AdminSettingsPage() {
                     </span>
                   </div>
                 </div>
+              </Card>
+
+              {/* ── Order Location Radius (Geofence 100–150m) ── */}
+              <Card className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-orange-600" />
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Order Location Radius (Geofence)
+                    </h3>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.geofenceEnabled)}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          geofenceEnabled: e.target.checked,
+                        }))
+                      }
+                      className="w-4 h-4 accent-orange-500 rounded"
+                    />
+                    <span>{formData.geofenceEnabled ? 'Enabled' : 'Disabled'}</span>
+                  </label>
+                </div>
+
+                <p className="text-xs text-slate-500">
+                  When enabled, only guests physically within your chosen radius (e.g. 100–150m) of the cafe GPS coordinates can place orders.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={locatingGps}
+                    onClick={() => {
+                      if (!navigator.geolocation) {
+                        toastError('GPS is not supported on this browser.')
+                        return
+                      }
+                      setLocatingGps(true)
+                      navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            latitude: pos.coords.latitude.toFixed(6),
+                            longitude: pos.coords.longitude.toFixed(6),
+                          }))
+                          setLocatingGps(false)
+                          toastSuccess('Cafe GPS location captured! Click Save Changes.')
+                        },
+                        () => {
+                          setLocatingGps(false)
+                          toastError('Could not read GPS location. Allow permission or enter manually.')
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                      )
+                    }}
+                    icon={LocateFixed}
+                  >
+                    {locatingGps ? 'Detecting GPS...' : 'Use My Current Location'}
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <Input
+                    label="Latitude"
+                    type="number"
+                    step="any"
+                    value={formData.latitude}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, latitude: e.target.value }))
+                    }
+                    placeholder="e.g. 26.912434"
+                  />
+                  <Input
+                    label="Longitude"
+                    type="number"
+                    step="any"
+                    value={formData.longitude}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, longitude: e.target.value }))
+                    }
+                    placeholder="e.g. 75.787271"
+                  />
+                  <Input
+                    label="Allowed Radius (m)"
+                    type="number"
+                    min={30}
+                    max={1000}
+                    value={formData.allowedRadiusMeters}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        allowedRadiusMeters: e.target.value,
+                      }))
+                    }
+                    placeholder="150"
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {[100, 150, 200].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, allowedRadiusMeters: m }))
+                      }
+                      className={`px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+                        Number(formData.allowedRadiusMeters) === m
+                          ? 'bg-orange-500 text-white border-orange-500'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  ))}
+                </div>
+              </Card>
+
+              {/* ── Email Receipt Status ── */}
+              <Card className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-sky-600" />
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Digital Email Receipts
+                    </h3>
+                  </div>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      readOnlyInfo.emailServiceReady
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    }`}
+                  >
+                    {readOnlyInfo.emailServiceReady ? 'Active' : 'Needs SMTP / Resend'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Guests can request a full digital receipt to their email right from the Bill Screen.{' '}
+                  {!readOnlyInfo.emailServiceReady &&
+                    'Configure RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS on the server to enable sending.'}
+                </p>
               </Card>
             </div>
           )}

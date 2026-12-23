@@ -24,6 +24,7 @@ export const placeOrder = async ({
   sessionToken,
   qrToken,
   couponCode,
+  customerLocation,
 }) => {
   // Security principle: send ONLY ids, quantities, spice levels, extra names, notes
   // NEVER send prices or totals to the server
@@ -49,6 +50,7 @@ export const placeOrder = async ({
     sessionToken: sessionToken || undefined,
     qrToken: qrToken || undefined,
     couponCode: typeof couponCode === 'string' && couponCode.trim() ? couponCode.trim().toUpperCase() : undefined,
+    customerLocation: customerLocation || undefined,
   }
 
   const response = await api.post(`/api/public/${encodeURIComponent(slug)}/orders`, payload)

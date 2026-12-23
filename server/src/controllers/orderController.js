@@ -12,6 +12,7 @@ import { recalculateSessionTotals } from '../utils/orderCalculations.js'
 import { safeTokenCompare } from '../utils/qrHelper.js'
 import { checkQrFailureLimit, recordQrFailure } from '../middleware/rateLimiter.js'
 import { syncOrderToGoogleSheet } from '../utils/googleSheetsService.js'
+import { haversineDistanceMeters, isValidCoordinate } from '../utils/geo.js'
 
 // Format order response for public customer view (never leak internal ids)
 const formatPublicOrder = (order, restaurant = null) => {
@@ -80,6 +81,7 @@ export const createPublicOrder = async (req, res, next) => {
       customerBirthday,
       sessionToken: clientSessionToken,
       qrToken,
+      customerLocation,
     } = req.body
 
     // Check failed QR attempt rate limit (max 20 per 10 minutes per IP)
@@ -163,6 +165,40 @@ export const createPublicOrder = async (req, res, next) => {
         success: false,
         message: 'Please scan the QR code on your table',
       })
+    }
+
+    // 3b. Geofence check (100–150m radius) when enabled by the cafe owner
+    const geoEnabled = Boolean(
+      restaurant.settings?.geofenceEnabled &&
+      isValidCoordinate(restaurant.settings?.latitude, restaurant.settings?.longitude)
+    )
+    if (geoEnabled) {
+      const cLat = Number(customerLocation?.lat)
+      const cLng = Number(customerLocation?.lng)
+      if (!customerLocation || !isValidCoordinate(cLat, cLng)) {
+        return res.status(403).json({
+          success: false,
+          code: 'LOCATION_REQUIRED',
+          message:
+            'Please allow location access to confirm you are inside the cafe before placing an order.',
+        })
+      }
+      const allowedRadius = Number(restaurant.settings?.allowedRadiusMeters) || 150
+      const distanceMeters = haversineDistanceMeters(
+        restaurant.settings.latitude,
+        restaurant.settings.longitude,
+        cLat,
+        cLng
+      )
+      if (distanceMeters > allowedRadius) {
+        return res.status(403).json({
+          success: false,
+          code: 'OUT_OF_RANGE',
+          distanceMeters: Math.round(distanceMeters),
+          allowedRadiusMeters: allowedRadius,
+          message: `You are ${Math.round(distanceMeters)}m away. Orders can only be placed within ${allowedRadius}m of ${restaurant.name}.`,
+        })
+      }
     }
 
     // 4. Idempotency Check: if identical idempotencyKey was already submitted for this restaurant

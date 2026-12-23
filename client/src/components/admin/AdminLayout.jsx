@@ -386,12 +386,6 @@ export default function AdminLayout() {
             },
           ]
         : []),
-      {
-        path: '/admin/availability',
-        label: 'Availability',
-        icon: Zap,
-        desc: 'Live menu toggles',
-      },
     ],
     [isManagerial]
   )
@@ -939,18 +933,6 @@ export default function AdminLayout() {
                   <span className="text-xs font-semibold text-slate-800 truncate">Report & CSV</span>
                 </Link>
               )}
-              <Link
-                to="/admin/availability"
-                onClick={() => setShowMobileMore(false)}
-                className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border transition ${
-                  location.pathname === '/admin/availability'
-                    ? 'border-orange-400 bg-orange-500/10'
-                    : 'border-slate-200 bg-slate-50/50 hover:bg-orange-50 hover:border-orange-200'
-                }`}
-              >
-                <Zap className="w-4 h-4 text-orange-600 shrink-0" />
-                <span className="text-xs font-semibold text-slate-800 truncate">Availability</span>
-              </Link>
               {isManagerial && (
                 <Link
                   to="/admin/guests"

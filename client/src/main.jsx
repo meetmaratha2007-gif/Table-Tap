@@ -158,11 +158,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                   />
                   <Route
                     path="availability"
-                    element={
-                      <ProtectedRoute allowedRoles={['owner', 'manager', 'reception', 'staff']}>
-                        <AdminAvailabilityPage />
-                      </ProtectedRoute>
-                    }
+                    element={<Navigate to="/admin/menu" replace />}
                   />
                   <Route
                     path="menu"

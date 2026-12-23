@@ -29,6 +29,7 @@ import AdminStaffPage from './pages/admin/AdminStaffPage.jsx'
 import AdminAccountPage from './pages/admin/AdminAccountPage.jsx'
 import AdminGuestsPage from './pages/admin/AdminGuestsPage.jsx'
 import AdminReportsPage from './pages/admin/AdminReportsPage.jsx'
+import PricingPage from './pages/PricingPage.jsx'
 import SuperAdminLoginPage from './pages/superadmin/SuperAdminLoginPage.jsx'
 import SuperAdminDashboardPage from './pages/superadmin/SuperAdminDashboardPage.jsx'
 
@@ -75,6 +76,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                     </Suspense>
                   }
                 />
+
+                {/* Shareable Pricing Page (send directly to cafe owners on WhatsApp) */}
+                <Route path="/pricing" element={<PricingPage />} />
 
                 {/* Customer digital menu (QR scan destination) */}
                 <Route path="/r/:restaurantSlug/t/:tableNumber" element={<CustomerMenuPage />} />

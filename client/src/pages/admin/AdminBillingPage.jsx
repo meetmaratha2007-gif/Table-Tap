@@ -13,8 +13,10 @@ import {
   AlertTriangle,
   Printer,
   RefreshCw,
+  UtensilsCrossed,
 } from 'lucide-react'
 import api from '../../services/api'
+import { resolveImageUrl } from '../../utils/imageUrl'
 import { useSocket } from '../../context/SocketContext'
 import { useToast } from '../../components/ui/Toast'
 import Card, { StatCard } from '../../components/ui/Card'
@@ -166,6 +168,8 @@ export default function AdminBillingPage() {
           name: item.name,
           price: Number(item.price) || 0,
           quantity: 1,
+          imageSrc:
+            resolveImageUrl(item.image?.thumbUrl || item.image?.url || item.imageUrl) || '',
         },
       ]
     })
@@ -419,29 +423,44 @@ export default function AdminBillingPage() {
                   {filteredItems.map((it) => {
                     const id = it._id || it.id
                     const inCart = billCart.find((b) => b.menuItemId === id)
+                    const imgSrc = resolveImageUrl(
+                      it.image?.thumbUrl || it.image?.url || it.imageUrl
+                    )
                     return (
                       <button
                         key={id}
                         type="button"
                         onClick={() => addItem(it)}
-                        className={`text-left rounded-xl border p-3 transition cursor-pointer ${
+                        className={`text-left rounded-xl border overflow-hidden transition cursor-pointer flex flex-col ${
                           inCart
-                            ? 'border-orange-500 bg-orange-50/70'
+                            ? 'border-orange-500 bg-orange-50/70 ring-1 ring-orange-400/40'
                             : 'border-slate-200 bg-white hover:border-orange-300'
                         }`}
                       >
-                        <p className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
-                          {it.name}
-                        </p>
-                        <div className="mt-2 flex items-center justify-between">
-                          <span className="text-xs font-extrabold text-orange-600 tabular-nums">
-                            ₹{money(it.price)}
-                          </span>
+                        <div className="relative w-full h-24 sm:h-28 bg-slate-100 flex items-center justify-center overflow-hidden">
+                          {imgSrc ? (
+                            <img
+                              src={imgSrc}
+                              alt={it.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <UtensilsCrossed className="w-6 h-6 text-slate-300" />
+                          )}
                           {inCart && (
-                            <span className="px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold">
+                            <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold shadow-xs">
                               ×{inCart.quantity}
                             </span>
                           )}
+                        </div>
+                        <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
+                          <p className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
+                            {it.name}
+                          </p>
+                          <span className="text-xs font-extrabold text-orange-600 tabular-nums">
+                            ₹{money(it.price)}
+                          </span>
                         </div>
                       </button>
                     )
@@ -513,6 +532,17 @@ export default function AdminBillingPage() {
                     key={it.menuItemId}
                     className="flex items-center justify-between gap-2 text-xs"
                   >
+                    {it.imageSrc ? (
+                      <img
+                        src={it.imageSrc}
+                        alt={it.name}
+                        className="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                        <UtensilsCrossed className="w-3.5 h-3.5 text-slate-400" />
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-slate-800 truncate">{it.name}</p>
                       <p className="text-[11px] text-slate-500 tabular-nums">

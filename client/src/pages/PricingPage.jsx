@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Snowflake, Gift, Check } from 'lucide-react'
+import { ArrowLeft, Snowflake, Gift, Check, Smartphone, ChefHat, TrendingUp } from 'lucide-react'
 import { WHATSAPP_URL } from '../content'
 
 const PLANS = [
@@ -75,19 +75,49 @@ const DEMO_WHATSAPP_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
   'Hi TableTap! I would like a quick demo and details on the Christmas Special Offer.'
 )}`
 
-const ALL_FEATURES = [
-  { title: 'QR Table Ordering', desc: 'Scan & order directly — no app download' },
-  { title: 'Live Kitchen Alerts', desc: 'Instant table-wise orders & prep timers' },
-  { title: 'Custom Choices & Combos', desc: 'Spice level, sizes, extras & kitchen notes' },
-  { title: '1-Tap Reorder', desc: 'Guests reorder without waiting for staff' },
-  { title: 'Live Menu & Stock Toggle', desc: 'Turn dishes on/off & edit banners anytime' },
-  { title: 'Google Sheets Auto-Sync', desc: 'Every order & payment saved live in sheet' },
-  { title: 'WhatsApp CRM', desc: 'Send offers & repeat-guest promos in 1 click' },
-  { title: 'Easy Table Billing', desc: 'UPI, card or cash with GST & bill split' },
-  { title: 'Wait-Time Engagement', desc: 'Games, WiFi info & rewards while waiting' },
-  { title: 'Mobile Admin App', desc: 'Run orders, tables & menu from your phone' },
-  { title: 'Sales & Peak Reports', desc: 'Track revenue, peak hours & top dishes' },
-  { title: '₹0 Order Commission', desc: 'Keep 100% of every order you serve' },
+const FEATURE_GROUPS = [
+  {
+    id: 'guests',
+    label: 'For Guests',
+    sub: 'Effortless table experience',
+    icon: Smartphone,
+    accent: 'text-amber-300',
+    iconBg: 'bg-amber-400/12 border-amber-400/30',
+    items: [
+      { title: 'QR Table Ordering', desc: 'Scan & order — no app download' },
+      { title: 'Custom Choices & Combos', desc: 'Spice, sizes, extras & kitchen notes' },
+      { title: '1-Tap Reorder', desc: 'Repeat items without calling staff' },
+      { title: 'Wait-Time Games & WiFi', desc: 'Keep guests engaged during prep' },
+    ],
+  },
+  {
+    id: 'operations',
+    label: 'Kitchen & Floor',
+    sub: 'Fast, mistake-free service',
+    icon: ChefHat,
+    accent: 'text-emerald-300',
+    iconBg: 'bg-emerald-400/12 border-emerald-400/30',
+    items: [
+      { title: 'Live Kitchen Alerts', desc: 'Instant table-wise orders & timers' },
+      { title: 'Live Menu & Stock', desc: 'Toggle dishes & edit banners anytime' },
+      { title: 'Easy Table Billing', desc: 'UPI, card or cash with GST & split' },
+      { title: 'Mobile Admin App', desc: 'Run orders & tables from your phone' },
+    ],
+  },
+  {
+    id: 'owners',
+    label: 'Owners & Growth',
+    sub: 'Save time, keep more profit',
+    icon: TrendingUp,
+    accent: 'text-red-300',
+    iconBg: 'bg-red-400/12 border-red-400/30',
+    items: [
+      { title: 'Google Sheets Auto-Sync', desc: 'Every order & bill saved live' },
+      { title: '1-Click WhatsApp Offers', desc: 'Message repeat guests from admin' },
+      { title: 'Sales & Peak Reports', desc: 'Revenue, peak hours & top dishes' },
+      { title: '₹0 Order Commission', desc: 'Keep 100% of every order you serve' },
+    ],
+  },
 ]
 
 function PineCorner({ className = '' }) {
@@ -461,36 +491,62 @@ export default function PricingPage() {
           </p>
         </div>
 
-        {/* Complete Features List (Short & Scannable) */}
+        {/* Structured 3-Pillar Features Breakdown */}
         <section
           aria-label="Included features"
-          className="mt-10 sm:mt-12 rounded-2xl border border-white/[0.09] bg-[#121212]/80 backdrop-blur-sm px-5 py-6 sm:px-7 sm:py-7"
+          className="mt-10 sm:mt-12"
         >
-          <div className="text-center mb-5 sm:mb-6">
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+          <div className="text-center mb-6 sm:mb-7">
+            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
               Everything included in every plan
             </h2>
-            <p className="text-xs text-white/45 mt-1">
-              Full TableTap system — no hidden add-ons or extra charges
+            <p className="text-xs sm:text-[13px] text-white/50 mt-1">
+              One complete system for your guests, kitchen, and accounts — zero add-on charges
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-            {ALL_FEATURES.map((feat) => (
-              <div key={feat.title} className="flex items-start gap-2.5">
-                <span className="mt-0.5 w-4 h-4 rounded-full bg-amber-400/15 border border-amber-400/35 flex items-center justify-center shrink-0">
-                  <Check className="w-2.5 h-2.5 text-amber-300" strokeWidth={2.75} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-[13px] font-semibold text-white/95 leading-snug">
-                    {feat.title}
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-white/45 leading-snug mt-0.5">
-                    {feat.desc}
-                  </p>
+          <div className="rounded-2xl border border-white/[0.1] bg-[#121212]/85 backdrop-blur-sm overflow-hidden grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+            {FEATURE_GROUPS.map((group) => {
+              const Icon = group.icon
+              return (
+                <div key={group.id} className="p-6 sm:p-7 flex flex-col">
+                  <div className="flex items-center gap-3 pb-4 mb-4 border-b border-white/[0.07]">
+                    <span
+                      className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${group.iconBg}`}
+                    >
+                      <Icon className={`w-4 h-4 ${group.accent}`} strokeWidth={2.2} />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-white leading-tight">
+                        {group.label}
+                      </h3>
+                      <p className="text-[11px] text-white/45 mt-0.5 leading-tight">
+                        {group.sub}
+                      </p>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-3.5">
+                    {group.items.map((item) => (
+                      <li key={item.title} className="flex items-start gap-2.5">
+                        <Check
+                          className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${group.accent}`}
+                          strokeWidth={2.75}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-white/95 leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="text-[11.5px] text-white/45 leading-snug mt-0.5">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       </main>

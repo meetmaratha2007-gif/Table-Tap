@@ -145,24 +145,16 @@ export default function AdminQrPrintPage({ onBack = null }) {
 
       {/* ── Top Bar Controls (Hidden in Print) ── */}
       <div className="no-print mb-5">
-        <div className="flex items-center gap-2 mb-3 text-xs font-semibold">
-          {onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#E6F2FC] text-[#052659] transition-colors cursor-pointer"
-            >
-              ← Back to Tables Setup
-            </button>
-          ) : (
+        {!onBack && (
+          <div className="flex items-center gap-2 mb-3 text-xs font-semibold">
             <Link
               to="/admin/setup/tables"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#C5DCF0] bg-white hover:bg-[#E6F2FC] text-[#052659] transition-colors"
             >
               ← Back to Tables Setup
             </Link>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <h1 className="text-lg md:text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
@@ -296,8 +288,8 @@ export default function AdminQrPrintPage({ onBack = null }) {
                 </label>
 
                 {/* Header / Table Identity */}
-                <div className="w-full pb-2 border-b border-slate-100">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 block">
+                <div className="w-full pb-2 border-b border-slate-100 px-6">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 block truncate">
                     {restaurantName}
                   </span>
                   <h2 className={`font-black text-slate-900 tracking-tight mt-0.5 ${currentSize.titleClass}`}>

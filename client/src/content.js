@@ -2,7 +2,7 @@
 // All user-visible copy lives here, keyed by language ('en' | 'hi').
 // Replace API_PLACEHOLDER with your real endpoint when ready.
 
-export const WHATSAPP_NUMBER = '919876543210' // 91 + 10-digit number, no +
+export const WHATSAPP_NUMBER = '919352354300' // 91 + 10-digit number, no +
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`
 
 export const content = {

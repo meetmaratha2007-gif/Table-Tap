@@ -7,7 +7,6 @@ import {
   Search,
   Banknote,
   QrCode,
-  CreditCard,
   Clock,
   CheckCircle2,
   AlertTriangle,
@@ -22,6 +21,7 @@ import { useToast } from '../../components/ui/Toast'
 import Card, { StatCard } from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/StatusPill'
+import Modal from '../../components/ui/Modal'
 
 const money = (v) => (Number(v) || 0).toFixed(2)
 
@@ -104,6 +104,54 @@ export default function AdminBillingPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [payingId, setPayingId] = useState(null)
+
+  // Dynamic UPI QR Modal state
+  const [upiModal, setUpiModal] = useState({
+    open: false,
+    loading: false,
+    error: '',
+    qrDataUrl: '',
+    upiId: '',
+    cafeName: '',
+    amount: 0,
+    label: '',
+    onConfirm: null,
+  })
+
+  const openUpiQrModal = async ({ amount, label, onConfirm }) => {
+    setUpiModal({
+      open: true,
+      loading: true,
+      error: '',
+      qrDataUrl: '',
+      upiId: '',
+      cafeName: restaurant?.name || 'Cafe',
+      amount: Number(amount) || 0,
+      label: label || 'Bill Payment',
+      onConfirm,
+    })
+    try {
+      const res = await api.get(
+        `/api/bills/upi-qr?amount=${encodeURIComponent(Number(amount).toFixed(2))}&note=${encodeURIComponent(label || 'Cafe Bill')}`
+      )
+      setUpiModal((prev) => ({
+        ...prev,
+        loading: false,
+        qrDataUrl: res.data?.qrDataUrl || '',
+        upiId: res.data?.upiId || '',
+        cafeName: res.data?.cafeName || prev.cafeName,
+      }))
+    } catch (err) {
+      setUpiModal((prev) => ({
+        ...prev,
+        loading: false,
+        error:
+          err.response?.data?.message ||
+          err.message ||
+          'Please add your Cafe UPI ID in Settings → Billing & Payments.',
+      }))
+    }
+  }
 
   // Builder state
   const [search, setSearch] = useState('')
@@ -634,47 +682,45 @@ export default function AdminBillingPage() {
               className="w-full h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
             />
 
-            {/* Action Buttons */}
+            {/* Action Buttons: Cash & Online (UPI QR) + Save Unpaid */}
             <div className="space-y-2 pt-1">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   disabled={submitting || billCart.length === 0}
                   onClick={() => handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'cash' })}
-                  className="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Banknote className="w-4 h-4" />
-                  <span>Paid · Cash</span>
+                  <span>Cash</span>
                 </button>
                 <button
                   type="button"
                   disabled={submitting || billCart.length === 0}
-                  onClick={() => handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'upi' })}
-                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                  onClick={() =>
+                    openUpiQrModal({
+                      amount: totals.total,
+                      label: `${tableNumber} Bill`,
+                      onConfirm: async () => {
+                        await handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'upi' })
+                        setUpiModal((p) => ({ ...p, open: false }))
+                      },
+                    })
+                  }
+                  className="h-11 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <QrCode className="w-4 h-4" />
-                  <span>Paid · UPI</span>
+                  <span>Online (UPI QR)</span>
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  disabled={submitting || billCart.length === 0}
-                  onClick={() => handleSaveBill({ paymentStatus: 'paid', paymentMethod: 'card' })}
-                  className="h-9 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <CreditCard className="w-3.5 h-3.5" />
-                  <span>Paid · Card</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={submitting || billCart.length === 0}
-                  onClick={() => handleSaveBill({ paymentStatus: 'unpaid' })}
-                  className="h-9 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 disabled:opacity-50 text-amber-900 text-xs font-bold cursor-pointer"
-                >
-                  Save as Unpaid
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={submitting || billCart.length === 0}
+                onClick={() => handleSaveBill({ paymentStatus: 'unpaid' })}
+                className="w-full h-9 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 disabled:opacity-50 text-amber-900 text-xs font-bold cursor-pointer"
+              >
+                Save as Unpaid
+              </button>
             </div>
           </Card>
         </div>
@@ -728,12 +774,12 @@ export default function AdminBillingPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         disabled={payingId === s.sessionId}
                         onClick={() => handleSettleSession(s.sessionId, 'cash')}
-                        className="h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                        className="h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Banknote className="w-3.5 h-3.5" />
                         <span>Cash</span>
@@ -741,20 +787,20 @@ export default function AdminBillingPage() {
                       <button
                         type="button"
                         disabled={payingId === s.sessionId}
-                        onClick={() => handleSettleSession(s.sessionId, 'upi')}
-                        className="h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                        onClick={() =>
+                          openUpiQrModal({
+                            amount: s.total,
+                            label: `Table ${s.tableNumber} Bill`,
+                            onConfirm: async () => {
+                              await handleSettleSession(s.sessionId, 'upi')
+                              setUpiModal((p) => ({ ...p, open: false }))
+                            },
+                          })
+                        }
+                        className="h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <QrCode className="w-3.5 h-3.5" />
-                        <span>UPI</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={payingId === s.sessionId}
-                        onClick={() => handleSettleSession(s.sessionId, 'card')}
-                        className="h-9 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
-                      >
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span>Card</span>
+                        <span>Online (UPI QR)</span>
                       </button>
                     </div>
                   </div>
@@ -863,20 +909,20 @@ export default function AdminBillingPage() {
                         <button
                           type="button"
                           disabled={payingId === b.id}
-                          onClick={() => handlePaySavedBill(b.id, 'upi')}
+                          onClick={() =>
+                            openUpiQrModal({
+                              amount: b.total,
+                              label: `Bill ${b.billNumber}`,
+                              onConfirm: async () => {
+                                await handlePaySavedBill(b.id, 'upi')
+                                setUpiModal((p) => ({ ...p, open: false }))
+                              },
+                            })
+                          }
                           className="px-3 h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <QrCode className="w-3.5 h-3.5" />
-                          <span>UPI</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={payingId === b.id}
-                          onClick={() => handlePaySavedBill(b.id, 'card')}
-                          className="px-3 h-8 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <CreditCard className="w-3.5 h-3.5" />
-                          <span>Card</span>
+                          <span>Online (UPI QR)</span>
                         </button>
                         <button
                           type="button"
@@ -895,6 +941,74 @@ export default function AdminBillingPage() {
           )}
         </div>
       )}
+
+      {/* ── Dynamic Exact-Amount UPI QR Modal ── */}
+      <Modal
+        isOpen={upiModal.open}
+        onClose={() => setUpiModal((p) => ({ ...p, open: false }))}
+        title="Scan & Pay via UPI"
+        description={`${upiModal.cafeName} · ${upiModal.label}`}
+        size="sm"
+      >
+        <div className="text-center space-y-4">
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Exact Amount
+            </span>
+            <p className="text-3xl font-black text-slate-900 tabular-nums mt-0.5">
+              ₹{money(upiModal.amount)}
+            </p>
+          </div>
+
+          {upiModal.loading ? (
+            <div className="py-10 text-xs font-semibold text-slate-500">
+              Generating UPI QR...
+            </div>
+          ) : upiModal.error ? (
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium space-y-2">
+              <p>{upiModal.error}</p>
+              <a
+                href="/admin/settings"
+                className="inline-block underline font-bold text-rose-800"
+              >
+                Open Settings → Billing &amp; Payments
+              </a>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="inline-block p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                <img
+                  src={upiModal.qrDataUrl}
+                  alt="UPI Payment QR"
+                  className="w-56 h-56 mx-auto"
+                />
+              </div>
+              <p className="text-xs font-bold text-slate-700">UPI ID: {upiModal.upiId}</p>
+              <p className="text-[11px] text-slate-500">
+                Scan with PhonePe, GPay, Paytm or any UPI app — amount ₹{money(upiModal.amount)} auto-fills!
+              </p>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 pt-2">
+            <Button
+              type="button"
+              variant="primary"
+              loading={submitting || Boolean(payingId)}
+              onClick={() => upiModal.onConfirm?.()}
+            >
+              Payment Received — Save Bill
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setUpiModal((p) => ({ ...p, open: false }))}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

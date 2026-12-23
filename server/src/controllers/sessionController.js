@@ -273,7 +273,7 @@ export const paySession = async (req, res, next) => {
         }
       }
       if (!existingBill) {
-        const seq = await getNextSequence(`bill:${restaurantId.toString()}`)
+        const seq = await getNextSequence(restaurantId, 'billNumber')
         await Bill.create({
           restaurantId,
           billNumber: `B-${seq}`,

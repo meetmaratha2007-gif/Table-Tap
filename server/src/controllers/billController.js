@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import QRCode from 'qrcode'
 import { Bill } from '../models/Bill.js'
 import { Restaurant } from '../models/Restaurant.js'
 import { MenuItem } from '../models/MenuItem.js'
@@ -241,7 +242,7 @@ export const createBill = async (req, res, next) => {
         : 'cash'
       : ''
 
-    const seq = await getNextSequence(`bill:${restaurantId.toString()}`)
+    const seq = await getNextSequence(restaurantId, 'billNumber')
     const billNumber = `B-${seq}`
 
     const bill = await Bill.create({
@@ -424,6 +425,57 @@ export const deleteBill = async (req, res, next) => {
       })
     }
     return res.status(200).json({ success: true, message: 'Unpaid bill deleted' })
+  } catch (error) {
+    next(error)
+  }
+}
+
+/**
+ * @route   GET /api/bills/upi-qr?amount=221.49&note=Table+1
+ * @desc    Generate a dynamic UPI QR code PNG data URL for the exact bill amount
+ * @access  Owner, Manager, Reception
+ */
+export const getUpiQr = async (req, res, next) => {
+  try {
+    const restaurantId = req.user.restaurantId
+    const amount = Number(req.query.amount)
+    const note = String(req.query.note || 'Cafe Bill').trim().slice(0, 60)
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Bill amount must be greater than ₹0.',
+      })
+    }
+
+    const restaurant = await Restaurant.findById(restaurantId).select('name settings.upiId').lean()
+    const upiId = String(restaurant?.settings?.upiId || '').trim()
+    if (!upiId) {
+      return res.status(400).json({
+        success: false,
+        code: 'UPI_NOT_CONFIGURED',
+        message: 'Please add your Cafe UPI ID in Settings → Billing & Payments first.',
+      })
+    }
+
+    const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
+      restaurant?.name || 'Cafe'
+    )}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`
+
+    const qrDataUrl = await QRCode.toDataURL(upiLink, {
+      width: 320,
+      margin: 2,
+      color: { dark: '#0f172a', light: '#ffffff' },
+    })
+
+    return res.status(200).json({
+      success: true,
+      upiId,
+      cafeName: restaurant?.name || 'Cafe',
+      amount: Number(amount.toFixed(2)),
+      upiLink,
+      qrDataUrl,
+    })
   } catch (error) {
     next(error)
   }

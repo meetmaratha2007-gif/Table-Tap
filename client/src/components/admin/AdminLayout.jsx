@@ -322,8 +322,8 @@ export default function AdminLayout() {
     }
   }
 
-  // Navigation Items
-  const overviewItems = useMemo(
+  // Navigation Items — ordered by daily priority for cafe owners & staff
+  const primaryItems = useMemo(
     () => [
       ...(isOwnerOrManager
         ? [
@@ -334,20 +334,8 @@ export default function AdminLayout() {
               desc: 'Today overview & charts',
               spinOnLand: true,
             },
-            {
-              path: '/admin/reports',
-              label: 'Report & CSV',
-              icon: FileSpreadsheet,
-              desc: 'Sales, GST, payments & CSV',
-            },
           ]
         : []),
-    ],
-    [isOwnerOrManager]
-  )
-
-  const operationsItems = useMemo(
-    () => [
       ...(isManagerial
         ? [
             {
@@ -356,14 +344,30 @@ export default function AdminLayout() {
               icon: ClipboardList,
               desc: 'Live orders counter',
             },
+            {
+              path: '/admin/billing',
+              label: 'Billing',
+              icon: Receipt,
+              desc: 'POS bills, Cash & UPI QR',
+            },
           ]
         : []),
-      {
-        path: '/admin/service',
-        label: role === 'staff' ? 'Waiter' : 'Service',
-        icon: UtensilsCrossed,
-        desc: 'Waiter station & table bells',
-      },
+      ...(isOwnerOrManager
+        ? [
+            {
+              path: '/admin/menu',
+              label: 'Menu',
+              icon: BookOpen,
+              desc: 'Dishes, photos & toggles',
+            },
+            {
+              path: '/admin/setup/tables',
+              label: 'Tables & QR',
+              icon: QrCode,
+              desc: 'Add tables & print QR',
+            },
+          ]
+        : []),
       ...(isManagerial
         ? [
             {
@@ -371,12 +375,6 @@ export default function AdminLayout() {
               label: 'Tables',
               icon: Grid3X3,
               desc: 'Table floor & bills',
-            },
-            {
-              path: '/admin/billing',
-              label: 'Billing',
-              icon: Receipt,
-              desc: 'POS bills, Cash & Unpaid',
             },
             {
               path: '/admin/guests',
@@ -387,27 +385,39 @@ export default function AdminLayout() {
           ]
         : []),
     ],
-    [isManagerial]
+    [isOwnerOrManager, isManagerial]
   )
 
-  const setupItems = useMemo(
+  const secondaryItems = useMemo(
     () => [
       ...(isOwnerOrManager
         ? [
             {
-              path: '/admin/menu',
-              label: 'Menu',
-              icon: BookOpen,
-              desc: 'Dishes & photos',
-            },
-            {
-              path: '/admin/setup/tables',
-              label: 'Tables & QR',
-              icon: QrCode,
-              desc: 'Add tables & print QR',
+              path: '/admin/reports',
+              label: 'Report & CSV',
+              icon: FileSpreadsheet,
+              desc: 'Sales, GST, payments & CSV',
             },
           ]
         : []),
+      {
+        path: '/admin/service',
+        label: role === 'staff' ? 'Waiter' : 'Service',
+        icon: UtensilsCrossed,
+        desc: 'Waiter station & table bells',
+      },
+    ],
+    [isOwnerOrManager, role]
+  )
+
+  const personalItems = useMemo(
+    () => [
+      {
+        path: '/admin/account',
+        label: 'My Account',
+        icon: User,
+        desc: 'Profile & security',
+      },
       ...(isOwner
         ? [
             {
@@ -419,30 +429,17 @@ export default function AdminLayout() {
           ]
         : []),
     ],
-    [isOwnerOrManager, isOwner]
-  )
-
-  const personalItems = useMemo(
-    () => [
-      {
-        path: '/admin/account',
-        label: 'My Account',
-        icon: User,
-        desc: 'Profile & security',
-      },
-    ],
-    []
+    [isOwner]
   )
 
   const navSections = useMemo(
     () =>
       [
-        { title: 'Overview', items: overviewItems },
-        { title: 'Live Operations', items: operationsItems },
-        { title: 'Setup & Config', items: setupItems },
-        { title: 'Personal', items: personalItems },
+        { title: 'Main', items: primaryItems },
+        { title: 'More', items: secondaryItems },
+        { title: 'Account', items: personalItems },
       ].filter((sec) => sec.items.length > 0),
-    [overviewItems, operationsItems, setupItems, personalItems]
+    [primaryItems, secondaryItems, personalItems]
   )
 
   // Page titles by path

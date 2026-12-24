@@ -862,7 +862,10 @@ export default function CustomerMenuPage() {
         isDark ? 'customer-dark bg-[#070b14]' : 'bg-[#ECE8E1]'
       }`}
     >
-      <div className="customer-phone-shell min-h-screen sm:min-h-[calc(100vh-2rem)] w-full max-w-[430px] mx-auto bg-[#F8F6F2] text-stone-900 pb-32 relative sm:rounded-[28px] sm:border sm:border-stone-200/90 sm:shadow-xl transition-colors duration-300">
+      <div
+        className="customer-phone-shell min-h-screen sm:min-h-[calc(100vh-2rem)] w-full max-w-[430px] mx-auto bg-[#FAF7F2] text-[#1A1512] pb-32 relative sm:rounded-[28px] sm:border sm:border-[#EAE4DC] sm:shadow-xl transition-colors duration-300"
+        style={{ fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" }}
+      >
       {/* ── 1. Header (Sidebar Button, Restaurant, Table Chip, Search, Veg-only) ── */}
       <CustomerHeader
         restaurant={restaurant}
@@ -937,12 +940,12 @@ export default function CustomerMenuPage() {
               className="space-y-3 scroll-mt-44"
             >
               {/* Category Header with Item Count */}
-              <div className="flex items-center justify-between pb-2 border-b border-stone-200/90 pt-1">
-                <h2 className="font-black text-base sm:text-lg text-stone-900 tracking-tight flex items-center gap-2">
-                  <CategoryIcon name={category.name} className="w-4 h-4 text-orange-600 shrink-0" />
+              <div className="flex items-center justify-between pt-1">
+                <h2 className="font-bold text-[15px] text-[#1A1512] tracking-tight flex items-center gap-2">
+                  <CategoryIcon name={category.name} className="w-4 h-4 text-[#0284C7] shrink-0" />
                   <span>{loc(category.name, category.nameHi)}</span>
                 </h2>
-                <span className="text-xs font-bold text-stone-400 tabular-nums">
+                <span className="text-[12px] font-medium text-[#8C847B] tabular-nums">
                   {category.items.length}{' '}
                   {lang === 'hi'
                     ? 'व्यंजन'
@@ -953,7 +956,7 @@ export default function CustomerMenuPage() {
               </div>
 
               {/* Items List in this Category */}
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 {category.items.map((item) => (
                   <MenuItemRow
                     key={item.id}

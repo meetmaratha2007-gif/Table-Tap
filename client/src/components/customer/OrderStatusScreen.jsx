@@ -21,35 +21,40 @@ export function StatusStepper({ status = 'placed', lang = 'en' }) {
   const currentIndex = Math.max(0, stepOrder.indexOf(status))
 
   return (
-    <div className="py-2">
+    <div className="py-1.5">
       <div className="flex items-center justify-between relative">
         {/* Continuous connector line */}
-        <div className="absolute left-6 right-6 top-3 h-0.5 bg-slate-200 -z-0" />
-        <div
-          className="absolute left-6 top-3 h-0.5 bg-emerald-500 transition-all duration-500 -z-0"
-          style={{
-            width: `${(currentIndex / (STATUS_STEPS.length - 1)) * 100}%`,
-          }}
-        />
+        <div className="absolute left-7 right-7 top-3.5 h-[2px] bg-[#E6E0D8] -z-0">
+          <div
+            className="h-full bg-[#10B981] transition-all duration-500"
+            style={{
+              width: `${(currentIndex / (STATUS_STEPS.length - 1)) * 100}%`,
+            }}
+          />
+        </div>
 
         {STATUS_STEPS.map((step, idx) => {
           const isDone = idx <= currentIndex
           const isCurrent = idx === currentIndex
 
           return (
-            <div key={step.key} className="flex flex-col items-center relative z-10 min-w-[50px]">
+            <div key={step.key} className="flex flex-col items-center relative z-10 min-w-[54px]">
               <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-all duration-300 ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition-all duration-300 ${
                   isDone
-                    ? 'bg-emerald-500 text-white shadow-xs'
-                    : 'bg-white border-2 border-slate-300 text-slate-400'
-                } ${isCurrent ? 'ring-4 ring-emerald-100 scale-110' : ''}`}
+                    ? 'bg-[#10B981] text-white'
+                    : 'bg-white border-2 border-[#D9D3CA] text-[#8C847B]'
+                } ${isCurrent ? 'ring-4 ring-[#D1FAE5]' : ''}`}
               >
                 {isDone ? '✓' : idx + 1}
               </div>
               <span
-                className={`text-[10px] mt-1.5 text-center font-bold tracking-tight whitespace-nowrap ${
-                  isDone ? 'text-slate-800' : 'text-slate-400'
+                className={`text-[11px] mt-1.5 text-center whitespace-nowrap ${
+                  isCurrent
+                    ? 'font-bold text-[#10B981]'
+                    : isDone
+                    ? 'font-semibold text-[#1A1512]'
+                    : 'font-medium text-[#8C847B]'
                 }`}
               >
                 {lang === 'hi' ? step.hi : step.en}

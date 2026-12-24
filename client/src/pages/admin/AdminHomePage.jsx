@@ -175,7 +175,7 @@ export default function AdminHomePage() {
                     7-Day Revenue Trend
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Daily collections settled via TableTap
+                    Daily collections settled via KhanaPe
                   </p>
                 </div>
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">

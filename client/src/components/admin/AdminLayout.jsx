@@ -38,6 +38,7 @@ import {
   stopWaiterAlertLoop,
 } from '../../utils/audioAlert'
 import { applyBrandColor } from '../../utils/brandTheme'
+import { KhanaPeIcon } from '../shared/KhanaPeLogo'
 import BottomSheet from '../ui/BottomSheet'
 import GlassSidebarNav from './GlassSidebarNav'
 
@@ -498,7 +499,7 @@ export default function AdminLayout() {
             collapsed ? 'w-[68px]' : 'w-56'
           }`}
         >
-          {/* Sidebar Header: TableTap + POS badge */}
+          {/* Sidebar Header: KhanaPe + POS badge */}
           <div
             className={`h-14 px-4 flex items-center justify-between border-b ${
               isDark ? 'border-[#1E4D8C]' : 'border-[#C5DCF0]'
@@ -508,11 +509,7 @@ export default function AdminLayout() {
               to={isOwnerOrManager ? '/admin/home' : '/admin/orders'}
               className="flex items-center gap-2.5 overflow-hidden"
             >
-              <img
-                src="/tabletap-logo.png"
-                alt="TableTap"
-                className="w-7 h-7 rounded-[6px] shrink-0"
-              />
+              <KhanaPeIcon className="w-7 h-7 shrink-0" />
               {!collapsed && (
                 <span className="flex items-center gap-2 min-w-0">
                   <span
@@ -520,7 +517,7 @@ export default function AdminLayout() {
                       isDark ? 'text-[#F0F7FF]' : 'text-[#021024]'
                     }`}
                   >
-                    TableTap
+                    Khana<span className="text-orange-500">Pe</span>
                   </span>
                   <span
                     className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[4px] border shrink-0 ${
@@ -599,7 +596,7 @@ export default function AdminLayout() {
                       isDark ? 'text-[#F0F7FF]' : 'text-[#021024]'
                     }`}
                   >
-                    {user?.restaurant?.name || 'TableTap Cafe'}
+                    {user?.restaurant?.name || 'KhanaPe Cafe'}
                   </p>
                   <p className="text-[11px] text-[#5483B3] uppercase tracking-wider mt-0.5">
                     {role}
@@ -665,11 +662,7 @@ export default function AdminLayout() {
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               {/* Mobile Brand Logo */}
               <div className="md:hidden flex items-center gap-2 shrink-0">
-                <img
-                  src="/tabletap-logo.png"
-                  alt="TableTap"
-                  className="w-7 h-7 rounded-[6px]"
-                />
+                <KhanaPeIcon className="w-7 h-7" />
               </div>
 
               {/* Page Title */}
@@ -1055,7 +1048,7 @@ export default function AdminLayout() {
                   className="w-full flex items-center justify-center gap-2 p-3 min-h-[46px] rounded-xl border border-[#052659] bg-[#E6F2FC] text-[#021024] font-bold text-xs hover:bg-[#C1E8FF] transition cursor-pointer"
                 >
                   <Compass className="w-4 h-4 text-[#052659] shrink-0" />
-                  <span>Install TableTap App on Home Screen</span>
+                  <span>Install KhanaPe App on Home Screen</span>
                 </button>
               )}
 

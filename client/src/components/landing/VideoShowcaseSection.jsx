@@ -208,14 +208,14 @@ export default function VideoShowcaseSection() {
               <h2 className="font-display text-3xl sm:text-5xl font-black text-white leading-[1.08] tracking-tight">
                 {isHi ? (
                   <>
-                    TableTap को{' '}
+                    KhanaPe को{' '}
                     <span className="bg-gradient-to-r from-amber-200 via-orange-400 to-amber-500 bg-clip-text text-transparent">
                       लाइव चलते देखें।
                     </span>
                   </>
                 ) : (
                   <>
-                    See TableTap{' '}
+                    See KhanaPe{' '}
                     <span className="bg-gradient-to-r from-amber-200 via-orange-400 to-amber-500 bg-clip-text text-transparent">
                       in live action.
                     </span>

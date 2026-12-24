@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
             <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-xl lg:rounded-2xl bg-white text-orange-600 font-black text-lg lg:text-xl flex items-center justify-center shadow-lg">
               T
             </div>
-            <span className="text-xl lg:text-2xl font-black tracking-tight text-white">TableTap</span>
+            <span className="text-xl lg:text-2xl font-black tracking-tight text-white">KhanaPe</span>
           </div>
           <span className="lg:hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/15 text-orange-100 border border-white/20">
             Admin Portal
@@ -122,7 +122,7 @@ export default function AdminLoginPage() {
 
         {/* Bottom footer credit */}
         <div className="hidden lg:block relative z-10 text-xs text-orange-200/70">
-          &copy; {new Date().getFullYear()} TableTap Inc. All rights reserved.
+          &copy; {new Date().getFullYear()} KhanaPe Inc. All rights reserved.
         </div>
       </div>
 

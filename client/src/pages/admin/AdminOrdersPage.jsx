@@ -152,9 +152,9 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     document.title =
-      newOrdersCount > 0 ? `(${newOrdersCount}) New Orders • TableTap` : 'Orders Counter • TableTap'
+      newOrdersCount > 0 ? `(${newOrdersCount}) New Orders • KhanaPe` : 'Orders Counter • KhanaPe'
     return () => {
-      document.title = 'TableTap'
+      document.title = 'KhanaPe'
     }
   }, [newOrdersCount])
 

@@ -68,7 +68,7 @@ export default function SuperAdminLoginPage() {
           className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to TableTap</span>
+          <span>Back to KhanaPe</span>
         </Link>
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           <ShieldCheck className="w-3.5 h-3.5 text-slate-700" />
@@ -120,7 +120,7 @@ export default function SuperAdminLoginPage() {
                     setEmail(e.target.value)
                     if (error) setError('')
                   }}
-                  placeholder="admin@tabletap.in"
+                  placeholder="admin@khanape.in"
                   className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none transition"
                 />
               </div>
@@ -176,7 +176,7 @@ export default function SuperAdminLoginPage() {
       </main>
 
       <footer className="max-w-5xl w-full mx-auto text-center text-[11px] text-slate-400">
-        TableTap Platform Administration
+        KhanaPe Platform Administration
       </footer>
     </div>
   )

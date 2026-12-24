@@ -172,7 +172,7 @@ export default function AppleCafeScrollShowcase() {
     <section
       id="problem"
       ref={sectionRef}
-      aria-label="TableTap 3D Interactive Cafe Showcase"
+      aria-label="KhanaPe 3D Interactive Cafe Showcase"
       className="relative bg-[#070707] w-full"
       style={{ height: isMobile ? '410vh' : '520vh', scrollMarginTop: '64px' }}
     >
@@ -201,7 +201,7 @@ export default function AppleCafeScrollShowcase() {
           >
             <img
               src="/landing/studio-cafe-hero.webp"
-              alt="TableTap smart walnut cafe table with iced coffee and QR stand"
+              alt="KhanaPe smart walnut cafe table with iced coffee and QR stand"
               className="w-full h-full object-cover object-center opacity-70"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-[#070707]/45 to-[#070707]/65" />

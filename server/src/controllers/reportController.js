@@ -350,7 +350,7 @@ const computeDetailedReportData = async (restaurantId, range = 'today') => {
 
   return {
     range: normalizedRange,
-    restaurantName: restaurant?.name || 'TableTap Cafe',
+    restaurantName: restaurant?.name || 'KhanaPe Cafe',
     taxPercent,
     serviceChargePercent,
     grossSales: grossPaise / 100,
@@ -406,7 +406,7 @@ export const exportReportCsv = async (req, res, next) => {
     const report = await computeDetailedReportData(restaurantId, range)
 
     const lines = [
-      ['TableTap Sales & Payment Report', report.restaurantName, `Range: ${report.range}`]
+      ['KhanaPe Sales & Payment Report', report.restaurantName, `Range: ${report.range}`]
         .map(escapeCsvField)
         .join(','),
       [],

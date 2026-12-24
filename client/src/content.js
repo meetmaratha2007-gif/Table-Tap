@@ -1,4 +1,4 @@
-// ─── TableTap Content Data ─────────────────────────────────────────────────────
+// ─── KhanaPe Content Data ─────────────────────────────────────────────────────
 // All user-visible copy lives here, keyed by language ('en' | 'hi').
 // Replace API_PLACEHOLDER with your real endpoint when ready.
 
@@ -121,7 +121,7 @@ export const content = {
       product: 'Product',
       contact: 'Contact',
       whatsapp: 'Chat on WhatsApp',
-      copyright: '© 2026 TableTap. All rights reserved.',
+      copyright: '© 2026 KhanaPe. All rights reserved.',
       madeWith: 'Built for the Indian restaurant industry',
     },
   },
@@ -229,7 +229,7 @@ export const content = {
       product: 'उत्पाद',
       contact: 'संपर्क',
       whatsapp: 'WhatsApp पर बात करें',
-      copyright: '© 2026 TableTap. सर्वाधिकार सुरक्षित।',
+      copyright: '© 2026 KhanaPe. सर्वाधिकार सुरक्षित।',
       madeWith: 'भारतीय रेस्टोरेंट उद्योग के लिए निर्मित',
     },
   },

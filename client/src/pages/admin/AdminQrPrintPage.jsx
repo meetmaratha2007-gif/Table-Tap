@@ -324,7 +324,7 @@ export default function AdminQrPrintPage({ onBack = null }) {
                     Scan to view menu & order
                   </p>
                   <span className="text-[8px] font-bold uppercase tracking-wider text-slate-400 mt-2 block">
-                    Powered by TableTap
+                    Powered by KhanaPe
                   </span>
                 </div>
               </div>

@@ -922,7 +922,7 @@ export default function AdminTablesPage() {
               <div className="text-center pt-3 text-[10px] space-y-0.5">
                 <p className="font-bold">Thank you for visiting!</p>
                 <p>Please visit again.</p>
-                <p className="text-[9px] pt-1 opacity-70">Powered by TableTap</p>
+                <p className="text-[9px] pt-1 opacity-70">Powered by KhanaPe</p>
               </div>
             </div>
           </div>,

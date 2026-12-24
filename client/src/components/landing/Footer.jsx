@@ -1,6 +1,7 @@
 import React from 'react'
 import { useLang } from '../../context/LangContext'
 import { WHATSAPP_URL } from '../../content'
+import KhanaPeLogo from '../shared/KhanaPeLogo'
 
 const WhatsAppIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
@@ -32,8 +33,8 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
           <div>
-            <div className="font-display font-bold text-2xl mb-2">
-              Table<span className="text-orange-400">Tap</span>
+            <div className="mb-3">
+              <KhanaPeLogo variant="dark" showDomain iconClassName="w-8 h-8" textClassName="font-display text-2xl" />
             </div>
             <p className="text-white/40 text-sm leading-relaxed max-w-sm">
               {c.tagline}
@@ -60,7 +61,7 @@ export default function Footer() {
             <h4 className="text-white/60 text-xs uppercase tracking-widest mb-4">
               {c.contact}
             </h4>
-            <p className="text-white/40 text-sm">hello@tabletap.in</p>
+            <p className="text-white/40 text-sm">hello@khanape.in</p>
             <p className="text-white/40 text-sm mt-1">+91 98765 43210</p>
             <div className="mt-4">
               <a

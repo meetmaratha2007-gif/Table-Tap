@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Snowflake, Gift, Check, Smartphone, ChefHat, TrendingUp } from 'lucide-react'
 import { WHATSAPP_URL } from '../content'
+import KhanaPeLogo from '../components/shared/KhanaPeLogo'
 
 const PLANS = [
   {
@@ -14,7 +15,7 @@ const PLANS = [
     savings: 'Christmas price · Save ₹1,500/mo',
     featured: false,
     mobileOrder: 'order-2 md:order-1',
-    msg: 'Hi TableTap! I want to claim the Christmas Special Offer for the Monthly plan (₹1,499/mo, regular ₹2,999/mo) with the 14-day free trial.',
+    msg: 'Hi KhanaPe! I want to claim the Christmas Special Offer for the Monthly plan (₹1,499/mo, regular ₹2,999/mo) with the 14-day free trial.',
   },
   {
     id: 'annually',
@@ -27,7 +28,7 @@ const PLANS = [
     savings: 'Save ₹12,000 this Christmas',
     featured: true,
     mobileOrder: 'order-1 md:order-2',
-    msg: 'Hi TableTap! I want to claim the Christmas Special Offer for the Annual plan (₹499/mo · ₹5,988/year, regular ₹1,499/mo) with the 14-day free trial.',
+    msg: 'Hi KhanaPe! I want to claim the Christmas Special Offer for the Annual plan (₹499/mo · ₹5,988/year, regular ₹1,499/mo) with the 14-day free trial.',
   },
   {
     id: 'quarterly',
@@ -40,7 +41,7 @@ const PLANS = [
     savings: 'Save ₹3,600 this Christmas',
     featured: false,
     mobileOrder: 'order-3 md:order-3',
-    msg: 'Hi TableTap! I want to claim the Christmas Special Offer for the Quarterly plan (₹799/mo · ₹2,397/quarter, regular ₹1,999/mo) with the 14-day free trial.',
+    msg: 'Hi KhanaPe! I want to claim the Christmas Special Offer for the Quarterly plan (₹799/mo · ₹2,397/quarter, regular ₹1,999/mo) with the 14-day free trial.',
   },
 ]
 
@@ -72,7 +73,7 @@ const RIGHT_ORNAMENTS = [
 ]
 
 const DEMO_WHATSAPP_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
-  'Hi TableTap! I would like a quick demo and details on the Christmas Special Offer.'
+  'Hi KhanaPe! I would like a quick demo and details on the Christmas Special Offer.'
 )}`
 
 const FEATURE_GROUPS = [
@@ -337,22 +338,15 @@ export default function PricingPage() {
       <div className="relative z-10 w-full bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#14532d] border-b border-amber-400/30 shadow-[0_4px_24px_-8px_rgba(185,28,28,0.65)]">
         <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wide text-amber-100">
           <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-          <span>Christmas Special Sale — Up to 67% OFF on TableTap Plans</span>
+          <span>Christmas Special Sale — Up to 67% OFF on KhanaPe Plans</span>
           <Snowflake className="w-3.5 h-3.5 text-amber-200/80 shrink-0 hidden sm:inline" />
         </div>
       </div>
 
       {/* Subtle Top Bar */}
       <header className="relative z-10 w-full max-w-5xl mx-auto px-5 pt-4 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2.5">
-          <img
-            src="/tabletap-logo.png"
-            alt="TableTap"
-            className="w-7 h-7 rounded-lg shrink-0"
-          />
-          <span className="text-sm font-bold tracking-tight text-white">
-            Table<span className="text-amber-400">Tap</span>
-          </span>
+        <Link to="/" className="inline-flex items-center">
+          <KhanaPeLogo variant="dark" showDomain iconClassName="w-7 h-7" textClassName="text-sm" />
         </Link>
 
         <Link
@@ -574,7 +568,7 @@ export default function PricingPage() {
       </main>
 
       <footer className="relative z-10 pb-4 text-center text-[11px] text-white/30">
-        © {new Date().getFullYear()} TableTap
+        © {new Date().getFullYear()} KhanaPe
       </footer>
     </div>
   )

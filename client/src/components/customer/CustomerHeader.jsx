@@ -50,7 +50,7 @@ export default function CustomerHeader({
           )}
           <div className="min-w-0">
             <h1 className="font-bold text-[14.5px] text-[#1A1512] truncate leading-tight tracking-tight">
-              {restaurant?.name || 'TableTap Cafe'}
+              {restaurant?.name || 'KhanaPe Cafe'}
             </h1>
             {table?.number ? (
               <p className="text-[11px] text-[#6E675F] font-medium mt-0.5 leading-none">

@@ -2,23 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
 import { useLang } from '../../context/LangContext'
 import { WHATSAPP_URL } from '../../content'
-
-const QRIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="2" y="2" width="8" height="8" rx="1" stroke="#f97316" strokeWidth="1.5" />
-    <rect x="4" y="4" width="4" height="4" fill="#f97316" />
-    <rect x="14" y="2" width="8" height="8" rx="1" stroke="#f97316" strokeWidth="1.5" />
-    <rect x="16" y="4" width="4" height="4" fill="#f97316" />
-    <rect x="2" y="14" width="8" height="8" rx="1" stroke="#f97316" strokeWidth="1.5" />
-    <rect x="4" y="16" width="4" height="4" fill="#f97316" />
-    <rect x="14" y="14" width="2" height="2" fill="#f97316" />
-    <rect x="18" y="14" width="2" height="2" fill="#f97316" />
-    <rect x="14" y="18" width="2" height="2" fill="#f97316" />
-    <rect x="18" y="18" width="2" height="2" fill="#f97316" />
-    <rect x="22" y="14" width="2" height="2" fill="#f97316" />
-    <rect x="14" y="22" width="2" height="2" fill="#f97316" />
-  </svg>
-)
+import KhanaPeLogo from '../shared/KhanaPeLogo'
 
 const WhatsAppIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
@@ -73,11 +57,8 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
         {/* Logo */}
-        <a href="#hero" onClick={e => handleNav(e, '#hero')} className="flex items-center gap-1.5 group">
-          <QRIcon />
-          <span className="font-display font-bold text-xl text-white group-hover:text-orange-400 transition-colors">
-            Table<span className="text-orange-400">Tap</span>
-          </span>
+        <a href="#hero" onClick={e => handleNav(e, '#hero')} className="flex items-center group">
+          <KhanaPeLogo variant="dark" iconClassName="w-8 h-8" textClassName="font-display text-xl" />
         </a>
 
         {/* Desktop nav */}

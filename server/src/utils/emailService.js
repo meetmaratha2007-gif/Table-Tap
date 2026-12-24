@@ -136,7 +136,7 @@ export function buildReceiptHtml({
       </div>
     </div>
     <div style="background:#fafafa;padding:12px;text-align:center;font-size:11px;color:#71717a;border-top:1px solid #e4e4e7;">
-      Powered by <strong>TableTap</strong> · Digital Cafe Ordering
+      Powered by <strong>KhanaPe</strong> · Digital Cafe Ordering
     </div>
   </div>
 </body>
@@ -156,7 +156,7 @@ export async function sendEmail({ to, subject, html }) {
   const from =
     process.env.SMTP_FROM ||
     process.env.RESEND_FROM ||
-    (process.env.SMTP_USER ? `TableTap Receipts <${process.env.SMTP_USER}>` : 'TableTap <onboarding@resend.dev>')
+    (process.env.SMTP_USER ? `KhanaPe Receipts <${process.env.SMTP_USER}>` : 'KhanaPe <onboarding@resend.dev>')
 
   if (status.provider === 'resend') {
     const resp = await fetch('https://api.resend.com/emails', {

@@ -154,7 +154,7 @@ export default function ForOwnersSection() {
                 <div className="flex items-center justify-between mb-5">
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-white font-semibold text-sm">TableTap Dashboard</p>
+                      <p className="text-white font-semibold text-sm">KhanaPe Dashboard</p>
                       <span className="text-[10px] text-white/40 border border-white/10 rounded px-1.5 py-0.5 tracking-wide">
                         Sample data
                       </span>

@@ -149,7 +149,7 @@ export default function CustomerSidebar({
                     isDark ? 'text-white' : 'text-slate-900'
                   }`}
                 >
-                  {restaurant?.name || 'TableTap Cafe'}
+                  {restaurant?.name || 'KhanaPe Cafe'}
                 </h2>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
@@ -556,7 +556,7 @@ export default function CustomerSidebar({
             </div>
           </div>
 
-          {/* ── 5. Footer: Cafe Address & TableTap Credit ── */}
+          {/* ── 5. Footer: Cafe Address & KhanaPe Credit ── */}
           <div
             className={`px-4 py-3 border-t text-[11px] space-y-1 shrink-0 ${
               isDark ? 'border-white/10 text-slate-400' : 'border-stone-200/80 text-stone-500'
@@ -569,7 +569,7 @@ export default function CustomerSidebar({
               </div>
             )}
             <p className="text-[10px] font-semibold uppercase tracking-wider opacity-65 pt-0.5">
-              TableTap QR Dining
+              KhanaPe QR Dining
             </p>
           </div>
         </aside>

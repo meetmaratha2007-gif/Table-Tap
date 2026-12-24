@@ -86,7 +86,7 @@ function FloatingPhone() {
         />
       </mesh>
 
-      {/* App Header on Phone Screen: "TableTap" */}
+      {/* App Header on Phone Screen: "KhanaPe" */}
       <mesh position={[0, 0.62, 0.061]}>
         <boxGeometry args={[0.44, 0.06, 0.002]} />
         <meshStandardMaterial color="#f97316" emissive="#f97316" emissiveIntensity={0.8} />

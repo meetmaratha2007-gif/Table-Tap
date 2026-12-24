@@ -512,7 +512,7 @@ export default function SuperAdminDashboardPage() {
   }, [overview])
 
   const pageMeta = {
-    overview: { title: 'Platform Overview', sub: 'Live snapshot across all TableTap restaurants' },
+    overview: { title: 'Platform Overview', sub: 'Live snapshot across all KhanaPe restaurants' },
     restaurants: { title: 'Restaurants', sub: 'Onboard, manage plans, extend pilots, and monitor usage' },
     leads: { title: 'Pilot Leads', sub: 'Incoming requests from the landing page pilot form' },
     system: { title: 'Security & System', sub: 'Account security and live infrastructure status' },
@@ -528,7 +528,7 @@ export default function SuperAdminDashboardPage() {
           </div>
           <div className="min-w-0">
             <p className="text-sm font-bold text-slate-900 tracking-tight leading-none">
-              TableTap
+              KhanaPe
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
               Super Admin
@@ -1494,7 +1494,7 @@ export default function SuperAdminDashboardPage() {
                       type="button"
                       onClick={() =>
                         copyText(
-                          `TableTap Login\nCafe: ${createdCredentials.restaurantName}\nEmail: ${createdCredentials.ownerEmail}\nPassword: ${createdCredentials.password}\nAdmin: ${window.location.origin}/admin/login\nMenu: ${window.location.origin}/r/${createdCredentials.slug}`,
+                          `KhanaPe Login\nCafe: ${createdCredentials.restaurantName}\nEmail: ${createdCredentials.ownerEmail}\nPassword: ${createdCredentials.password}\nAdmin: ${window.location.origin}/admin/login\nMenu: ${window.location.origin}/r/${createdCredentials.slug}`,
                           'new-all'
                         )
                       }

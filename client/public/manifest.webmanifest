@@ -1,12 +1,12 @@
 {
-  "name": "TableTap Admin",
-  "short_name": "TableTap",
-  "description": "Manage live cafe orders, tables, menu, billing, and reports from your phone.",
+  "name": "KhanaPe Admin",
+  "short_name": "KhanaPe",
+  "description": "Manage live cafe orders, tables, menu, billing, and reports with KhanaPe.",
   "start_url": "/admin/orders",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F5F4F0",
+  "background_color": "#F2F7FC",
   "theme_color": "#f97316",
   "icons": [
     {

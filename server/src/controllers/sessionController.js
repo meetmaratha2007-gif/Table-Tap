@@ -6,7 +6,7 @@ import { Bill } from '../models/Bill.js'
 import { getNextSequence } from '../models/Counter.js'
 import { getIO } from '../config/socket.js'
 import { recalculateSessionTotals } from '../utils/orderCalculations.js'
-import { syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
+import { syncOrderToGoogleSheet, syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
 import { Restaurant } from '../models/Restaurant.js'
 import { buildReceiptHtml, sendEmail, getEmailServiceStatus } from '../utils/emailService.js'
 
@@ -311,8 +311,13 @@ export const paySession = async (req, res, next) => {
       console.error('Failed to persist Bill record on session pay:', billErr.message)
     }
 
-    // 7. Non-blocking Google Sheets payment auto-sync
+    // 7. Non-blocking Google Sheets payment + order rows update (backfills customerName/phone if entered at bill time)
     void syncPaymentToGoogleSheet(restaurantId, updatedSession)
+    if (updatedSession.customerName || updatedSession.customerPhone) {
+      for (const ord of orders) {
+        void syncOrderToGoogleSheet(restaurantId, ord, updatedSession)
+      }
+    }
 
     // 8. Auto-send digital receipt email ONLY after payment is confirmed (non-blocking)
     if (updatedSession.customerEmail && getEmailServiceStatus().ready) {

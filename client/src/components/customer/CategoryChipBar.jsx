@@ -500,14 +500,14 @@ export default function CategoryChipBar({
                   : 'blur(12px) saturate(160%)',
                 border: isDark
                   ? '1px solid rgba(251, 146, 60, 0.45)'
-                  : '1px solid rgba(249, 115, 22, 0.42)',
+                  : '1px solid rgba(245, 158, 11, 0.55)',
                 boxShadow: isDragging
                   ? isDark
                     ? '0 10px 26px -4px rgba(249, 115, 22, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35)'
-                    : '0 10px 26px -4px rgba(249, 115, 22, 0.34), inset 0 1px 2px rgba(255, 255, 255, 0.95)'
+                    : '0 8px 20px -4px rgba(245, 158, 11, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.95)'
                   : isDark
                   ? '0 4px 14px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
-                  : '0 4px 14px -2px rgba(249, 115, 22, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+                  : '0 2px 8px -2px rgba(245, 158, 11, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
               }}
             >
               {/* Refractive liquid specular highlight */}
@@ -540,10 +540,10 @@ export default function CategoryChipBar({
                   isLit
                     ? isDark
                       ? 'text-orange-300 border-transparent'
-                      : 'text-orange-600 border-transparent'
+                      : 'text-[#0284C7] border-transparent'
                     : isDark
                     ? 'text-slate-300 hover:text-white bg-white/8 border-white/10'
-                    : 'text-stone-700 hover:text-stone-900 bg-white/55 border-stone-200/75'
+                    : 'text-[#44403C] hover:text-[#161412] bg-white border-[#EAE5DD]'
                 }`}
               >
                 <CategoryIcon
@@ -552,10 +552,10 @@ export default function CategoryChipBar({
                     isLit
                       ? isDark
                         ? 'text-orange-300'
-                        : 'text-orange-600'
+                        : 'text-[#0284C7]'
                       : isDark
                       ? 'text-slate-400'
-                      : 'text-stone-500'
+                      : 'text-[#78716C]'
                   }`}
                   style={
                     item.isAll
@@ -573,10 +573,10 @@ export default function CategoryChipBar({
                       isLit
                         ? isDark
                           ? 'bg-orange-400/20 text-orange-200'
-                          : 'bg-orange-500/15 text-orange-700'
+                          : 'bg-[#E0F2FE] text-[#0284C7]'
                         : isDark
                         ? 'bg-white/10 text-slate-300'
-                        : 'bg-stone-200/70 text-stone-600'
+                        : 'bg-[#F2EEE8] text-[#78716C]'
                     }`}
                   >
                     {item.count}

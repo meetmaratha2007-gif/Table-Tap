@@ -40,32 +40,32 @@ export default function MenuItemRow({
 
   return (
     <article
-      className={`bg-white rounded-2xl px-3 py-2.5 border transition-all duration-150 flex items-center justify-between gap-3 ${
+      className={`bg-white rounded-2xl p-3 border transition-all duration-150 flex items-center justify-between gap-3 ${
         isAvailable
-          ? 'border-stone-200/80 hover:border-orange-200 shadow-2xs'
-          : 'border-stone-200/50 bg-stone-50/70 opacity-70'
+          ? 'border-[#EAE5DD] hover:border-[#D6D0C6]'
+          : 'border-[#EAE5DD]/70 bg-white/80 opacity-85'
       }`}
     >
-      {/* Left: Square Rounded Photo + Dish Title / Veg / Price */}
+      {/* Left: Crisp Square Food Photo + Dish Info */}
       <div
         onClick={() => onOpenSheet?.(item)}
         className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
       >
         <div
-          className={`w-16 h-16 rounded-xl overflow-hidden relative border border-stone-200/80 bg-stone-100 shrink-0 ${
+          className={`w-[74px] h-[74px] rounded-xl overflow-hidden relative border border-[#EAE5DD] bg-[#F5F2EC] shrink-0 ${
             !isAvailable ? 'grayscale opacity-75' : ''
           }`}
         >
           {imgSrc ? (
             <>
-              {!imgLoaded && <div className="absolute inset-0 bg-slate-200 animate-pulse" />}
+              {!imgLoaded && <div className="absolute inset-0 bg-[#EFECE6] animate-pulse" />}
               <img
                 src={imgSrc}
                 alt={item.name}
                 loading="lazy"
                 decoding="async"
-                width="64"
-                height="64"
+                width="74"
+                height="74"
                 onLoad={() => setImgLoaded(true)}
                 onError={() => {
                   setImgError(true)
@@ -82,50 +82,59 @@ export default function MenuItemRow({
         </div>
 
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="font-bold text-sm text-slate-900 truncate leading-snug">
+          <h3 className="font-bold text-[14px] text-[#161412] truncate leading-snug">
             {loc ? loc(item.name, item.nameHi) : item.name}
           </h3>
 
           <div className="flex items-center gap-1.5 flex-wrap">
             <FoodMark isVeg={item.isVeg} size="sm" />
-            <span className="font-bold text-xs text-slate-800 tabular-nums">
+            <span className="font-bold text-xs text-[#161412] tabular-nums">
               ₹{item.price}
             </span>
             {item.hasSpiceLevel && (
               <Flame className="w-3 h-3 text-orange-500 shrink-0" />
             )}
             {item.deals?.length > 0 && (
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded-md">
                 {lang === 'hi' ? 'डील' : 'Deal'}
               </span>
             )}
             {hasOptions && (
-              <span className="text-[10px] font-medium text-slate-400">
+              <span
+                className={`text-[11px] font-semibold ${
+                  isAvailable ? 'text-[#0284C7]' : 'text-[#A8A29E]'
+                }`}
+              >
                 {lang === 'hi' ? 'कस्टम' : 'Customisable'}
               </span>
             )}
-            {!isAvailable && (
-              <span className="text-[10px] font-bold text-rose-600 ml-1">
-                {lang === 'hi' ? 'अनुपलब्ध' : 'Unavailable'}
-              </span>
-            )}
           </div>
+
+          {!isAvailable && (
+            <p className="text-[11px] font-bold text-rose-600 leading-none pt-0.5">
+              {lang === 'hi' ? 'अनुपलब्ध' : 'Unavailable'}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Right: Soft Peach "+ Add" Button or Stepper */}
-      {isAvailable && isTableValid && canOrder && (
+      {/* Right: Crisp Pill "+ Add" / Stepper / "Sold out" */}
+      {!isAvailable ? (
+        <span className="text-[11px] font-semibold text-[#78716C] pr-1 shrink-0">
+          {lang === 'hi' ? 'खत्म' : 'Sold out'}
+        </span>
+      ) : isTableValid && canOrder ? (
         <div className="shrink-0">
           {cartQty > 0 && !hasOptions ? (
             <div
-              className={`h-9 px-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center gap-2 transition-transform ${
+              className={`h-9 px-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#0284C7] flex items-center gap-2 transition-transform ${
                 justBumped ? 'animate-bump scale-105' : ''
               }`}
             >
               <button
                 type="button"
                 onClick={() => handleQtyChange(cartQty - 1)}
-                className="w-6 h-7 flex items-center justify-center font-black text-sm hover:bg-orange-100 rounded-lg cursor-pointer"
+                className="w-6 h-7 flex items-center justify-center font-black text-sm hover:bg-sky-100 rounded-full cursor-pointer"
                 aria-label={`Decrease ${item.name}`}
               >
                 −
@@ -136,7 +145,7 @@ export default function MenuItemRow({
               <button
                 type="button"
                 onClick={() => handleQtyChange(cartQty + 1)}
-                className="w-6 h-7 flex items-center justify-center font-black text-sm hover:bg-orange-100 rounded-lg cursor-pointer"
+                className="w-6 h-7 flex items-center justify-center font-black text-sm hover:bg-sky-100 rounded-full cursor-pointer"
                 aria-label={`Increase ${item.name}`}
               >
                 +
@@ -152,22 +161,22 @@ export default function MenuItemRow({
                   onDirectAdd?.(item)
                 }
               }}
-              className={`h-9 px-3.5 rounded-xl bg-orange-50 hover:bg-orange-100 active:scale-95 text-orange-600 border border-orange-200/90 font-bold text-xs flex items-center gap-1 cursor-pointer select-none transition ${
-                cartQty > 0 ? 'ring-1 ring-orange-400' : ''
+              className={`h-9 px-4 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] active:scale-95 text-[#0284C7] border border-[#BFDBFE] font-bold text-xs flex items-center gap-1 cursor-pointer select-none transition ${
+                cartQty > 0 ? 'ring-1 ring-[#0284C7]' : ''
               }`}
               aria-label={`Add ${item.name}`}
             >
               <span>+</span>
               <span>{lang === 'hi' ? 'जोड़ें' : 'Add'}</span>
               {cartQty > 0 && (
-                <span className="ml-0.5 text-[10px] bg-orange-500 text-white rounded-full px-1.5 font-extrabold">
+                <span className="ml-0.5 text-[10px] bg-[#0284C7] text-white rounded-full px-1.5 font-extrabold">
                   {cartQty}
                 </span>
               )}
             </button>
           )}
         </div>
-      )}
+      ) : null}
     </article>
   )
 }

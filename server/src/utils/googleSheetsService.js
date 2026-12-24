@@ -304,6 +304,15 @@ export function formatKolkataTimestamp(dateVal) {
   return `${y}-${m}-${day} ${hh}:${mm}`
 }
 
+function formatTableLabel(raw) {
+  const val = String(raw || '').trim()
+  if (!val) return ''
+  if (/^walk[- ]?in/i.test(val) || /^counter/i.test(val) || /^table\b/i.test(val)) {
+    return val
+  }
+  return `Table ${val}`
+}
+
 export function buildOrderSheetRow(order, session = null, restaurant = null) {
   const items = Array.isArray(order?.items) ? order.items : []
   const itemsSummary = items
@@ -350,7 +359,7 @@ export function buildOrderSheetRow(order, session = null, restaurant = null) {
   return [
     sheetOrderKey,
     formatKolkataTimestamp(order?.createdAt),
-    `Table ${order?.tableNumber || session?.tableNumber || ''}`,
+    formatTableLabel(order?.tableNumber || session?.tableNumber || ''),
     session?.customerName || 'Walk-in Guest',
     session?.customerPhone || '',
     itemsSummary,
@@ -361,12 +370,36 @@ export function buildOrderSheetRow(order, session = null, restaurant = null) {
   ]
 }
 
+export function buildBillOrderSheetRow(bill) {
+  const items = Array.isArray(bill?.items) ? bill.items : []
+  const itemsSummary = items
+    .map((it) => `${it.quantity || 1}x ${it.name || 'Item'}`)
+    .join(', ')
+
+  const key = bill?.billNumber
+    ? `BILL-${bill.billNumber}`
+    : `BILL-${String(bill?._id || bill?.id || '')}`
+
+  return [
+    key,
+    formatKolkataTimestamp(bill?.createdAt),
+    formatTableLabel(bill?.tableNumber || 'Walk-in'),
+    bill?.customerName || 'Walk-in Guest',
+    bill?.customerPhone || '',
+    itemsSummary,
+    Number((Number(bill?.subtotal) || 0).toFixed(2)),
+    Number((Number(bill?.discountAmount) || 0).toFixed(2)),
+    Number((Number(bill?.total) || 0).toFixed(2)),
+    String(bill?.paymentStatus || 'unpaid'),
+  ]
+}
+
 export function buildPaymentSheetRow(session) {
   const methodKey = String(session?.paymentMethod || 'cash').toLowerCase()
   return [
     String(session?._id || session?.id || ''),
     formatKolkataTimestamp(session?.paidAt || session?.updatedAt),
-    `Table ${session?.tableNumber || ''}`,
+    formatTableLabel(session?.tableNumber || ''),
     session?.customerName || 'Walk-in Guest',
     session?.customerPhone || '',
     METHOD_LABELS[methodKey] || methodKey.toUpperCase(),
@@ -519,6 +552,57 @@ export async function syncOrderToGoogleSheet(restaurantOrId, order, session = nu
     }
   } catch (err) {
     console.warn('[GoogleSheetsSync] Order sync skipped:', err.message)
+  }
+}
+
+export async function syncBillToGoogleSheet(restaurantOrId, bill) {
+  try {
+    const restaurant =
+      restaurantOrId?.settings !== undefined
+        ? restaurantOrId
+        : await Restaurant.findById(restaurantOrId).select('settings').lean()
+
+    if (!restaurant?.settings?.googleSheetsAutoSync) return
+
+    const orderRow = buildBillOrderSheetRow(bill)
+    const orderResult = await dispatchSheetSync({
+      restaurant,
+      action: 'upsertOrder',
+      orderRows: [orderRow],
+    })
+
+    let paymentOk = false
+    if (bill?.paymentStatus === 'paid') {
+      const paymentRow = buildPaymentSheetRow({
+        _id: bill.billNumber ? `BILL-${bill.billNumber}` : bill._id,
+        tableNumber: bill.tableNumber,
+        customerName: bill.customerName,
+        customerPhone: bill.customerPhone,
+        subtotal: bill.subtotal,
+        tax: bill.tax,
+        serviceCharge: bill.serviceCharge,
+        discountAmount: bill.discountAmount,
+        tipAmount: bill.tipAmount || 0,
+        total: bill.total,
+        paymentMethod: bill.paymentMethod,
+        paidAt: bill.paidAt,
+      })
+      const paymentResult = await dispatchSheetSync({
+        restaurant,
+        action: 'upsertPayment',
+        paymentRows: [paymentRow],
+      })
+      paymentOk = paymentResult.ok
+    }
+
+    if (orderResult.ok || paymentOk) {
+      await Restaurant.updateOne(
+        { _id: restaurant._id },
+        { $set: { 'settings.googleSheetsLastSyncedAt': new Date() } }
+      )
+    }
+  } catch (err) {
+    console.warn('[GoogleSheetsSync] Bill sync skipped:', err.message)
   }
 }
 

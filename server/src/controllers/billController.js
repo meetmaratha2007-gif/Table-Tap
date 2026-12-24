@@ -9,7 +9,7 @@ import { ServiceRequest } from '../models/ServiceRequest.js'
 import { Customer, pickAvatarColor } from '../models/Customer.js'
 import { getNextSequence } from '../models/Counter.js'
 import { getIO } from '../config/socket.js'
-import { syncPaymentToGoogleSheet } from '../utils/googleSheetsService.js'
+import { syncBillToGoogleSheet } from '../utils/googleSheetsService.js'
 
 const ALLOWED_METHODS = ['cash', 'upi', 'card', 'bank_transfer']
 
@@ -315,24 +315,8 @@ export const createBill = async (req, res, next) => {
       }
     }
 
-    // Sync paid manual bill to Google Sheets in background
-    if (isPaid) {
-      void syncPaymentToGoogleSheet(restaurantId, {
-        _id: bill._id,
-        tableNumber: bill.tableNumber,
-        customerName: bill.customerName,
-        customerPhone: bill.customerPhone,
-        subtotal: bill.subtotal,
-        tax: bill.tax,
-        serviceCharge: bill.serviceCharge,
-        discountAmount: bill.discountAmount,
-        tipAmount: 0,
-        total: bill.total,
-        paymentMethod: bill.paymentMethod,
-        paidAt: bill.paidAt,
-        paidByName: bill.paidByName,
-      })
-    }
+    // Sync manual bill to Google Sheets (Orders tab always + Payments tab if paid)
+    void syncBillToGoogleSheet(restaurantId, bill)
 
     return res.status(201).json({
       success: true,
@@ -420,21 +404,8 @@ export const payBill = async (req, res, next) => {
       }
     }
 
-    void syncPaymentToGoogleSheet(restaurantId, {
-      _id: bill._id,
-      tableNumber: bill.tableNumber,
-      customerName: bill.customerName,
-      customerPhone: bill.customerPhone,
-      subtotal: bill.subtotal,
-      tax: bill.tax,
-      serviceCharge: bill.serviceCharge,
-      discountAmount: bill.discountAmount,
-      tipAmount: bill.tipAmount || 0,
-      total: bill.total,
-      paymentMethod: bill.paymentMethod,
-      paidAt: bill.paidAt,
-      paidByName: bill.paidByName,
-    })
+    // Sync updated bill to Google Sheets (Orders tab -> paid + Payments tab)
+    void syncBillToGoogleSheet(restaurantId, bill)
 
     return res.status(200).json({
       success: true,

@@ -598,14 +598,36 @@
   }
 }
 
-/* Allow multi-page printing for Admin QR cards */
+/* Allow multi-page printing for Admin QR cards & clean single-receipt printing */
 @media print {
+  .no-print {
+    display: none !important;
+  }
+
   .admin-shell-root,
   .admin-shell-row,
   .admin-shell-col,
   .admin-shell-main {
     height: auto !important;
     overflow: visible !important;
+  }
+
+  body:has(.receipt-print-portal) #root {
+    display: none !important;
+  }
+
+  body:has(.receipt-print-portal) {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipt-print-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }
 

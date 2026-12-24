@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Printer,
   CreditCard,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react'
 import api from '../../services/api'
 import { useSocket } from '../../context/SocketContext'
+import { useAuth } from '../../context/AuthContext'
 import { StatCard } from '../../components/ui/Card'
 import Drawer from '../../components/ui/Drawer'
 import Modal from '../../components/ui/Modal'
@@ -53,7 +55,20 @@ const formatElapsed = (startedAt) => {
 
 export default function AdminTablesPage() {
   const { subscribe, reconnectTrigger } = useSocket()
+  const { restaurant: authRestaurant } = useAuth()
   const { success: toastSuccess, error: toastError } = useToast()
+
+  const [cafeInfo, setCafeInfo] = useState(
+    () => api.getCached('/api/restaurant')?.data?.restaurant || authRestaurant || null
+  )
+
+  useEffect(() => {
+    api.get('/api/restaurant')
+      .then((res) => {
+        if (res.data?.restaurant) setCafeInfo(res.data.restaurant)
+      })
+      .catch(() => {})
+  }, [])
 
   const [tables, setTables] = useState(
     () => api.getCached('/api/tables/status')?.data?.tables || []
@@ -779,75 +794,140 @@ export default function AdminTablesPage() {
         )}
       </Modal>
 
-      {/* ── Printable Bill (Hidden on screen, rendered ONLY when window.print() triggers) ── */}
-      <div className="hidden print:block font-mono text-black text-xs p-4 max-w-sm mx-auto">
-        <div className="text-center pb-3 border-b border-dashed border-black">
-          <h1 className="text-base font-black uppercase">Demo Cafe</h1>
-          <p className="text-[10px]">TableTap Smart Dining</p>
-          <p className="text-[10px] mt-1">
-            Table #{selectedTable?.number} • {new Date().toLocaleDateString()} {new Date().toLocaleTimeString()}
-          </p>
-        </div>
+      {/* ── Printable Cafe Receipt (Rendered via Portal so ONLY this prints cleanly on 1 page) ── */}
+      {selectedTable &&
+        createPortal(
+          <div className="receipt-print-portal hidden print:block bg-white text-black font-mono text-[11px] leading-snug">
+            <div className="mx-auto w-[300px] max-w-full px-3 py-4">
+              {/* Cafe Header */}
+              <div className="text-center pb-2.5 border-b border-dashed border-black">
+                <h1 className="text-[16px] font-black uppercase tracking-wide leading-tight">
+                  {cafeInfo?.name || authRestaurant?.name || 'Cafe'}
+                </h1>
+                {cafeInfo?.address && (
+                  <p className="text-[10px] mt-0.5 leading-tight">{cafeInfo.address}</p>
+                )}
+                {cafeInfo?.phone && (
+                  <p className="text-[10px] mt-0.5">Ph: {cafeInfo.phone}</p>
+                )}
+                {cafeInfo?.settings?.gstin && (
+                  <p className="text-[10px] mt-0.5">GSTIN: {cafeInfo.settings.gstin}</p>
+                )}
+              </div>
 
-        <div className="py-3 border-b border-dashed border-black space-y-1.5">
-          <div className="flex justify-between font-bold text-[11px] pb-1 border-b border-black">
-            <span>Item</span>
-            <span>Qty × Rate</span>
-            <span>Amt (₹)</span>
-          </div>
-
-          {sessionOrders.flatMap((o) => o.items).map((it, i) => {
-            const unitRate = calcItemUnitPrice(it)
-            const lineAmt = calcItemLineTotal(it)
-            return (
-              <div key={i} className="space-y-0.5">
-                <div className="flex justify-between text-[11px]">
-                  <span className="truncate max-w-[140px]">
-                    {it.name}
-                    {it.selectedSize?.name ? ` (${it.selectedSize.name})` : ''}
+              {/* Bill Meta */}
+              <div className="py-2 border-b border-dashed border-black text-[10px] space-y-0.5">
+                <div className="flex justify-between">
+                  <span><strong>Table:</strong> {selectedTable?.number}</span>
+                  <span>
+                    {new Date().toLocaleDateString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
                   </span>
-                  <span>{it.quantity} × {formatMoney(unitRate)}</span>
-                  <span>{formatMoney(lineAmt)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>
+                    <strong>Time:</strong>{' '}
+                    {new Date().toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                  {sessionOrders.length > 0 && (
+                    <span>
+                      <strong>Orders:</strong> {sessionOrders.length}
+                    </span>
+                  )}
+                </div>
+                {(sessionDetail?.customerName || sessionDetail?.customerPhone) && (
+                  <div className="flex justify-between">
+                    <span className="truncate pr-2">
+                      <strong>Guest:</strong> {sessionDetail.customerName || 'Guest'}
+                    </span>
+                    {sessionDetail.customerPhone && (
+                      <span className="shrink-0">{sessionDetail.customerPhone}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Items Table */}
+              <table className="w-full my-2 border-b border-dashed border-black text-[10px]">
+                <thead>
+                  <tr className="border-b border-black text-left">
+                    <th className="py-1 font-bold">ITEM</th>
+                    <th className="py-1 font-bold text-center w-8">QTY</th>
+                    <th className="py-1 font-bold text-right w-12">RATE</th>
+                    <th className="py-1 font-bold text-right w-14">AMT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sessionOrders.flatMap((o) => o.items).map((it, i) => {
+                    const unitRate = calcItemUnitPrice(it)
+                    const lineAmt = calcItemLineTotal(it)
+                    return (
+                      <tr key={i} className="align-top">
+                        <td className="py-1 pr-1 break-words">
+                          {it.name}
+                          {it.selectedSize?.name ? ` (${it.selectedSize.name})` : ''}
+                        </td>
+                        <td className="py-1 text-center">{it.quantity}</td>
+                        <td className="py-1 text-right">{formatMoney(unitRate)}</td>
+                        <td className="py-1 text-right font-semibold">{formatMoney(lineAmt)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+
+              {/* Totals */}
+              <div className="pb-2 border-b border-dashed border-black space-y-1 text-[10.5px]">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>₹{formatMoney(sessionDetail?.subtotal ?? selectedTable?.session?.subtotal)}</span>
+                </div>
+                {Number(sessionDetail?.tax ?? selectedTable?.session?.tax) > 0 && (
+                  <div className="flex justify-between">
+                    <span>GST / Tax</span>
+                    <span>₹{formatMoney(sessionDetail?.tax ?? selectedTable?.session?.tax)}</span>
+                  </div>
+                )}
+                {Number(sessionDetail?.serviceCharge ?? selectedTable?.session?.serviceCharge) > 0 && (
+                  <div className="flex justify-between">
+                    <span>Service Charge</span>
+                    <span>₹{formatMoney(sessionDetail?.serviceCharge ?? selectedTable?.session?.serviceCharge)}</span>
+                  </div>
+                )}
+                {Number(sessionDetail?.discountAmount) > 0 && (
+                  <div className="flex justify-between">
+                    <span>Discount</span>
+                    <span>-₹{formatMoney(sessionDetail.discountAmount)}</span>
+                  </div>
+                )}
+                {Number(sessionDetail?.tipAmount) > 0 && (
+                  <div className="flex justify-between">
+                    <span>Tip</span>
+                    <span>₹{formatMoney(sessionDetail.tipAmount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-black text-[13px] pt-1.5 mt-1 border-t border-black">
+                  <span>GRAND TOTAL</span>
+                  <span>₹{formatMoney(sessionDetail?.total ?? selectedTable?.session?.total)}</span>
                 </div>
               </div>
-            )
-          })}
-        </div>
 
-        <div className="py-2 border-b border-dashed border-black space-y-1 text-[11px]">
-          <div className="flex justify-between">
-            <span>Subtotal:</span>
-            <span>₹{formatMoney(sessionDetail?.subtotal ?? selectedTable?.session?.subtotal)}</span>
-          </div>
-          {Number(sessionDetail?.tax ?? selectedTable?.session?.tax) > 0 && (
-            <div className="flex justify-between">
-              <span>GST / Tax:</span>
-              <span>₹{formatMoney(sessionDetail?.tax ?? selectedTable?.session?.tax)}</span>
+              {/* Footer */}
+              <div className="text-center pt-3 text-[10px] space-y-0.5">
+                <p className="font-bold">Thank you for visiting!</p>
+                <p>Please visit again.</p>
+                <p className="text-[9px] pt-1 opacity-70">Powered by TableTap</p>
+              </div>
             </div>
-          )}
-          {Number(sessionDetail?.serviceCharge ?? selectedTable?.session?.serviceCharge) > 0 && (
-            <div className="flex justify-between">
-              <span>Service Charge:</span>
-              <span>₹{formatMoney(sessionDetail?.serviceCharge ?? selectedTable?.session?.serviceCharge)}</span>
-            </div>
-          )}
-          {Number(sessionDetail?.discountAmount) > 0 && (
-            <div className="flex justify-between">
-              <span>Discount:</span>
-              <span>-₹{formatMoney(sessionDetail.discountAmount)}</span>
-            </div>
-          )}
-          <div className="flex justify-between font-black text-sm pt-1 border-t border-black">
-            <span>GRAND TOTAL:</span>
-            <span>₹{formatMoney(sessionDetail?.total ?? selectedTable?.session?.total)}</span>
-          </div>
-        </div>
-
-        <div className="text-center pt-3 text-[10px]">
-          <p>Thank you for dining with us!</p>
-          <p className="text-[9px] text-gray-500">Powered by TableTap</p>
-        </div>
-      </div>
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

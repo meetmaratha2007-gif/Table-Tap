@@ -51,7 +51,7 @@ export default function Drawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'drawer-title' : undefined}
-      className="fixed inset-0 z-[100] h-[100dvh] overflow-hidden bg-slate-900/50 backdrop-blur-sm animate-fade-in flex justify-end"
+      className="no-print print:hidden fixed inset-0 z-[100] h-[100dvh] overflow-hidden bg-slate-900/50 backdrop-blur-sm animate-fade-in flex justify-end"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.()
       }}

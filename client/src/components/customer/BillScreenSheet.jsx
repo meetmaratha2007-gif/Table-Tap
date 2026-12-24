@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Receipt,
   User,
@@ -9,6 +10,8 @@ import {
   Tag,
   HeartHandshake,
   X,
+  Star,
+  ExternalLink,
 } from 'lucide-react'
 import BottomSheet from '../ui/BottomSheet'
 import api from '../../services/api'
@@ -87,6 +90,16 @@ export default function BillScreenSheet({
   const [paying, setPaying] = useState(false)
   const [paySuccess, setPaySuccess] = useState(null)
   const [payError, setPayError] = useState(null)
+  const [showThankYouPopup, setShowThankYouPopup] = useState(false)
+  const [selectedStars, setSelectedStars] = useState(5)
+
+  const googleReviewHref = useMemo(() => {
+    const direct = restaurant?.googleReviewUrl?.trim()
+    if (direct) return direct
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      `${restaurant?.name || 'Cafe'} ${restaurant?.city || ''}`.trim()
+    )}`
+  }, [restaurant?.googleReviewUrl, restaurant?.name, restaurant?.city])
 
   // Totals
   const hasPlacedOrders = (pastOrders || []).filter((o) => o.status !== 'cancelled').length > 0
@@ -171,6 +184,7 @@ export default function BillScreenSheet({
               trimmedEmail ? ' Your receipt will be emailed automatically once payment is confirmed.' : ''
             }`
       )
+      setShowThankYouPopup(true)
     } catch (err) {
       setPayError(
         err.response?.data?.message ||
@@ -471,6 +485,89 @@ export default function BillScreenSheet({
           )}
         </button>
       </div>
+
+      {/* ── Thank You & Google Review Popup (shown immediately after bill request is sent) ── */}
+      {showThankYouPopup &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[140] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowThankYouPopup(false)
+            }}
+          >
+            <div className="w-full max-w-[340px] bg-white rounded-3xl p-6 shadow-2xl text-center relative animate-scale-in border border-slate-100">
+              <button
+                type="button"
+                onClick={() => setShowThankYouPopup(false)}
+                aria-label="Close"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center absolute top-3.5 right-3.5 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="w-14 h-14 mx-auto mb-3.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
+                <Check className="w-7 h-7" strokeWidth={2.5} />
+              </div>
+
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                {lang === 'hi' ? 'आने के लिए धन्यवाद!' : 'Thanks for coming!'}
+              </h3>
+              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                {lang === 'hi'
+                  ? `आपका बिल अनुरोध ${restaurant?.name ? `${restaurant.name} ` : ''}स्टाफ को भेज दिया गया है। कृपया अपना अनुभव Google पर ज़रूर रेट करें!`
+                  : `Your bill request has been sent to ${restaurant?.name || 'our team'}. We hope you loved dining with us — please rate us on Google!`}
+              </p>
+
+              {/* Interactive 5-Star Strip */}
+              <div className="flex items-center justify-center gap-1.5 my-4">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <a
+                    key={star}
+                    href={googleReviewHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => setSelectedStars(star)}
+                    onClick={() => setSelectedStars(star)}
+                    aria-label={`Rate ${star} stars on Google`}
+                    className="p-1 transition-transform hover:scale-110"
+                  >
+                    <Star
+                      className={`w-7 h-7 transition-colors ${
+                        star <= selectedStars
+                          ? 'text-amber-400 fill-amber-400'
+                          : 'text-slate-200 fill-slate-200'
+                      }`}
+                    />
+                  </a>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <a
+                  href={googleReviewHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setShowThankYouPopup(false)}
+                  className="w-full h-11 rounded-full bg-[#1C1613] hover:bg-[#120E0C] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                >
+                  <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                  <span>{lang === 'hi' ? 'Google पर रेट करें' : 'Rate us on Google'}</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowThankYouPopup(false)}
+                  className="w-full h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  {lang === 'hi' ? 'बाद में' : 'Maybe later'}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </BottomSheet>
   )
 }

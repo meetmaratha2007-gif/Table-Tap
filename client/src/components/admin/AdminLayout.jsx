@@ -512,13 +512,15 @@ export default function AdminLayout() {
               <KhanaPeIcon className="w-7 h-7 shrink-0" />
               {!collapsed && (
                 <span className="flex items-center gap-2 min-w-0">
-                  <span
-                    className={`font-bold text-[15px] tracking-tight truncate ${
-                      isDark ? 'text-[#F0F7FF]' : 'text-[#021024]'
-                    }`}
-                  >
-                    Khana<span className="text-orange-500">Pe</span>
-                  </span>
+                    <span
+                      className={`font-bold text-[15px] tracking-[-0.02em] truncate inline-flex items-baseline ${
+                        isDark ? 'text-white' : 'text-[#0B1230]'
+                      }`}
+                    >
+                      <span>Khanape</span>
+                      <span className="inline-block w-[4px] h-[4px] rounded-full bg-[#FF981A] mx-[1.5px] shrink-0" />
+                      <span>in</span>
+                    </span>
                   <span
                     className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[4px] border shrink-0 ${
                       isDark

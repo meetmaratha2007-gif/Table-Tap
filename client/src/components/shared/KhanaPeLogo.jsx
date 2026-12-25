@@ -8,70 +8,41 @@ export function KhanaPeIcon({ className = 'w-7 h-7' }) {
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="kpLogoBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1E1611" />
-          <stop offset="100%" stopColor="#0D0A08" />
-        </linearGradient>
-        <linearGradient id="kpLogoAccent" x1="12" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FDBA74" />
-          <stop offset="45%" stopColor="#F97316" />
-          <stop offset="100%" stopColor="#EA580C" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#kpLogoBg)" />
-      <rect
-        x="1.5"
-        y="1.5"
-        width="61"
-        height="61"
-        rx="14.5"
-        stroke="url(#kpLogoAccent)"
-        strokeOpacity="0.6"
-        strokeWidth="2"
-      />
-      <circle cx="32" cy="18" r="3.5" fill="url(#kpLogoAccent)" />
-      <path
-        d="M16 40C16 30.6 23.16 23 32 23C40.84 23 48 30.6 48 40H16Z"
-        fill="url(#kpLogoAccent)"
-      />
-      <path
-        d="M23.5 34.5C24.4 30.5 27.2 27.8 31 27.2"
-        stroke="#FFF7ED"
-        strokeOpacity="0.88"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <rect x="12" y="43" width="40" height="5" rx="2.5" fill="#FFF7ED" />
+      <rect width="64" height="64" rx="16" fill="#1B42F5" />
+      {/* Stylized K vertical stem */}
+      <rect x="17" y="16" width="11" height="32" rx="1.5" fill="#FFFFFF" />
+      {/* Stylized K curved lower leg */}
+      <path d="M28 31.5C37.5 31.5 45.5 38.8 46.5 48H28V31.5Z" fill="#FFFFFF" />
+      {/* Upper bridge accent */}
+      <path d="M28 24.5C31.2 24.5 33.6 26.8 34.4 29.5H28V24.5Z" fill="#FFFFFF" />
+      {/* Signature orange dot */}
+      <circle cx="42.5" cy="21" r="6" fill="#FF981A" />
     </svg>
   )
 }
 
 export default function KhanaPeLogo({
   variant = 'dark',
-  showDomain = false,
-  iconClassName = 'w-7 h-7',
-  textClassName = 'text-lg',
+  showDomain = true,
+  iconClassName = 'w-8 h-8',
+  textClassName = 'text-xl',
 }) {
   const isLight = variant === 'light'
   return (
     <span className="inline-flex items-center gap-2 shrink-0 select-none">
       <KhanaPeIcon className={`${iconClassName} shrink-0`} />
       <span
-        className={`font-extrabold tracking-tight leading-none ${textClassName} ${
-          isLight ? 'text-[#021024]' : 'text-white'
+        className={`font-bold tracking-[-0.03em] leading-none inline-flex items-baseline ${textClassName} ${
+          isLight ? 'text-[#0B1230]' : 'text-white'
         }`}
+        style={{ fontFamily: "'Plus Jakarta Sans', 'Archivo', system-ui, sans-serif" }}
       >
-        Khana
-        <span className="text-orange-500">Pe</span>
+        <span>Khanape</span>
         {showDomain && (
-          <span
-            className={`font-semibold text-[0.72em] ${
-              isLight ? 'text-slate-500' : 'text-white/50'
-            }`}
-          >
-            .in
-          </span>
+          <>
+            <span className="inline-block w-[0.22em] h-[0.22em] rounded-full bg-[#FF981A] mx-[0.06em] shrink-0" />
+            <span>in</span>
+          </>
         )}
       </span>
     </span>

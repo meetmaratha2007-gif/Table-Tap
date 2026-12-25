@@ -58,7 +58,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
         {/* Logo */}
         <a href="#hero" onClick={e => handleNav(e, '#hero')} className="flex items-center group">
-          <KhanaPeLogo variant="dark" iconClassName="w-8 h-8" textClassName="font-display text-xl" />
+          <KhanaPeLogo variant="dark" showDomain iconClassName="w-8 h-8" textClassName="text-[22px]" />
         </a>
 
         {/* Desktop nav */}

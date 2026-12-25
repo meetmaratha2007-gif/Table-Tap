@@ -113,11 +113,11 @@ export default function BillScreenSheet({
 
   const baseBillTotal = hasPlacedOrders
     ? Number(sessionSummary?.total ?? sessionOrdersFallback) || 0
-    : Number(cartTotal) || 0
+    : 0
 
   const amountToPay = useMemo(
-    () => Number((baseBillTotal + tipAmount).toFixed(2)),
-    [baseBillTotal, tipAmount]
+    () => (hasPlacedOrders ? Number((baseBillTotal + tipAmount).toFixed(2)) : 0),
+    [hasPlacedOrders, baseBillTotal, tipAmount]
   )
 
   const handleApplyCoupon = async (codeOverride) => {
@@ -228,8 +228,10 @@ export default function BillScreenSheet({
                         ? ` · Svc ₹${formatINR(sessionSummary.serviceCharge)}`
                         : ''
                     }${tipAmount > 0 ? ` · Tip ₹${formatINR(tipAmount)}` : ''}`
-                  : tipAmount > 0
-                  ? `Bill ₹${formatINR(baseBillTotal)} + Tip ₹${formatINR(tipAmount)}`
+                  : !hasPlacedOrders
+                  ? lang === 'hi'
+                    ? 'अभी तक कोई ऑर्डर प्लेस नहीं हुआ'
+                    : 'No order placed yet'
                   : `Table ${tableNumber || ''}`}
               </p>
             </div>
@@ -238,6 +240,14 @@ export default function BillScreenSheet({
             ₹{formatINR(amountToPay)}
           </span>
         </div>
+
+        {!hasPlacedOrders && (
+          <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-4 text-center text-xs font-semibold text-amber-900">
+            {lang === 'hi'
+              ? 'बिल देखने और अनुरोध भेजने के लिए कृपया पहले कम से कम एक ऑर्डर प्लेस करें।'
+              : 'No items in your bill yet. Items appear here only after an order is placed.'}
+          </div>
+        )}
 
         {/* ── 1. Your Details (Name, Phone, Email optional) ── */}
         <div className="space-y-2.5 pt-1">
@@ -468,8 +478,8 @@ export default function BillScreenSheet({
         <button
           type="button"
           onClick={handleRequestBill}
-          disabled={paying}
-          className="w-full h-12 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+          disabled={paying || !hasPlacedOrders}
+          className="w-full h-12 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
         >
           {paying ? (
             <>

@@ -1,4 +1,4 @@
-export const validateLeadInput = ({ name, restaurantName, phone, city }) => {
+export const validateLeadInput = ({ name, restaurantName, phone, email, city }) => {
   const errors = {}
 
   if (!name || typeof name !== 'string' || !name.trim()) {
@@ -16,6 +16,11 @@ export const validateLeadInput = ({ name, restaurantName, phone, city }) => {
     errors.phone = 'Phone must be a valid 10-digit Indian mobile number starting with 6-9'
   }
 
+  const cleanedEmail = (email || '').toString().trim().toLowerCase()
+  if (cleanedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanedEmail)) {
+    errors.email = 'Please enter a valid email address'
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors,
@@ -23,6 +28,7 @@ export const validateLeadInput = ({ name, restaurantName, phone, city }) => {
       name: (name || '').trim(),
       restaurantName: (restaurantName || '').trim(),
       phone: cleanedPhone,
+      email: cleanedEmail,
       city: (city || '').trim(),
     },
   }

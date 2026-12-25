@@ -19,8 +19,8 @@ const WhatsAppIcon = () => (
   </svg>
 )
 
-const EMPTY_FORM = { name: '', restaurant: '', phone: '', city: '' }
-const EMPTY_ERRORS = { name: '', restaurant: '', phone: '' }
+const EMPTY_FORM = { name: '', restaurant: '', phone: '', email: '', city: '' }
+const EMPTY_ERRORS = { name: '', restaurant: '', phone: '', email: '' }
 
 function validate(form, errors_i18n) {
   const errors = { ...EMPTY_ERRORS }
@@ -37,6 +37,11 @@ function validate(form, errors_i18n) {
   const phone = form.phone.replace(/\s/g, '')
   if (!/^[6-9][0-9]{9}$/.test(phone)) {
     errors.phone = errors_i18n.phone
+    valid = false
+  }
+  const email = form.email.trim()
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = 'Please enter a valid email address'
     valid = false
   }
 
@@ -94,13 +99,29 @@ export default function PilotSection() {
         name: form.name.trim(),
         restaurantName: form.restaurant.trim(),
         phone: form.phone.replace(/\s/g, '').trim(),
+        email: form.email.trim().toLowerCase(),
         city: form.city.trim(),
         source: 'landing',
       })
       setSubmitted(true)
     } catch (err) {
       console.error('[PilotSection] Submission error:', err)
-      setApiError(err.message || 'Unable to submit demo request. Please check your connection and try again.')
+      const isDuplicate =
+        err.response?.status === 409 ||
+        err.response?.data?.code === 'DUPLICATE_REQUEST' ||
+        /already under review/i.test(err.response?.data?.message || err.message || '')
+      if (isDuplicate) {
+        setApiError(
+          err.response?.data?.message ||
+            'Your request is already under review. We have received your details and will contact you shortly!'
+        )
+      } else {
+        setApiError(
+          err.response?.data?.message ||
+            err.message ||
+            'Unable to submit demo request. Please check your connection and try again.'
+        )
+      }
     } finally {
       setSubmitting(false)
     }
@@ -296,6 +317,23 @@ export default function PilotSection() {
                     />
                   </div>
                   {errors.phone && <p className={errorClass} role="alert">{errors.phone}</p>}
+                </div>
+
+                {/* Email (for onboarding credentials) */}
+                <div>
+                  <label className="text-white/50 text-xs font-medium mb-1.5 block">
+                    Email Address (Optional — for login credentials)
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    className={`${inputClass} ${errors.email ? 'border-red-500/60' : ''}`}
+                    autoComplete="email"
+                  />
+                  {errors.email && <p className={errorClass} role="alert">{errors.email}</p>}
                 </div>
 
                 {/* City (Optional) */}

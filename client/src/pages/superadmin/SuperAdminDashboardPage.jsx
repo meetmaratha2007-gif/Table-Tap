@@ -292,15 +292,20 @@ export default function SuperAdminDashboardPage() {
   const openOnboardModal = (lead = null) => {
     setCreatedCredentials(null)
     setCreateError('')
+    const autoSlug = `${lead?.restaurantName || ''} ${lead?.city || ''}`
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '')
     setCreateForm({
       name: lead?.restaurantName || '',
-      slug: '',
+      slug: autoSlug,
       phone: lead?.phone || '',
       city: lead?.city || '',
       address: '',
-      email: '',
+      email: lead?.email || '',
       ownerName: lead?.name || '',
-      ownerEmail: '',
+      ownerEmail: lead?.email || '',
       ownerPhone: lead?.phone || '',
       ownerPassword: '',
       planStatus: 'pilot',

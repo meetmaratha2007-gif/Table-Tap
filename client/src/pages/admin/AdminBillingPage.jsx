@@ -158,10 +158,80 @@ export default function AdminBillingPage() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [billCart, setBillCart] = useState([]) // [{ menuItemId, name, price, quantity }]
   const [tableNumber, setTableNumber] = useState('Walk-in')
+  const [loadedSessionId, setLoadedSessionId] = useState(null)
+  const [loadingTableOrders, setLoadingTableOrders] = useState(false)
   const [customerName, setCustomerName] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
   const [discountInput, setDiscountInput] = useState('')
   const [notes, setNotes] = useState('')
+
+  // Auto-load active table orders into Current Bill when Admin selects a Table
+  const handleSelectTable = async (nextTable) => {
+    setTableNumber(nextTable)
+    setLoadedSessionId(null)
+
+    if (!nextTable || nextTable === 'Walk-in') {
+      return
+    }
+
+    const tbl = tables.find((t) => String(t.number) === String(nextTable))
+    const sessionId = tbl?.session?.sessionId
+    if (!sessionId) {
+      return
+    }
+
+    setLoadingTableOrders(true)
+    try {
+      const res = await api.get(`/api/sessions/${sessionId}`)
+      const detail = res.data?.session
+      const orders = (detail?.orders || []).filter((o) => o.status !== 'cancelled')
+
+      if (orders.length > 0) {
+        const merged = new Map()
+        for (const ord of orders) {
+          for (const it of ord.items || []) {
+            const base = Number(it.price) || 0
+            const size = Number(it.selectedSize?.price) || 0
+            const extras = (it.extras || []).reduce((s, ex) => s + (Number(ex?.price) || 0), 0)
+            const deals = (it.selectedDeals || []).reduce((s, dl) => s + (Number(dl?.price) || 0), 0)
+            const unitPrice = Number((base + size + extras + deals).toFixed(2))
+            const key = `${it.menuItemId || it.name}_${unitPrice}`
+
+            const menuMatch = menuItems.find(
+              (m) => String(m._id || m.id) === String(it.menuItemId) || m.name === it.name
+            )
+            const existing = merged.get(key)
+            if (existing) {
+              existing.quantity += Number(it.quantity) || 1
+            } else {
+              merged.set(key, {
+                menuItemId: menuMatch?._id || menuMatch?.id || it.menuItemId || key,
+                name: it.name,
+                price: unitPrice,
+                quantity: Number(it.quantity) || 1,
+                imageSrc:
+                  resolveImageUrl(
+                    menuMatch?.image?.thumbUrl || menuMatch?.image?.url || menuMatch?.imageUrl
+                  ) || '',
+              })
+            }
+          }
+        }
+        setBillCart(Array.from(merged.values()))
+        setLoadedSessionId(sessionId)
+        if (detail?.customerName) setCustomerName(detail.customerName)
+        if (detail?.customerPhone) setCustomerPhone(detail.customerPhone)
+        if (Number(detail?.discountAmount) > 0) {
+          setDiscountInput(String(detail.discountAmount))
+        }
+        toastSuccess(`Loaded ${orders.length} active order(s) from Table ${nextTable}`)
+      }
+    } catch (err) {
+      toastError(err.response?.data?.message || 'Could not load orders for this table')
+    } finally {
+      setLoadingTableOrders(false)
+    }
+  }
 
   const loadBills = useCallback(async ({ fresh = false } = {}) => {
     try {
@@ -295,6 +365,12 @@ export default function AdminBillingPage() {
         paymentStatus,
         paymentMethod,
       })
+      // If this bill was loaded from an active TableSession and is now Paid, close that table session too!
+      if (loadedSessionId && paymentStatus === 'paid') {
+        await api
+          .post(`/api/sessions/${loadedSessionId}/pay`, { method: paymentMethod || 'cash', force: true })
+          .catch(() => {})
+      }
       toastSuccess(res.data?.message || 'Bill saved!')
       setBillCart([])
       setCustomerName('')
@@ -302,6 +378,7 @@ export default function AdminBillingPage() {
       setDiscountInput('')
       setNotes('')
       setTableNumber('Walk-in')
+      setLoadedSessionId(null)
       api.clearCache(['/api/guests', '/api/bills', '/api/tables/status', '/api/reports'])
       await loadBills({ fresh: true })
       setTab('history')
@@ -529,49 +606,66 @@ export default function AdminBillingPage() {
               ) : filteredItems.length === 0 ? (
                 <p className="text-xs text-slate-400 py-6 text-center">No matching menu items</p>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
-                  {filteredItems.map((it) => {
-                    const id = it._id || it.id
-                    const inCart = billCart.find((b) => b.menuItemId === id)
-                    const imgSrc = resolveImageUrl(
-                      it.image?.url || it.image?.thumbUrl || it.imageUrl
-                    )
-                    const displayName = toTitleCase(it.name)
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => addItem(it)}
-                        className={`text-left rounded-xl border overflow-hidden transition cursor-pointer flex flex-col ${
-                          inCart
-                            ? 'border-orange-500 bg-orange-50/70 ring-1 ring-orange-400/40'
-                            : 'border-slate-200 bg-white hover:border-orange-300'
-                        }`}
-                      >
-                        <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
-                          <DishThumb
-                            src={imgSrc}
-                            alt={displayName}
-                            className="w-full h-full"
-                            iconClassName="w-7 h-7 text-slate-300"
-                          />
-                          {inCart && (
-                            <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold shadow-xs">
-                              ×{inCart.quantity}
-                            </span>
-                          )}
-                        </div>
-                        <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
-                          <p className="text-xs font-bold text-slate-900 truncate leading-snug">
-                            {displayName}
-                          </p>
-                          <span className="text-xs font-extrabold text-orange-600 tabular-nums">
-                            ₹{money(it.price)}
-                          </span>
-                        </div>
-                      </button>
-                    )
-                  })}
+                <div className="max-h-[460px] overflow-y-auto border border-[#C5DCF0] rounded-xl overflow-hidden">
+                  <table className="w-full text-left border-collapse">
+                    <thead className="sticky top-0 bg-[#F2F7FC] border-b border-[#C5DCF0] z-10">
+                      <tr className="text-[10px] font-bold uppercase tracking-wider text-[#5483B3]">
+                        <th className="py-2 pl-3 pr-2 w-12">Item</th>
+                        <th className="py-2 px-2">Name</th>
+                        <th className="py-2 px-2 text-right w-20">Price</th>
+                        <th className="py-2 pl-2 pr-3 text-right w-20">Add</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E6F2FC] bg-white">
+                      {filteredItems.map((it) => {
+                        const id = it._id || it.id
+                        const inCart = billCart.find((b) => b.menuItemId === id)
+                        const imgSrc = resolveImageUrl(
+                          it.image?.url || it.image?.thumbUrl || it.imageUrl
+                        )
+                        const displayName = toTitleCase(it.name)
+                        return (
+                          <tr
+                            key={id}
+                            onClick={() => addItem(it)}
+                            className={`cursor-pointer transition ${
+                              inCart ? 'bg-orange-50/70' : 'hover:bg-[#F7FBFF]'
+                            }`}
+                          >
+                            <td className="py-2 pl-3 pr-2">
+                              <DishThumb
+                                src={imgSrc}
+                                alt={displayName}
+                                className="w-9 h-9 rounded-lg border border-slate-200 shrink-0"
+                                iconClassName="w-4 h-4 text-slate-300"
+                              />
+                            </td>
+                            <td className="py-2 px-2">
+                              <p className="text-xs font-bold text-[#021024] truncate max-w-[180px] sm:max-w-[260px]">
+                                {displayName}
+                              </p>
+                            </td>
+                            <td className="py-2 px-2 text-right">
+                              <span className="text-xs font-bold text-slate-700 tabular-nums">
+                                ₹{money(it.price)}
+                              </span>
+                            </td>
+                            <td className="py-2 pl-2 pr-3 text-right">
+                              {inCart ? (
+                                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-extrabold tabular-nums">
+                                  ×{inCart.quantity}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-[#E6F2FC] text-[#052659] text-[10px] font-bold">
+                                  + Add
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </Card>
@@ -590,13 +684,14 @@ export default function AdminBillingPage() {
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={tableNumber}
-                onChange={(e) => setTableNumber(e.target.value)}
+                onChange={(e) => handleSelectTable(e.target.value)}
+                disabled={loadingTableOrders}
                 className="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800"
               >
                 <option value="Walk-in">Walk-in / Counter</option>
                 {tables.map((t) => (
                   <option key={t._id || t.number} value={t.number}>
-                    Table {t.number}
+                    Table {t.number} {t.session ? '• (Active)' : ''}
                   </option>
                 ))}
               </select>

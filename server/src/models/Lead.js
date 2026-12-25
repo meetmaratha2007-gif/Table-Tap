@@ -20,6 +20,13 @@ const leadSchema = new mongoose.Schema(
       trim: true,
       match: [/^[6-9][0-9]{9}$/, 'Please provide a valid 10-digit Indian mobile number'],
     },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: '',
+      maxlength: [160, 'Email cannot exceed 160 characters'],
+    },
     city: {
       type: String,
       trim: true,

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { Order } from '../models/Order.js'
 import { TableSession } from '../models/TableSession.js'
+import { Bill } from '../models/Bill.js'
 import { MenuItem } from '../models/MenuItem.js'
 import { Restaurant } from '../models/Restaurant.js'
 import { syncBulkToGoogleSheet } from '../utils/googleSheetsService.js'
@@ -65,32 +66,61 @@ export const getReportsSummary = async (req, res, next) => {
     const { startTime, startOf7dUtc, kolkataYear, kolkataMonth, kolkataDate } =
       getKolkataDateRanges(range)
 
-    // 2. Count non-cancelled orders within range
-    const ordersCount = await Order.countDocuments({
-      restaurantId,
-      status: { $ne: 'cancelled' },
-      createdAt: { $gte: startTime },
-    })
+    // 2. Count non-cancelled QR orders + manual Counter POS bills within range (no double-counting)
+    const [qrOrdersCount, manualBillsCount] = await Promise.all([
+      Order.countDocuments({
+        restaurantId,
+        status: { $ne: 'cancelled' },
+        createdAt: { $gte: startTime },
+      }),
+      Bill.countDocuments({
+        restaurantId,
+        sessionId: null,
+        paymentStatus: 'paid',
+        paidAt: { $gte: startTime },
+      }),
+    ])
+    const ordersCount = qrOrdersCount + manualBillsCount
 
-    // 3. Collection (sum of total of PAID sessions by paidAt within range)
+    // 3. Collection (sum of PAID TableSessions + PAID manual Bills with sessionId: null)
     // Use integer paise internally to avoid floating-point inaccuracies
-    const collectionAggregation = await TableSession.aggregate([
-      {
-        $match: {
-          restaurantId,
-          paymentStatus: 'paid',
-          paidAt: { $gte: startTime },
+    const [collectionAggregation, manualCollectionAggregation] = await Promise.all([
+      TableSession.aggregate([
+        {
+          $match: {
+            restaurantId,
+            paymentStatus: 'paid',
+            paidAt: { $gte: startTime },
+          },
         },
-      },
-      {
-        $group: {
-          _id: null,
-          totalRupees: { $sum: '$total' },
+        {
+          $group: {
+            _id: null,
+            totalRupees: { $sum: '$total' },
+          },
         },
-      },
+      ]),
+      Bill.aggregate([
+        {
+          $match: {
+            restaurantId,
+            sessionId: null,
+            paymentStatus: 'paid',
+            paidAt: { $gte: startTime },
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            totalRupees: { $sum: '$total' },
+          },
+        },
+      ]),
     ])
 
-    const rawCollectionRupees = collectionAggregation[0]?.totalRupees || 0
+    const rawCollectionRupees =
+      (collectionAggregation[0]?.totalRupees || 0) +
+      (manualCollectionAggregation[0]?.totalRupees || 0)
     const collectionPaise = Math.round(rawCollectionRupees * 100)
     const collection = collectionPaise / 100
 
@@ -142,34 +172,68 @@ export const getReportsSummary = async (req, res, next) => {
       }
     }
 
-    // Aggregate paid sessions by day for the 7 days
-    const dailyCollections = await TableSession.aggregate([
-      {
-        $match: {
-          restaurantId,
-          paymentStatus: 'paid',
-          paidAt: { $gte: startOf7dUtc },
-        },
-      },
-      {
-        $group: {
-          _id: {
-            $dateToString: {
-              format: '%Y-%m-%d',
-              date: '$paidAt',
-              timezone: 'Asia/Kolkata',
-            },
+    // Aggregate paid manual Counter POS bills (sessionId: null) by day for the 7 days
+    const [dailyCollections, dailyManualBills] = await Promise.all([
+      TableSession.aggregate([
+        {
+          $match: {
+            restaurantId,
+            paymentStatus: 'paid',
+            paidAt: { $gte: startOf7dUtc },
           },
-          total: { $sum: '$total' },
         },
-      },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: '%Y-%m-%d',
+                date: '$paidAt',
+                timezone: 'Asia/Kolkata',
+              },
+            },
+            total: { $sum: '$total' },
+          },
+        },
+      ]),
+      Bill.aggregate([
+        {
+          $match: {
+            restaurantId,
+            sessionId: null,
+            paymentStatus: 'paid',
+            paidAt: { $gte: startOf7dUtc },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: '%Y-%m-%d',
+                date: '$paidAt',
+                timezone: 'Asia/Kolkata',
+              },
+            },
+            total: { $sum: '$total' },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
     ])
 
     for (const item of dailyCollections) {
       if (dateMap.has(item._id)) {
         const paise = Math.round((item.total || 0) * 100)
-        dateMap.get(item._id).paise = paise
-        dateMap.get(item._id).collection = paise / 100
+        dateMap.get(item._id).paise += paise
+        dateMap.get(item._id).collection = dateMap.get(item._id).paise / 100
+      }
+    }
+
+    for (const item of dailyManualBills) {
+      if (dateMap.has(item._id)) {
+        const paise = Math.round((item.total || 0) * 100)
+        dateMap.get(item._id).paise += paise
+        dateMap.get(item._id).collection = dateMap.get(item._id).paise / 100
+        dateMap.get(item._id).orders += item.count || 0
       }
     }
 

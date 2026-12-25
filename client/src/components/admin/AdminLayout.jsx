@@ -38,6 +38,7 @@ import {
   stopWaiterAlertLoop,
 } from '../../utils/audioAlert'
 import { applyBrandColor } from '../../utils/brandTheme'
+import { resolveImageUrl } from '../../utils/imageUrl'
 import { KhanaPeIcon } from '../shared/KhanaPeLogo'
 import BottomSheet from '../ui/BottomSheet'
 import GlassSidebarNav from './GlassSidebarNav'
@@ -112,6 +113,9 @@ export default function AdminLayout() {
   }, [])
 
   // Theme state: 'light' | 'dark' (persisted in localStorage)
+  const [restaurantLogoUrl, setRestaurantLogoUrl] = useState(
+    () => api.getCached('/api/restaurant/me')?.data?.restaurant?.logoUrl || ''
+  )
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('tabletap_admin_theme') === 'dark' ? 'dark' : 'light'
@@ -221,19 +225,22 @@ export default function AdminLayout() {
 
     urls.forEach((url) => api.prefetch(url))
 
-    // Apply restaurant brand color to admin UI
-    const cachedBrand = api.getCached('/api/restaurant/me')?.data?.restaurant?.settings?.brandColor
-    if (cachedBrand) {
-      applyBrandColor(cachedBrand)
-    } else {
-      api
-        .get('/api/restaurant/me')
-        .then((res) => {
-          const bc = res.data?.restaurant?.settings?.brandColor
-          if (bc) applyBrandColor(bc)
-        })
-        .catch(() => {})
+    // Apply restaurant brand color & logo to admin UI
+    const cachedRest = api.getCached('/api/restaurant/me')?.data?.restaurant
+    if (cachedRest?.settings?.brandColor) {
+      applyBrandColor(cachedRest.settings.brandColor)
     }
+    if (cachedRest?.logoUrl) {
+      setRestaurantLogoUrl(cachedRest.logoUrl)
+    }
+    api
+      .get('/api/restaurant/me')
+      .then((res) => {
+        const rest = res.data?.restaurant
+        if (rest?.settings?.brandColor) applyBrandColor(rest.settings.brandColor)
+        if (rest?.logoUrl !== undefined) setRestaurantLogoUrl(rest.logoUrl || '')
+      })
+      .catch(() => {})
   }, [user])
 
   // Keep cached admin data fresh in background when live socket events arrive
@@ -254,6 +261,8 @@ export default function AdminLayout() {
       api.clearCache(['/api/guests'])
     })
     const unsubWaiter = subscribe('waiter:called', (payload) => {
+      // Service section temporarily paused for owner/manager — only alert staff roles
+      if (user?.role !== 'staff') return
       api.clearCache(['/api/service-requests'])
       const id = payload?.requestId || `waiter_${Date.now()}_${payload?.tableNumber || ''}`
       setActiveWaiterAlerts((prev) => {
@@ -401,12 +410,17 @@ export default function AdminLayout() {
             },
           ]
         : []),
-      {
-        path: '/admin/service',
-        label: role === 'staff' ? 'Waiter' : 'Service',
-        icon: UtensilsCrossed,
-        desc: 'Waiter station & table bells',
-      },
+      // Service section hidden for owner/manager/reception; visible only to specific staff/waiter roles
+      ...(role === 'staff'
+        ? [
+            {
+              path: '/admin/service',
+              label: 'Waiter',
+              icon: UtensilsCrossed,
+              desc: 'Waiter station & table bells',
+            },
+          ]
+        : []),
     ],
     [isOwnerOrManager, role]
   )
@@ -509,7 +523,15 @@ export default function AdminLayout() {
               to={isOwnerOrManager ? '/admin/home' : '/admin/orders'}
               className="flex items-center gap-2.5 overflow-hidden"
             >
-              <KhanaPeIcon className="w-7 h-7 shrink-0" />
+              {restaurantLogoUrl ? (
+                <img
+                  src={resolveImageUrl(restaurantLogoUrl)}
+                  alt={user?.restaurant?.name || 'Cafe logo'}
+                  className="w-7 h-7 rounded-[6px] object-cover border border-[#C5DCF0] shrink-0 bg-white"
+                />
+              ) : (
+                <KhanaPeIcon className="w-7 h-7 shrink-0" />
+              )}
               {!collapsed && (
                 <span className="flex items-center gap-2 min-w-0">
                     <span
@@ -664,7 +686,15 @@ export default function AdminLayout() {
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
               {/* Mobile Brand Logo */}
               <div className="md:hidden flex items-center gap-2 shrink-0">
-                <KhanaPeIcon className="w-7 h-7" />
+                {restaurantLogoUrl ? (
+                  <img
+                    src={resolveImageUrl(restaurantLogoUrl)}
+                    alt={user?.restaurant?.name || 'Cafe logo'}
+                    className="w-7 h-7 rounded-[6px] object-cover border border-[#C5DCF0] bg-white"
+                  />
+                ) : (
+                  <KhanaPeIcon className="w-7 h-7" />
+                )}
               </div>
 
               {/* Page Title */}
@@ -726,9 +756,17 @@ export default function AdminLayout() {
                   aria-expanded={showUserMenu}
                   aria-haspopup="true"
                 >
-                  <div className="w-7 h-7 rounded-[6px] bg-[#E6F2FC] text-[#052659] border border-[#C5DCF0] font-bold text-xs flex items-center justify-center uppercase">
-                    {user?.name ? user.name.substring(0, 2) : 'U'}
-                  </div>
+                  {restaurantLogoUrl ? (
+                    <img
+                      src={resolveImageUrl(restaurantLogoUrl)}
+                      alt={user?.restaurant?.name || 'Cafe logo'}
+                      className="w-7 h-7 rounded-[6px] object-cover border border-[#C5DCF0] bg-white shrink-0"
+                    />
+                  ) : (
+                    <div className="w-7 h-7 rounded-[6px] bg-[#E6F2FC] text-[#052659] border border-[#C5DCF0] font-bold text-xs flex items-center justify-center uppercase">
+                      {user?.name ? user.name.substring(0, 2) : 'U'}
+                    </div>
+                  )}
                   <span
                     className={`hidden lg:inline text-xs font-semibold max-w-[120px] truncate ${
                       isDark ? 'text-slate-200' : 'text-slate-700'

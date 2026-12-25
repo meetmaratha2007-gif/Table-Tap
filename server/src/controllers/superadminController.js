@@ -10,6 +10,7 @@ import { Category } from '../models/Category.js'
 import { Customer } from '../models/Customer.js'
 import { ServiceRequest } from '../models/ServiceRequest.js'
 import { Lead } from '../models/Lead.js'
+import { sendEmail, getEmailServiceStatus } from '../utils/emailService.js'
 
 const KOLKATA_OFFSET_MS = 5.5 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -243,7 +244,7 @@ export const createRestaurantWithOwner = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Owner email is required' })
     }
 
-    let slug = generateSlug(customSlug || name)
+    let slug = generateSlug(customSlug || `${name} ${city || ''}`)
     if (!slug) {
       slug = `restaurant-${Date.now().toString(36)}`
     }
@@ -310,9 +311,48 @@ export const createRestaurantWithOwner = async (req, res, next) => {
       await Lead.updateOne({ _id: leadId }, { $set: { status: 'pilot' } }).catch(() => {})
     }
 
+    // Auto-email login credentials to owner (non-blocking)
+    let credentialsEmailSent = false
+    if (normalizedOwnerEmail && getEmailServiceStatus().ready) {
+      const loginUrl = `${process.env.FRONTEND_URL || 'https://khanape.in'}/admin/login`
+      const safeName = String(ownerName).trim()
+      const safeRestName = String(restaurant.name).trim()
+      try {
+        await sendEmail({
+          to: normalizedOwnerEmail,
+          subject: `Welcome to KhanaPe — Your Admin Login for ${safeRestName}`,
+          html: `<!DOCTYPE html>
+<html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#f4f4f5;padding:24px 12px;margin:0;">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e4e4e7;">
+    <div style="background:#0B1230;padding:24px;text-align:center;color:#ffffff;">
+      <h1 style="margin:0;font-size:22px;font-weight:800;">Welcome to KhanaPe<span style="color:#FF981A;">.in</span></h1>
+      <p style="margin:6px 0 0;font-size:13px;color:#cbd5e1;">Your restaurant account is live!</p>
+    </div>
+    <div style="padding:24px;color:#111827;font-size:14px;line-height:1.6;">
+      <p style="margin:0 0 12px;">Hi <strong>${safeName}</strong>,</p>
+      <p style="margin:0 0 16px;">Your cafe <strong>${safeRestName}</strong> has been onboarded on KhanaPe. Use these credentials to sign in to your Admin Panel:</p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:20px;font-size:13px;">
+        <div style="margin-bottom:8px;"><strong>Login URL:</strong> <a href="${loginUrl}" style="color:#1B42F5;">${loginUrl}</a></div>
+        <div style="margin-bottom:8px;"><strong>Email:</strong> ${normalizedOwnerEmail}</div>
+        <div><strong>Temporary Password:</strong> <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;font-weight:700;">${plainPassword}</code></div>
+      </div>
+      <p style="margin:0;font-size:12px;color:#64748b;">Please change your password after your first login from <strong>My Account → Security</strong>.</p>
+    </div>
+  </div>
+</body></html>`,
+        })
+        credentialsEmailSent = true
+      } catch (mailErr) {
+        console.warn('[Onboarding] Credentials email skipped:', mailErr.message)
+      }
+    }
+
     return res.status(201).json({
       success: true,
-      message: 'Restaurant and owner account created successfully',
+      message: credentialsEmailSent
+        ? 'Restaurant created and login credentials emailed to owner!'
+        : 'Restaurant and owner account created successfully',
+      credentialsEmailSent,
       restaurant: {
         id: restaurant._id,
         name: restaurant.name,
@@ -773,6 +813,7 @@ export const getAllLeads = async (req, res, next) => {
         name: l.name,
         restaurantName: l.restaurantName,
         phone: l.phone,
+        email: l.email || '',
         city: l.city || '',
         source: l.source || 'landing',
         status: l.status || 'new',

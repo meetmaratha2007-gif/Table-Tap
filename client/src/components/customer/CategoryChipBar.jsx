@@ -1,42 +1,65 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import {
   Coffee,
+  CupSoda,
   Soup,
   UtensilsCrossed,
   Wheat,
   Pizza,
+  Sandwich,
   IceCreamCone,
+  CakeSlice,
+  Cookie,
+  Salad,
+  Drumstick,
+  Fish,
+  Egg,
   Utensils,
 } from 'lucide-react'
 import BottomSheet from '../ui/BottomSheet'
 
 export function CategoryIcon({ name = '', className = 'w-3.5 h-3.5', style }) {
   const c = (name || '').toLowerCase()
-  if (
-    c.includes('drink') ||
-    c.includes('coffee') ||
-    c.includes('chai') ||
-    c.includes('tea') ||
-    c.includes('beverage')
-  ) {
-    return <Coffee className={className} style={style} />
+  if (c.includes('burger') || c.includes('sandwich') || c.includes('sub') || c.includes('wrap') || c.includes('roll') || c.includes('frankie') || c.includes('momos') === false && c.includes('bun')) {
+    return <Sandwich className={className} style={style} />
   }
-  if (c.includes('starter') || c.includes('snack') || c.includes('appetizer')) {
-    return <Soup className={className} style={style} />
-  }
-  if (c.includes('curry') || c.includes('sabzi') || c.includes('dal') || c.includes('main')) {
-    return <UtensilsCrossed className={className} style={style} />
-  }
-  if (c.includes('roti') || c.includes('bread') || c.includes('naan') || c.includes('paratha')) {
-    return <Wheat className={className} style={style} />
-  }
-  if (c.includes('fast') || c.includes('street') || c.includes('pizza') || c.includes('burger')) {
+  if (c.includes('pizza')) {
     return <Pizza className={className} style={style} />
   }
-  if (c.includes('dessert') || c.includes('sweet') || c.includes('shake') || c.includes('ice')) {
+  if (c.includes('coffee') || c.includes('chai') || c.includes('tea') || c.includes('latte') || c.includes('espresso') || c.includes('cappuccino')) {
+    return <Coffee className={className} style={style} />
+  }
+  if (c.includes('shake') || c.includes('ice') || c.includes('kulfi') || c.includes('sundae') || c.includes('gelato') || c.includes('smoothie')) {
     return <IceCreamCone className={className} style={style} />
   }
-  if (c.includes('rice') || c.includes('biryani')) {
+  if (c.includes('cake') || c.includes('pastry') || c.includes('brownie') || c.includes('waffle') || c.includes('donut') || c.includes('dessert') || c.includes('sweet')) {
+    return <CakeSlice className={className} style={style} />
+  }
+  if (c.includes('cookie') || c.includes('biscuit') || c.includes('bakery')) {
+    return <Cookie className={className} style={style} />
+  }
+  if (c.includes('drink') || c.includes('beverage') || c.includes('mocktail') || c.includes('mojito') || c.includes('soda') || c.includes('juice') || c.includes('cooler') || c.includes('cold')) {
+    return <CupSoda className={className} style={style} />
+  }
+  if (c.includes('salad') || c.includes('healthy')) {
+    return <Salad className={className} style={style} />
+  }
+  if (c.includes('chicken') || c.includes('kebab') || c.includes('tikka') || c.includes('tandoor') || c.includes('grill') || c.includes('wing') || c.includes('bbq')) {
+    return <Drumstick className={className} style={style} />
+  }
+  if (c.includes('fish') || c.includes('seafood') || c.includes('prawn')) {
+    return <Fish className={className} style={style} />
+  }
+  if (c.includes('egg') || c.includes('omelet') || c.includes('breakfast')) {
+    return <Egg className={className} style={style} />
+  }
+  if (c.includes('soup') || c.includes('starter') || c.includes('snack') || c.includes('appetizer') || c.includes('noodle') || c.includes('maggi') || c.includes('pasta') || c.includes('fries') || c.includes('chinese')) {
+    return <Soup className={className} style={style} />
+  }
+  if (c.includes('roti') || c.includes('bread') || c.includes('naan') || c.includes('paratha') || c.includes('toast') || c.includes('garlic')) {
+    return <Wheat className={className} style={style} />
+  }
+  if (c.includes('rice') || c.includes('biryani') || c.includes('pulao')) {
     return <Utensils className={className} style={style} />
   }
   return <UtensilsCrossed className={className} style={style} />
